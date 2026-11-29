@@ -106,7 +106,7 @@ const signup = async (req, res) => {
 		}
 
 		// Save additional user data to our users table
-		let newUser = null;
+		let newUser: Awaited<ReturnType<typeof saveUser>> | null = null;
 		if (authData.user) {
 			console.log('Saving user data:', { auth_id: authData.user.id });
 			try {

@@ -319,7 +319,7 @@ export function stripHtml(input = '') {
 }
 
 function parseRssItems(xmlText = '') {
-  const items = [];
+  const items: { title: string; description: string }[] = [];
   const itemRegex = /<item>([\s\S]*?)<\/item>/gi;
   let match;
 
@@ -353,7 +353,7 @@ function parseRssItems(xmlText = '') {
 }
 
 async function fetchMarketHeadlines(market, limit = 25) {
-  const all = [];
+  const all: { title: string; description: string }[] = [];
   const feeds = MARKET_META[market]?.feeds || MARKET_META.IN.feeds;
 
   for (const feedUrl of feeds) {
@@ -373,7 +373,7 @@ async function fetchMarketHeadlines(market, limit = 25) {
     }
   }
 
-  const unique = [];
+  const unique: { title: string; description: string }[] = [];
   const seen = new Set();
   for (const item of all) {
     const key = item.title.toLowerCase();
@@ -389,7 +389,9 @@ async function fetchMarketHeadlines(market, limit = 25) {
 
 /* ---------------- RSS-backed fallback newsletter ---------------- */
 
-function createRssBackedNewsletter({ edition, market, headlines = [] }) {
+type Headline = { title: string; description: string };
+
+function createRssBackedNewsletter({ edition, market, headlines = [] as Headline[] }: { edition: string; market: string; headlines?: Headline[] }) {
   const ed = EDITION_META[edition];
   const sections = ed.sections;
 
@@ -513,8 +515,8 @@ async function saveNewsletterToSupabase(content, { edition, market }: { edition?
 /* ---------------- generation ---------------- */
 
 export async function generateNewsletter({ edition, market }: { edition?: string; market?: string } = {}) {
-  const resolvedEdition = EDITION_META[edition] ? edition : editionForISTHour(currentISTHour());
-  const resolvedMarket = MARKET_META[market] ? market : 'IN';
+  const resolvedEdition = edition && EDITION_META[edition] ? edition : editionForISTHour(currentISTHour());
+  const resolvedMarket = market && MARKET_META[market] ? market : 'IN';
 
   console.log(`🚀 Generating ${EDITION_META[resolvedEdition].label} (${resolvedMarket}) with AI...`);
 
@@ -738,7 +740,7 @@ async function readProEmailSet() {
  *  • Pro   → both editions of every market. There is no per-market choice.
  */
 function eligibleEmails({ subscribers, proSet, edition, market }) {
-  const emails = [];
+  const emails: string[] = [];
   for (const s of subscribers) {
     const email = String(s.email || '').trim();
     if (!email) continue;
@@ -757,7 +759,7 @@ function eligibleEmails({ subscribers, proSet, edition, market }) {
 export const generateAndSendNewsletter = async ({ edition: requested }: { edition?: string } = {}) => {
   try {
     // An explicit edition (manual admin run) wins; otherwise infer from the IST clock.
-    const edition = EDITION_META[requested] ? requested : editionForISTHour(currentISTHour());
+    const edition = requested && EDITION_META[requested] ? requested : editionForISTHour(currentISTHour());
     console.log(`[Newsletter Cron] Slot resolved to edition: ${edition}${requested ? ' (chosen manually)' : ''}`);
 
     const [subscribers, proSet] = await Promise.all([

@@ -25,8 +25,10 @@ export function analyzeTrades(trades) {
 }
 
 // Helper function to identify issues
+type TradeIssue = { issue: string; severity: string; metric: unknown; fix: string };
+
 export function identifyIssues(analysis) {
-  const issues = [];
+  const issues: TradeIssue[] = [];
 
   if (analysis.win_rate < 50) {
     issues.push({

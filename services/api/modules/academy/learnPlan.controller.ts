@@ -303,7 +303,7 @@ export const getPaidLessonVideo = async (req, res) => {
             console.error("[LearnPlan] video plan read failed:", error.message);
             return res.status(500).json({ error: "Failed to verify plan" });
         }
-        const isPro = Boolean(plan) && !(plan.valid_until && new Date(plan.valid_until).getTime() < Date.now());
+        const isPro = !!plan && !(plan.valid_until && new Date(plan.valid_until).getTime() < Date.now());
         if (!isPro) {
             return res.status(403).json({ error: "Academy Pro required", code: "PRO_REQUIRED" });
         }

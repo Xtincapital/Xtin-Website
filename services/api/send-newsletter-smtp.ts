@@ -10,7 +10,7 @@ try {
 	console.log('Testing SMTP connection...');
 	const transporter = nodemailer.createTransport({
 		host: process.env.EMAIL_HOST || 'smtp.gmail.com',
-		port: parseInt(process.env.EMAIL_PORT) || 587,
+		port: parseInt(process.env.EMAIL_PORT ?? '') || 587,
 		secure: process.env.EMAIL_SECURE === 'true' || false,
 		auth: {
 			user: process.env.EMAIL_USER,
@@ -180,7 +180,7 @@ try {
 	console.log('📧 Sending newsletter...\n');
 	let successCount = 0;
 	let failCount = 0;
-	const failedEmails = [];
+	const failedEmails: { email: string; error: string }[] = [];
 
 	for (const subscriber of subscribers) {
 		try {

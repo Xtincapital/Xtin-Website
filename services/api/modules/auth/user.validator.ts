@@ -101,13 +101,16 @@ type ValidationIssue = { path: string; code: string };
 
 // Flat shape rather than a discriminated union: this package compiles
 // without strictNullChecks, which stops `if (!result.ok)` from narrowing.
-type ValidationResult<T> = {
-	ok: boolean;
-	data?: T;
-	message?: string; // generic, safe to return to the client
-	issues: ValidationIssue[]; // for server logs only
-	sanitizedFields: string[];
-};
+// Tagged on `ok`, so checking `validation.ok` tells TypeScript `data` exists.
+type ValidationResult<T> =
+	| { ok: true; data: T; message?: undefined; issues: ValidationIssue[]; sanitizedFields: string[] }
+	| {
+			ok: false;
+			data?: undefined;
+			message: string; // generic, safe to return to the client
+			issues: ValidationIssue[]; // for server logs only
+			sanitizedFields: string[];
+	  };
 
 // Fields whose value was changed by sanitizing (not just trimmed). A tag
 // or script in a name field is worth knowing about for monitoring, even

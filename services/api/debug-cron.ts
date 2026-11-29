@@ -22,7 +22,7 @@ const requiredVars = [
   'EMAIL_PASS'
 ];
 
-const missingVars = [];
+const missingVars: string[] = [];
 requiredVars.forEach(varName => {
   const value = process.env[varName];
   const status = value ? '✅' : '❌';

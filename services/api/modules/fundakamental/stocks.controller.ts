@@ -145,11 +145,13 @@ export interface LoadedFinancials {
  * Yahoo (then saved) → an older saved copy if Yahoo is down. Every DB call is
  * best-effort: the app works (just without memory) before migration 0021 runs.
  */
+type SavedFinancials = { annual: FinancialPeriod[]; quarterly: FinancialPeriod[]; fetched_at: string };
+
 export async function loadCompanyFinancials(ticker: string): Promise<LoadedFinancials> {
-    let saved: { annual: FinancialPeriod[]; quarterly: FinancialPeriod[]; fetched_at: string } | null = null;
+    let saved: SavedFinancials | null = null;
     try {
         const { data } = await getSavedFinancials(ticker);
-        if (data) saved = data as typeof saved;
+        if (data) saved = data as unknown as SavedFinancials;
     } catch {
         saved = null;
     }

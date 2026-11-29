@@ -105,7 +105,7 @@ const markLessonCompleted = async (req, res) => {
             });
         }
 
-        let learnSummary = null;
+        let learnSummary: Awaited<ReturnType<typeof buildLearnCompletionSummary>> | null = null;
         if (CERTIFICATE_MODULES.some((module) => module.module_slug === module_slug)) {
             try {
                 learnSummary = await buildLearnCompletionSummary(userId);

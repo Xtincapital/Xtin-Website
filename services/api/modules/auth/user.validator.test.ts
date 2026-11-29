@@ -37,14 +37,14 @@ describe("validateUserSignup", () => {
 	it("accepts a valid payload and normalises email", () => {
 		const r = validateUserSignup(validSignup);
 		expect(r.ok).toBe(true);
-		expect(r.data.email).toBe("asha.rao@example.com");
+		expect(r.data!.email).toBe("asha.rao@example.com");
 		expect(r.sanitizedFields).toEqual([]);
 	});
 
 	it("accepts a name with HTML in it, cleans it, and reports it as sanitized", () => {
 		const r = validateUserSignup({ ...validSignup, first_name: "<i>Asha</i>" });
 		expect(r.ok).toBe(true);
-		expect(r.data.first_name).toBe("Asha");
+		expect(r.data!.first_name).toBe("Asha");
 		expect(r.sanitizedFields).toEqual(["first_name"]);
 	});
 
@@ -74,9 +74,9 @@ describe("validateUserSignup", () => {
 	});
 
 	it("treats blank/null phone as absent and accepts formatted numbers", () => {
-		expect(validateUserSignup({ ...validSignup, phone_number: "" }).data.phone_number).toBeUndefined();
+		expect(validateUserSignup({ ...validSignup, phone_number: "" }).data!.phone_number).toBeUndefined();
 		expect(validateUserSignup({ ...validSignup, phone_number: null }).ok).toBe(true);
-		expect(validateUserSignup({ ...validSignup, phone_number: "98765 43210" }).data.phone_number).toBe("9876543210");
+		expect(validateUserSignup({ ...validSignup, phone_number: "98765 43210" }).data!.phone_number).toBe("9876543210");
 	});
 
 	it("handles a missing or non-object body", () => {

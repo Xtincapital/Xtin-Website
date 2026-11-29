@@ -11,7 +11,7 @@ console.log('🔧 Testing SMTP Connection...\n');
 // Create transporter with improved configuration
 const transporter = nodemailer.createTransport({
     host: process.env.EMAIL_HOST || 'smtp.gmail.com',
-    port: parseInt(process.env.EMAIL_PORT) || 587,
+    port: parseInt(process.env.EMAIL_PORT ?? '') || 587,
     secure: process.env.EMAIL_SECURE === 'true' || false,
     connectionTimeout: 60000, // 60 seconds connection timeout
     greetingTimeout: 30000,   // 30 seconds greeting timeout
@@ -28,7 +28,7 @@ const transporter = nodemailer.createTransport({
 
 console.log('Configuration:');
 console.log(`- Host: ${process.env.EMAIL_HOST || 'smtp.gmail.com'}`);
-console.log(`- Port: ${parseInt(process.env.EMAIL_PORT) || 587}`);
+console.log(`- Port: ${parseInt(process.env.EMAIL_PORT ?? '') || 587}`);
 console.log(`- User: ${process.env.EMAIL_USER}`);
 console.log(`- Secure: ${process.env.EMAIL_SECURE === 'true' || false}`);
 console.log('');

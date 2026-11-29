@@ -141,7 +141,7 @@ export const requireCatalogAmount = (order: RazorpayOrder, expectedAmount: numbe
 };
 
 async function resolveUser(product: string, notes: Record<string, string>, payment: RazorpayPayment): Promise<PaymentUser> {
-    let authId = notes.auth_id || (AUTH_ID_PRODUCTS.has(product) ? notes.user_id : "") || "";
+    let authId: string | null = notes.auth_id || (AUTH_ID_PRODUCTS.has(product) ? notes.user_id : "") || "";
     let userId = notes.app_user_id || (!AUTH_ID_PRODUCTS.has(product) ? notes.userId || notes.user_id : "") || "";
     let email = notes.email || notes.user_email || notes.userEmail || "";
 

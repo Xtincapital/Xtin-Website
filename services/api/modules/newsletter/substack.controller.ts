@@ -19,7 +19,7 @@ const REQUEST_HEADERS = {
 
 // Simple in-memory cache to avoid hammering Substack on every page load.
 const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
-const cache = {
+const cache: { list: { data: any[] | null; fetchedAt: number }; posts: Map<string, any> } = {
 	list: { data: null, fetchedAt: 0 },
 	posts: new Map(), // slug -> { data, fetchedAt }
 };
@@ -68,7 +68,7 @@ const getSubstackArticles = async (req, res) => {
 		// Substack's archive API (since late 2026) returns { posts, nextCursor },
 		// rejects `offset`, and caps `limit` at ~25. Older responses were a
 		// bare array paged by offset — both shapes are handled.
-		const all = [];
+		const all: any[] = [];
 		const limit = 20;
 		let cursor = null;
 		// Hard cap to avoid runaway loops on very large publications.

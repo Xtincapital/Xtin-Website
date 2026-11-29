@@ -7,11 +7,11 @@ if (!useSmtp && !process.env.RESEND_API_KEY && !process.env.BREVO_API_KEY) {
 }
 
 // Create SMTP transporter if credentials are available
-let smtpTransporter = null;
+let smtpTransporter: ReturnType<typeof nodemailer.createTransport> | null = null;
 if (useSmtp) {
   smtpTransporter = nodemailer.createTransport({
     host: process.env.EMAIL_HOST || 'smtp.gmail.com',
-    port: parseInt(process.env.EMAIL_PORT) || 587,
+    port: parseInt(process.env.EMAIL_PORT ?? '') || 587,
     secure: process.env.EMAIL_SECURE === 'true' || false,    connectionTimeout: 60000, // 60 seconds connection timeout
     greetingTimeout: 30000,   // 30 seconds greeting timeout
     socketTimeout: 60000,     // 60 seconds socket timeout
@@ -102,7 +102,7 @@ export const sendEmail = async (to, subject, html) => {
       console.log(`Email sent via Brevo: ${to} (${r.messageId ?? 'ok'})`);
       return { success: true, service: 'brevo' };
     }
-    if (provider === 'smtp') {
+    if (provider === 'smtp' && smtpTransporter) {
       const info = await smtpTransporter.sendMail({ from: `${fromName} <${fromAddress}>`, to, replyTo, subject, html, text, headers });
       console.log(`Email sent via SMTP: ${to} (${info.messageId})`);
       return { success: true, service: 'smtp' };

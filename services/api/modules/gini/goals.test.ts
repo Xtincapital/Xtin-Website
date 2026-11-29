@@ -48,7 +48,7 @@ describe("goal details", () => {
         const { data, error } = await insertGoal(goal);
         expect(error).toBeNull();
         expect(inserts).toHaveLength(2);
-        expect(data[0]).not.toHaveProperty("details");
-        expect(data[0]).toMatchObject({ name: "Aarav's degree" });
+        expect(data![0]).not.toHaveProperty("details");
+        expect(data![0]).toMatchObject({ name: "Aarav's degree" });
     });
 });
