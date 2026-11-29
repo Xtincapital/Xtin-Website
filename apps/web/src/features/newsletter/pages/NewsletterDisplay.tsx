@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import newsletterService from '../../../services/newsletterService';
+import { decodeNewsletter } from '../lib/newsletterStats';
 
 // Newsletter reader typography: the site pair (loaded in index.html).
 const fontStyleSheet = document.createElement('style');
@@ -29,7 +30,7 @@ const NewsletterDisplay = () => {
         setLoading(true);
         setError(null);
         const data = await newsletterService.getIndianFinanceNewsletterById(id);
-        setNewsletter(data);
+        setNewsletter(decodeNewsletter(data));
       } catch (err) {
         setError('Failed to fetch newsletter: ' + err.message);
         setNewsletter(null);

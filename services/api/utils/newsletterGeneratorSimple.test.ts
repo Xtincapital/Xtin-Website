@@ -431,3 +431,19 @@ describe("generateNewsletterHTML", () => {
         expect(preUS).not.toBe(postGlobal);
     });
 });
+
+describe("RSS text cleanup", async () => {
+    const { decodeEntities, stripHtml } = await import("./newsletterGeneratorSimple.js");
+    it("decodes the entities seen in live feeds", () => {
+        expect(decodeEntities("Iran&apos;s auto")).toBe("Iran's auto");
+        expect(decodeEntities("MD &amp; CEO")).toBe("MD & CEO");
+        expect(decodeEntities("Trump&#x2019;s SEC")).toBe("Trump’s SEC");
+        expect(decodeEntities("&#8377;36,000 cr")).toBe("₹36,000 cr");
+        expect(decodeEntities("double &amp;apos;encoded&amp;apos;")).toBe("double 'encoded'");
+        expect(decodeEntities("unknown &foo; stays")).toBe("unknown &foo; stays");
+    });
+    it("strips tags, including encoded ones", () => {
+        expect(stripHtml("<p>Nifty &amp; Sensex</p>")).toBe("Nifty & Sensex");
+        expect(stripHtml("&lt;b&gt;bold&lt;/b&gt; news")).toBe("bold news");
+    });
+});

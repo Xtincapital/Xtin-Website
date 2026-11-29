@@ -291,8 +291,31 @@ function normalizeNewsletterData(partial = {}, { edition, market, headlines }) {
 
 /* ---------------- RSS ---------------- */
 
-function stripHtml(input = '') {
-  return String(input).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
+  rsquo: '\u2019', lsquo: '\u2018', rdquo: '\u201D', ldquo: '\u201C',
+  ndash: '\u2013', mdash: '\u2014', hellip: '\u2026', rupee: '\u20B9',
+};
+
+/** Decode HTML entities in RSS text (&apos;, &amp;, &#x2019;, &#8377; …).
+ *  Feeds often double-encode (&amp;apos;), so decode up to twice. */
+export function decodeEntities(input = ''): string {
+  let out = String(input);
+  for (let pass = 0; pass < 2 && /&(#\d+|#x[0-9a-f]+|[a-z]+);/i.test(out); pass++) {
+    out = out.replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (m, code: string) => {
+      if (code[0] === '#') {
+        const cp = code[1].toLowerCase() === 'x' ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
+        return Number.isFinite(cp) && cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : m;
+      }
+      return NAMED_ENTITIES[code.toLowerCase()] ?? m;
+    });
+  }
+  return out;
+}
+
+export function stripHtml(input = '') {
+  // Decode first so encoded tags (&lt;b&gt;) are stripped too, then decode once more for text.
+  return decodeEntities(decodeEntities(String(input)).replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
 }
 
 function parseRssItems(xmlText = '') {
@@ -345,7 +368,7 @@ async function fetchMarketHeadlines(market, limit = 25) {
       const xml = await response.text();
       const items = parseRssItems(xml).slice(0, 12);
       all.push(...items);
-    } catch (_err) {
+    } catch {
       // Continue with other feeds for resilience.
     }
   }
@@ -742,7 +765,7 @@ export const generateAndSendNewsletter = async ({ edition: requested }: { editio
       readProEmailSet(),
     ]);
 
-    const summary = { edition, markets: {}, totalSent: 0 };
+    const summary = { edition, markets: {}, totalSent: 0, totalFailed: 0 };
 
     for (const market of MARKETS) {
       // Skip markets nobody would receive (saves AI calls until Pro users exist).
@@ -777,12 +800,26 @@ export const generateAndSendNewsletter = async ({ edition: requested }: { editio
       const html = generateNewsletterHTML({ ...newsletter, edition, market });
       console.log(`[Newsletter Cron] Sending ${edition}/${market} to ${audience.length} subscribers...`);
       const sendResult = await sendEmailToAll(audience, newsletter.title, html);
-      summary.markets[market] = { generated: true, sent: sendResult.successCount ?? audience.length };
-      summary.totalSent += sendResult.successCount ?? audience.length;
+      const sent = sendResult.successCount ?? 0;
+      summary.markets[market] = {
+        generated: true,
+        sent,
+        failed: sendResult.failCount ?? 0,
+        ...(sendResult.firstError ? { error: sendResult.firstError, provider: sendResult.provider } : {}),
+      };
+      summary.totalSent += sent;
+      summary.totalFailed += sendResult.failCount ?? 0;
     }
 
-    console.log(`[Newsletter Cron] ✅ Done: ${JSON.stringify(summary)}`);
-    return { success: true, ...summary, timestamp: new Date().toISOString() };
+    // Emails were due but none got through: that's a failed run, not a success.
+    const allSendsFailed = summary.totalFailed > 0 && summary.totalSent === 0;
+    console.log(`[Newsletter Cron] ${allSendsFailed ? '❌ Every send failed' : '✅ Done'}: ${JSON.stringify(summary)}`);
+    return {
+      success: !allSendsFailed,
+      ...(allSendsFailed ? { error: 'Every email failed to send — see markets[].error' } : {}),
+      ...summary,
+      timestamp: new Date().toISOString(),
+    };
   } catch (error) {
     console.error('[Newsletter Cron] Failed:', error.message);
     return {

@@ -1,10 +1,8 @@
-import { spawn } from "child_process";
-import nodemailer from 'nodemailer';
 import { HTTP_STATUS } from "../../constants/constants.js";
-import { getNewsletters, getNewsletterById, createNewsletter, getIndianFinanceNewsletters, getIndianFinanceNewsletterById, createIndianFinanceNewsletter } from "./newsletter.repository.js";
+import { getNewsletters, getNewsletterById, getIndianFinanceNewsletters, getIndianFinanceNewsletterById } from "./newsletter.repository.js";
 import { readSubscribers } from "./subscription.repository.js";
 import { sendEmailToAll } from "../../services/mail.service.js";
-import { runNewsletterJob, getExecutionState, startNewsletterJobInBackground } from "./newsletterRunner.js";
+import { getExecutionState, startNewsletterJobInBackground } from "./newsletterRunner.js";
 
 // Rate limiting, deduplication, and the generate+send logic now live in
 // modules/newsletter/newsletterRunner.mjs so the in-process scheduler and this HTTP
@@ -444,24 +442,34 @@ const getCronStatus = async (req, res) => {
 
 const triggerNewsletterGeneration = async (req, res) => {
 	try {
-		// Verify cron secret token if provided
+		// Fail closed: without a configured secret nobody may trigger a send
+		// (it used to accept any caller when CRON_SECRET_TOKEN was unset).
 		const cronSecret = process.env.CRON_SECRET_TOKEN;
-		const token = req.query.token || req.headers['x-cron-token'];
-		
-		if (cronSecret && token !== cronSecret) {
+		const token = req.headers['x-cron-token'] || req.query.token;
+		if (!cronSecret) {
+			console.error('[Cron Trigger] CRON_SECRET_TOKEN is not set — refusing trigger.');
+			return res.status(503).json({
+				status: 503,
+				message: "Newsletter trigger is not configured",
+			});
+		}
+		if (token !== cronSecret) {
 			return res.status(HTTP_STATUS.UNAUTHORIZED).json({
 				status: HTTP_STATUS.UNAUTHORIZED,
 				message: "Invalid cron token",
 			});
 		}
 
-		console.log('[Cron Trigger] Received newsletter trigger request...');
+		// Optional explicit edition (the scheduler passes it so a late-firing
+		// timer can't send the wrong one); otherwise inferred from the IST clock.
+		const edition = MANUAL_EDITIONS.includes(req.query.edition) ? req.query.edition : undefined;
+		console.log(`[Cron Trigger] Received newsletter trigger${edition ? ` (${edition})` : ''}...`);
 
-		// Delegate to the shared runner (handles the lock + 15-min rate limit).
-		const result = await runNewsletterJob({ source: 'http-trigger' });
+		// Generation + sending take ~10 minutes, longer than cron services wait.
+		// Start it and answer at once; the outcome lands in newsletter_runs.
+		const result = await startNewsletterJobInBackground({ source: 'http-trigger', edition });
 
-		// Return 200 even when skipped so cron-job.org doesn't treat it as a
-		// failure and retry (cron-job.org treats non-2xx as failure).
+		// 200 even when skipped, so cron services don't treat it as a failure and retry.
 		if ('skipped' in result) {
 			console.log('[Cron Trigger] ⚠️ Skipped:', result.reason);
 			return res.status(HTTP_STATUS.OK).json({
@@ -469,24 +477,21 @@ const triggerNewsletterGeneration = async (req, res) => {
 				message: result.reason,
 				skipped: true,
 				retryAfter: result.retryAfter,
-				lastResult: result.lastResult,
 				timestamp: result.timestamp,
 			});
 		}
 
-		return res.status(HTTP_STATUS.OK).json({
-			status: HTTP_STATUS.OK,
-			message: result.success
-				? "Newsletter generated and sent successfully"
-				: "Newsletter run completed with errors",
-			data: result,
-			timestamp: new Date().toISOString(),
+		return res.status(202).json({
+			status: 202,
+			message: "Newsletter run started",
+			edition: edition ?? "auto",
+			timestamp: result.timestamp,
 		});
 	} catch (error) {
-		console.error("[Cron Trigger] Newsletter failed:", error);
+		console.error("[Cron Trigger] Newsletter failed to start:", error);
 		return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
 			status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-			message: "Failed to generate/send newsletter",
+			message: "Failed to start newsletter run",
 			error: error.message,
 		});
 	}

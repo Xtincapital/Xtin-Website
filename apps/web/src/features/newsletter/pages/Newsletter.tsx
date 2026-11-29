@@ -18,6 +18,7 @@ import {
   visibleArchiveCount,
 } from '../lib/newsletterPlan';
 import NewsletterTour from '../components/NewsletterTour';
+import { countStories, readMinutes } from '../lib/newsletterStats';
 import NewsletterUpgradeModal from '../components/NewsletterUpgradeModal';
 import NewsletterProCelebration from '../components/NewsletterProCelebration';
 import { FaCrown, FaSun, FaMoon, FaLock, FaCheck } from 'react-icons/fa';
@@ -710,7 +711,7 @@ const Newsletter = () => {
                           </svg>
                         </div>
                         <span className="text-white/90 text-sm font-medium">
-                          {newsletter.news_items?.length || 0} stories • 3 min read
+                          {countStories(newsletter)} stories • {readMinutes(newsletter)} min read
                         </span>
                       </div>
                     </div>
