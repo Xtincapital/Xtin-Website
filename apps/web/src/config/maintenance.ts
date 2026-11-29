@@ -15,8 +15,8 @@
 
 export const MAINTENANCE_CONFIG = {
   // Set to true to gate public access while you make changes
-  fundakamental: true,
-  backtest: true,
+  fundakamental: false,
+  backtest: false,
 } as const;
 
 export type MaintenanceFeature = keyof typeof MAINTENANCE_CONFIG;
