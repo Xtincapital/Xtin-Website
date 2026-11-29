@@ -1,9 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import StudyShell from "../../components/StudyShell";
 import { useNavigate } from "react-router-dom";
 import { FaArrowLeft, FaArrowRight, FaCheckCircle, FaTimesCircle } from "react-icons/fa";
-import progressService from "../../../../services/progressService";
-import authService from "../../../../services/authService";
 import ModuleBadge from "../../components/ModuleBadge";
 import {
   LightbulbIcon,
@@ -22,21 +20,7 @@ const PersonalFinanceLesson1 = () => {
   const [quizAnswers, setQuizAnswers] = useState({});
   const [showResults, setShowResults] = useState({});
 
-  // Mark lesson as completed when component mounts
-  useEffect(() => {
-    const markCompleted = async () => {
-      try {
-        const isAuthenticated = await authService.isAuthenticated();
-        if (isAuthenticated) {
-          await progressService.markLessonCompleted('personal-finance', 'lesson-1');
-        }
-      } catch (error) {
-        console.error('Failed to mark lesson as completed:', error);
-      }
-    };
-
-    markCompleted();
-  }, []);
+  // Completion is recorded by LessonProgressTracker once the lesson is read to the end.
 
   const handleAnswer = (questionId, selectedOption, _correctAnswer) => {
     setQuizAnswers(prev => ({ ...prev, [questionId]: selectedOption }));

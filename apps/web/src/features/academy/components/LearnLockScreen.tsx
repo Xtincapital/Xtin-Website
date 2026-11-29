@@ -31,7 +31,7 @@ const LearnLockScreen = ({ moduleConfig, lessonNumber }) => {
   };
 
   return (
-    <div className="bg-white dark:bg-slate-950 text-gray-900 dark:text-slate-100 min-h-screen flex flex-col">
+    <div data-learn-locked className="bg-white dark:bg-slate-950 text-gray-900 dark:text-slate-100 min-h-screen flex flex-col">
       <Navbar />
 
       <main className="flex-1 flex items-center justify-center px-6 py-24 mt-16">
