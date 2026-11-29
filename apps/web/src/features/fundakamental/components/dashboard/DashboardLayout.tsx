@@ -91,6 +91,7 @@ const DashboardLayout = ({ children }: SidebarProps) => {
   // Subscribe to the plan itself: selecting the isPro function never re-rendered
   // once the plan loaded, so paying users kept seeing Free gates.
   const isPro = usePlanStore((s) => s.plan === "premium" || s.plan === "enterprise");
+  const planLoaded = usePlanStore((s) => s.planLoaded);
   const wallet = usePlanStore((s) => s.wallet);
   const fetchWallet = usePlanStore((s) => s.fetchWallet);
   const openBuyTokens = usePlanStore((s) => s.openBuyTokens);
@@ -219,7 +220,7 @@ const DashboardLayout = ({ children }: SidebarProps) => {
           )}
 
           {/* Upgrade Card — shown to Free-plan users */}
-          {!collapsed && !isPro && (
+          {!collapsed && planLoaded && !isPro && (
             <div className="mx-3 mb-3 p-4 rounded-2xl bg-accent border border-primary/10" data-tour="upgrade-card">
               <div className="flex items-center gap-2 mb-1.5">
                 <Sparkles className="w-4 h-4 text-brand" />

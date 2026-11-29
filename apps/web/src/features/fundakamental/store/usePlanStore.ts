@@ -118,6 +118,9 @@ interface PlanState {
   // Plan/entitlement (see adaptation note above).
   plan: Plan;
   planValidUntil: string | null;
+  /** True once refreshPlan has finished at least once (success or not), so
+   *  Free-plan upsells aren't flashed at paying users while the plan loads. */
+  planLoaded: boolean;
   isPro: () => boolean;
   /** isPro(), re-checking the server first when the plan still says free —
    *  use before showing any paywall so a paying user is never upsold. */
@@ -204,6 +207,7 @@ export const usePlanStore = create<PlanState>((set, get) => ({
 
   plan: "free",
   planValidUntil: null,
+  planLoaded: false,
 
   setBilling: (b) => set({ billing: b }),
   openUpgrade: (reason = "general") => set({ upgradeOpen: true, upgradeReason: reason }),
@@ -230,6 +234,8 @@ export const usePlanStore = create<PlanState>((set, get) => ({
       }
     } catch {
       /* offline / not logged in — keep current */
+    } finally {
+      set({ planLoaded: true });
     }
   },
 
