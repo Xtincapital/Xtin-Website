@@ -43,6 +43,7 @@ session (`verifyAccessToken`) and forwarded to `/api/v1`.
 
 | Variable | Value |
 |---|---|
+| `MCP_ENABLED` | `true` to turn the connector on. **Off by default** — without it `/mcp` and the `.well-known` metadata aren't mounted (404). |
 | `MCP_PUBLIC_URL` | `https://mcp.xtincapital.com/mcp` (or `https://<render-host>/mcp` until DNS is set). **Required in production** — it is the OAuth resource id and seeds the report view's sandbox domain. |
 | `SITE_URL` | `https://www.xtincapital.com` (report links) |
 | `INTERNAL_API_URL` | optional; defaults to `http://127.0.0.1:$PORT/api/v1` |

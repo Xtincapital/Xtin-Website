@@ -193,8 +193,12 @@ app.use("/api", issuedReportsRoutes);
 app.use("/api", paymentsRoutes);
 app.use("/api", receiptsRoutes);
 app.use("/api", couponsRoutes);
-// Claude connector: POST /mcp + /.well-known/oauth-protected-resource
-app.use(mcpRouter());
+// Claude connector: POST /mcp + /.well-known/oauth-protected-resource.
+// Off until MCP_ENABLED=true (needs Supabase OAuth + MCP_PUBLIC_URL first —
+// see modules/mcp/README.md). Off, /mcp is simply a 404.
+if (process.env.MCP_ENABLED === "true") {
+    app.use(mcpRouter());
+}
 app.use("/api/v1", backtestV1Routes);
 app.use("/api/v1", v1ErrorHandler);
 app.use("/api", backtestRoutes);
