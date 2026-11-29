@@ -3,7 +3,7 @@ import supabase from "../supabase/index.js";
 export const checkDatabaseHealth = async () => {
   try {
     // Simple query to check if database is accessible
-    const { data, error } = await supabase
+    const { error } = await supabase
       .from('users')
       .select('id')
       .limit(1);

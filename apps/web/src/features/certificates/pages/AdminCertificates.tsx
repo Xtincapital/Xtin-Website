@@ -71,7 +71,7 @@ const AdminCertificates = () => {
   // Initial load and when filters change
   useEffect(() => {
     fetchCertificates(1);
-  }, [searchQuery, filterRevoked]);
+  }, [fetchCertificates]);
 
   // --- Form Handling ---
   const validateForm = () => {

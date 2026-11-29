@@ -269,8 +269,8 @@ export default function NetWorth() {
     queryFn: api.familyMembers.getFamilyMembers,
   });
 
-  const assets = assetsQuery.data || [];
-  const liabilities = liabilitiesQuery.data || [];
+  const assets = useMemo(() => assetsQuery.data || [], [assetsQuery.data]);
+  const liabilities = useMemo(() => liabilitiesQuery.data || [], [liabilitiesQuery.data]);
   const familyMembers = familyMembersQuery.data || [];
 
   const [assetDialogOpen, setAssetDialogOpen] = useState(false);

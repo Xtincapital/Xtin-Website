@@ -100,7 +100,7 @@ const Monthly = () => {
     queryFn: () => getAllTradesInInr(),
   });
 
-  const allTrades = tradesData?.data ?? [];
+  const allTrades = useMemo(() => tradesData?.data ?? [], [tradesData?.data]);
 
   const { monthlyTrades, metrics, typeDistribution, marketDistribution } = useMemo(() => {
     const monthlyTrades = allTrades.filter((t) => {

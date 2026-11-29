@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { trimStrings } from "../../utils/helper_functions.js";
-import { REGEX } from "../../constants/constants.js";
 
 const metricSchema = z.object({
 	trading_volume: z

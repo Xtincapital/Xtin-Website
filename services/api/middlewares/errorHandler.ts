@@ -1,5 +1,6 @@
 // Global error handling middleware
-export const errorHandler = (err, req, res, next) => {
+// Express identifies error middleware by its 4 parameters, so `_next` stays.
+export const errorHandler = (err, req, res, _next) => {
   console.error('Unhandled error:', err);
 
   // Don't leak error details in production

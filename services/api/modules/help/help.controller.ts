@@ -1,5 +1,4 @@
 import { HTTP_STATUS, MESSAGES } from '../../constants/constants.js';
-import { validateContactForm } from './help.validator.js';
 import { createSupportTicket } from './help.repository.js';
 
 // Submit help center contact form

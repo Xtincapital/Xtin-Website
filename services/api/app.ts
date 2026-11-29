@@ -1,6 +1,5 @@
 import express from "express";
 import cors from "cors";
-import compression from "compression";
 import authRoutes from "./modules/auth/user.routes.js";
 import courseRoutes from "./modules/academy/course.routes.js";
 import progressRoutes from "./modules/academy/progress.routes.js";
@@ -207,8 +206,6 @@ app.use("/api", backtestRoutes);
 app.use("/api", fxRoutes);
 if (process.env.NODE_ENV !== 'test') warmFxRates();
 
-import { checkDatabaseHealth, checkStorageHealth } from "./utils/healthCheck.js";
-
 // Health check endpoint with proper JSON structure
 app.get("/", (req, res) => {
 	res.status(200).set('Content-Type', 'application/json').json({
@@ -247,7 +244,7 @@ app.get("/sitemap.xml", (req, res) => {
 	res.setHeader('Cache-Control', 'public, max-age=604800'); // Cache for 1 week
 	try {
 		res.sendFile(path.join(process.cwd(), '../../apps/web/public/sitemap.xml'));
-	} catch (err) {
+	} catch {
 		res.status(404).send('Sitemap not found');
 	}
 });
@@ -258,7 +255,7 @@ app.get("/robots.txt", (req, res) => {
 	res.setHeader('Cache-Control', 'public, max-age=604800'); // Cache for 1 week
 	try {
 		res.sendFile(path.join(process.cwd(), '../../apps/web/public/robots.txt'));
-	} catch (err) {
+	} catch {
 		res.status(404).send('Robots.txt not found');
 	}
 });

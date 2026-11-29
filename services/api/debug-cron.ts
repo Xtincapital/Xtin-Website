@@ -45,7 +45,7 @@ console.log('');
 console.log('📦 Testing Module Imports:');
 try {
   console.log('  📄 Loading newsletter generator...');
-  const { generateAndSendNewsletter } = await import('./utils/newsletterGeneratorSimple.js');
+  await import('./utils/newsletterGeneratorSimple.js');
   console.log('  ✅ Newsletter generator loaded successfully');
   
   console.log('  📄 Loading Supabase...');
@@ -53,7 +53,7 @@ try {
   console.log('  ✅ Supabase client loaded successfully');
   
   console.log('  📄 Testing Supabase connection...');
-  const { data, error } = await supabase.default
+  const { error } = await supabase.default
     .from('users')
     .select('count', { count: 'exact', head: true });
     

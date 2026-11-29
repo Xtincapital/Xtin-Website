@@ -170,7 +170,7 @@ const Summary = () => {
     queryFn: () => getAllTradesInInr(),
   });
 
-  const allTrades = tradesData?.data ?? [];
+  const allTrades = useMemo(() => tradesData?.data ?? [], [tradesData?.data]);
 
   const { metrics, typeDistribution, marketDistribution, pnlByType, pnlByMarket } = useMemo(() => {
     const metrics = calculateMetrics(allTrades);

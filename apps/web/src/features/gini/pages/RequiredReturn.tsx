@@ -197,7 +197,7 @@ export default function RequiredReturn() {
 
   const goalsQuery = useQuery({ queryKey: ["gini", "goals"], queryFn: api.goals.getGoals });
   const assetsQuery = useQuery({ queryKey: ["gini", "assets"], queryFn: api.assets.getAssets });
-  const goals = goalsQuery.data || [];
+  const goals = useMemo(() => goalsQuery.data || [], [goalsQuery.data]);
 
   const [currentSavings, setCurrentSavings] = useState(1000000);
   const [monthlyContribution, setMonthlyContribution] = useState(50000);

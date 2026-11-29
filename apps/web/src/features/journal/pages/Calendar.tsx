@@ -78,7 +78,7 @@ const Calendar = () => {
     queryFn: () => getAllTradesInInr(),
   });
 
-  const allTrades = tradesData?.data ?? [];
+  const allTrades = useMemo(() => tradesData?.data ?? [], [tradesData?.data]);
 
   const { firstDayOfWeek, daysInMonth, tradesByDate, tradingDays, profitableDays, lossDays, bestDay } =
     useMemo(() => {

@@ -184,7 +184,7 @@ try {
 
 	for (const subscriber of subscribers) {
 		try {
-			const info = await transporter.sendMail({
+			await transporter.sendMail({
 				from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
 				to: subscriber.email,
 				subject: newsletter.title,

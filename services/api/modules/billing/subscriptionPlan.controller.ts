@@ -459,7 +459,6 @@ async function syncSubProductsToDatabase({
     planId,
     billingCycle,
     amount,
-    validUntil,
     paymentId,
     orderId,
     userEmail,

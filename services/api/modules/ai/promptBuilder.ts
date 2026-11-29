@@ -73,7 +73,7 @@ export function analyzeQueryIntent(query, history) {
 
 // Build adaptive system prompt based on XtinAI identity
 export function buildXtinAISystemPrompt(queryIntent) {
-  const { type, depth, returning } = queryIntent;
+  const { depth, returning } = queryIntent;
   const K = XTIN_KNOWLEDGE; // Shorthand for deep product knowledge
   
   let prompt = `You are XtinAI, the primary AI assistant for Xtin Capital.

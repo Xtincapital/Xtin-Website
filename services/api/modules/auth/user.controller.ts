@@ -11,7 +11,6 @@ import { forgetCachedProfile } from "../../middlewares/auth.js";
 import {
 	checkUserExists,
 	saveUser,
-	getUserByEmail,
 	getUserByAuthId,
 	signUpWithSupabaseAuth,
 	signInWithSupabaseAuth,

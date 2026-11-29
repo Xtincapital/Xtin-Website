@@ -56,7 +56,7 @@ const Hourly = () => {
     queryKey: ["journal", "trades", "hourly"],
     queryFn: () => getAllTradesInInr(),
   });
-  const allTrades: Trade[] = tradesData?.data ?? [];
+  const allTrades: Trade[] = useMemo(() => tradesData?.data ?? [], [tradesData?.data]);
 
   // Port of renderHourlyAnalysis()'s 24h bucket + session bucket build-up.
   const { hourBuckets, sessions } = useMemo(() => {

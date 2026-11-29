@@ -49,7 +49,7 @@ const createMetricController = async (req, res) => {
 };
 
 const updateMetricController = async (req, res) => {
-	const updatedMetric = await updateMetric(req.body);
+	await updateMetric(req.body);
 	return res.status(HTTP_STATUS.OK).json({
 		status: HTTP_STATUS.OK,
 		message: "Metric updated successfully",

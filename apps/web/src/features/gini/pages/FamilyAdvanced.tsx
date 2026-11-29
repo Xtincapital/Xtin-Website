@@ -562,7 +562,7 @@ function EducationTimelineTab({ members }: { members: FamilyMember[] }) {
   const { formatInr: formatCurrency } = useCurrency();
   const queryClient = useQueryClient();
   const plansQuery = useQuery({ queryKey: EDUCATION_PLANS_KEY, queryFn: api.educationPlans.getPlans });
-  const plans = plansQuery.data || [];
+  const plans = useMemo(() => plansQuery.data || [], [plansQuery.data]);
 
   // app.js educationTimeline.showForm filters to Child/dependent members
   // (~5731).

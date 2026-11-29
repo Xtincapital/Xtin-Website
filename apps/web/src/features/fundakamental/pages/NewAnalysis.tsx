@@ -145,14 +145,14 @@ const NewAnalysis = () => {
     }
   }, []);
 
-  function pickFile(file: File) {
+  const pickFile = useCallback((file: File) => {
     const problem = uploadProblem(file);
     if (problem) {
       toast({ title: "Can't use this file", description: problem, variant: "destructive" });
       return;
     }
     setSelectedFile(file);
-  }
+  }, [toast]);
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -161,7 +161,7 @@ const NewAnalysis = () => {
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       pickFile(e.dataTransfer.files[0]);
     }
-  }, []);
+  }, [pickFile]);
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {

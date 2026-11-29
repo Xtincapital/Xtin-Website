@@ -277,7 +277,7 @@ export default function Goals() {
     queryFn: api.familyMembers.getFamilyMembers,
   });
 
-  const goalsList = goalsQuery.data || [];
+  const goalsList = useMemo(() => goalsQuery.data || [], [goalsQuery.data]);
   const familyMembers = familyMembersQuery.data || [];
 
   const [dialogOpen, setDialogOpen] = useState(false);

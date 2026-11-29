@@ -1,6 +1,5 @@
 import QRCode from 'qrcode';
 import { HTTP_STATUS, MESSAGES } from '../../constants/constants.js';
-import { config } from '../../constants/config.js';
 import {
   validateGenerateCertificate,
   validateCertificateId,

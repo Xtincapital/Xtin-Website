@@ -99,7 +99,7 @@ const Analytics = () => {
     queryFn: () => strategiesApi.getStrategies(),
   });
 
-  const allTrades = tradesData?.data ?? [];
+  const allTrades = useMemo(() => tradesData?.data ?? [], [tradesData?.data]);
 
   const {
     strategyNames,

@@ -21,7 +21,7 @@ const ProtectedPageRoute = ({ children }) => {
       sessionStorage.setItem('returnUrl', location.pathname + location.search);
       setShowSignInModal(true);
     }
-  }, [loading, user, location.pathname]);
+  }, [loading, user, location.pathname, location.search]);
 
   // Handle successful sign-in
   const handleSignInSuccess = () => {

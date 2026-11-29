@@ -83,7 +83,7 @@ const Daily = () => {
     queryFn: () => getAllTradesInInr(),
   });
 
-  const allTrades = tradesData?.data ?? [];
+  const allTrades = useMemo(() => tradesData?.data ?? [], [tradesData?.data]);
 
   const { dailyTrades, metrics, typeDistribution, strategyPnL } = useMemo(() => {
     const dailyTrades = allTrades.filter((t) => t.date === selectedDate);

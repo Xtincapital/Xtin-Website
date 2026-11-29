@@ -88,7 +88,7 @@ const Heatmaps = () => {
     queryKey: ["journal", "trades", "heatmaps"],
     queryFn: () => getAllTradesInInr(),
   });
-  const allTrades: Trade[] = tradesData?.data ?? [];
+  const allTrades: Trade[] = useMemo(() => tradesData?.data ?? [], [tradesData?.data]);
 
   // Port of populateHeatmapYearOptions() — years present across ALL trades
   // (unfiltered by range), used for the year <Select>.

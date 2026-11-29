@@ -11,7 +11,6 @@ router.post('/ai/chat', async (req, res) => {
   try {
     // Support both formats: {text, context, systemPrompt} and ChatWidget format {message, user_metadata, etc.}
     const text = req.body.text || req.body.message;
-    const context = req.body.context || '';
     const customSystemPrompt = req.body.systemPrompt || '';
     const conversationHistory = req.body.user_metadata?.conversation_history || [];
 

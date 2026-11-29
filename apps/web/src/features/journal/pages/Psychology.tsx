@@ -73,7 +73,7 @@ const Psychology = () => {
     queryFn: () => getAllTradesInInr(),
   });
 
-  const allTrades = tradesData?.data ?? [];
+  const allTrades = useMemo(() => tradesData?.data ?? [], [tradesData?.data]);
 
   const { topEmotion, bestEmotion, journalCount, taggedCount, emotionChartData, topTags, journalEntries, emotionCount, emotionPnL } = useMemo(() => {
     const emotionCount: Record<string, number> = {};

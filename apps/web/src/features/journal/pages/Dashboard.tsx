@@ -148,7 +148,7 @@ const Dashboard = () => {
     queryFn: () => goalsApi.getGoals(),
   });
 
-  const allTrades = tradesData?.data ?? [];
+  const allTrades = useMemo(() => tradesData?.data ?? [], [tradesData?.data]);
   const rawTrades = tradesData?.raw ?? [];
   const goalsList = goalsData ?? [];
 
