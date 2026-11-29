@@ -15,7 +15,7 @@ export const checkDatabaseHealth = async () => {
       database: 'connected',
       timestamp: new Date().toISOString()
     };
-  } catch (error) {
+  } catch (error: any) {
     return {
       status: 'unhealthy',
       database: 'disconnected',
@@ -39,7 +39,7 @@ export const checkStorageHealth = async () => {
       storage: uploadsBucket ? 'available' : 'bucket not found',
       timestamp: new Date().toISOString()
     };
-  } catch (error) {
+  } catch (error: any) {
     return {
       status: 'unhealthy',
       storage: 'unavailable',

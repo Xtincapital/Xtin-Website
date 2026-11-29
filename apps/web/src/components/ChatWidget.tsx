@@ -39,7 +39,7 @@ function ChatWidget() {
           }
         }
       }
-    } catch (e) {
+    } catch (e: any) {
       console.warn('[XtinAI] Could not load saved messages:', e);
     }
     // Default initial message
@@ -124,7 +124,7 @@ function ChatWidget() {
       if (typeof window !== 'undefined' && messages.length > 0) {
         window.sessionStorage.setItem('xtin_chat_messages', JSON.stringify(messages));
       }
-    } catch (e) {
+    } catch (e: any) {
       console.warn('[XtinAI] Could not save messages:', e);
     }
   }, [messages]);
@@ -205,7 +205,7 @@ function ChatWidget() {
       } else {
         setMessages((m) => [...m, { role: 'assistant', content: 'Sorry, I could not respond right now.' }]);
       }
-    } catch (e) {
+    } catch (e: any) {
       console.error('[XtinAI] Error:', e);
       setMessages((m) => [...m, { role: 'assistant', content: `Network error: ${e.message}. Check console for details.` }]);
     } finally {
@@ -227,7 +227,7 @@ function ChatWidget() {
       if (typeof window !== 'undefined') {
         window.sessionStorage.removeItem('xtin_chat_messages');
       }
-    } catch (e) {
+    } catch (e: any) {
       console.warn('[XtinAI] Could not clear saved messages:', e);
     }
   }

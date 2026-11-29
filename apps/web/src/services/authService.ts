@@ -27,7 +27,7 @@ class AuthService {
       if (error) {
         throw new Error(error.message || 'Failed to send reset email');
       }
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(error.message || 'Failed to send reset email. Please try again.');
     }
   }

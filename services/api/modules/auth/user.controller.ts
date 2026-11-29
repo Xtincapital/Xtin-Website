@@ -139,7 +139,7 @@ const signup = async (req, res) => {
 				token: authData.session?.access_token, // Include token if session exists
 			},
 		});
-	} catch (error) {
+	} catch (error: any) {
 		console.error('Signup error:', error);
 		console.error('Error stack:', error.stack);
 
@@ -225,7 +225,7 @@ const login = async (req, res) => {
 				phone_number: user.phone_number,
 			},
 		});
-	} catch (error) {
+	} catch (error: any) {
 		console.error(error);
 		return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
 			status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -306,7 +306,7 @@ const syncUser = async (req, res) => {
 				phone_number: customUser.phone_number,
 			},
 		});
-	} catch (error) {
+	} catch (error: any) {
 		console.error(error);
 		res.status(500).json({
 			status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -351,7 +351,7 @@ const getUserProfile = async (req, res) => {
 				created_at: user.created_at,
 			},
 		});
-	} catch (error) {
+	} catch (error: any) {
 		console.error('Get user profile error:', error);
 		res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
 			status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -414,7 +414,7 @@ const updateUserProfile = async (req, res) => {
 				phone_number: user.phone_number,
 			},
 		});
-	} catch (error) {
+	} catch (error: any) {
 		console.error('Update user profile error:', error);
 		res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
 			status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -465,7 +465,7 @@ const logout = async (req, res) => {
             status: HTTP_STATUS.OK,
             message: "Logged out successfully",
         });
-    } catch (error) {
+    } catch (error: any) {
         console.error('[Logout] Error:', error);
         return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
             status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -491,7 +491,7 @@ const deleteAccount = async (req, res) => {
 		forgetCachedProfile(req.user.authId);
 		console.log('[DeleteAccount] deleted', req.user.authId);
 		return res.status(HTTP_STATUS.OK).json({ message: "Your account and data have been deleted." });
-	} catch (error) {
+	} catch (error: any) {
 		console.error('[DeleteAccount] Error:', error);
 		return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({ message: MESSAGES.SERVER_ERROR });
 	}

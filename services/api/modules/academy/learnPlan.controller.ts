@@ -59,7 +59,7 @@ export const getLearnPlan = async (req, res) => {
             message: "Learn plan retrieved",
             data: plan,
         });
-    } catch (err) {
+    } catch (err: any) {
         console.error("[LearnPlan] get error:", err);
         return res.status(500).json({ error: "Failed to read learn plan" });
     }
@@ -129,7 +129,7 @@ export const createLearnOrder = async (req, res) => {
                 plan: { id: planId, label: plan.label, billing: plan.billing, currency, amount },
             },
         });
-    } catch (err) {
+    } catch (err: any) {
         console.error("[LearnPlan] order error:", err);
         return res.status(503).json({ error: `Payment gateway unreachable: ${err.message}` });
     }
@@ -195,7 +195,7 @@ export const verifyLearnPayment = async (req, res) => {
             message: "Xtin Academy Pro activated",
             data: result,
         });
-    } catch (err) {
+    } catch (err: any) {
         if (sendFulfillmentError(res, err, "LearnPlan")) return;
         console.error("[LearnPlan] verify error:", err);
         return res.status(500).json({ error: "Payment verification failed" });
@@ -311,7 +311,7 @@ export const getPaidLessonVideo = async (req, res) => {
         const videoId = ids[lesson];
         if (!videoId) return res.status(404).json({ error: "Video coming soon", code: "NOT_PUBLISHED" });
         return res.status(HTTP_STATUS.OK).json({ status: HTTP_STATUS.OK, data: { videoId } });
-    } catch (err) {
+    } catch (err: any) {
         console.error("[LearnPlan] video error:", err);
         return res.status(500).json({ error: "Failed to load video" });
     }

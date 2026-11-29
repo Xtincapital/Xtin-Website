@@ -114,7 +114,7 @@ const SignupPage = () => {
 				}, 3000);
 			}
 
-		} catch (error) {
+		} catch (error: any) {
 			setError(error.message);
 		} finally {
 			setIsLoading(false);
@@ -128,7 +128,7 @@ const SignupPage = () => {
 		try {
 			await signInWithGoogle();
 			// Supabase will handle the redirect to /dashboard after OAuth
-		} catch (error) {
+		} catch (error: any) {
 			setError(error.message);
 			setIsGoogleLoading(false);
 		}

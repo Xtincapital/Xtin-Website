@@ -218,7 +218,7 @@ const Newsletter = () => {
         setNewslettersLoading(true);
         const data = await newsletterService.getAllIndianFinanceNewsletters();
         setNewsletters(data || []);
-      } catch (err) {
+      } catch (err: any) {
         setNewslettersError('Failed to fetch newsletters: ' + err.message);
       } finally {
         setNewslettersLoading(false);
@@ -230,7 +230,7 @@ const Newsletter = () => {
         setSubstackLoading(true);
         const data = await newsletterService.getSubstackArticles();
         setSubstackArticles(data || []);
-      } catch (err) {
+      } catch (err: any) {
         setSubstackError('Failed to fetch Substack articles: ' + err.message);
       } finally {
         setSubstackLoading(false);
@@ -283,7 +283,7 @@ const Newsletter = () => {
       setEmail('');
       setMessage("You're in! Tonight's India wrap is on its way — check your inbox at 5 PM.");
       setIsError(false);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Subscription error:', err);
       const errorText = (err?.message || '').toLowerCase();
       const isAlreadyMember =

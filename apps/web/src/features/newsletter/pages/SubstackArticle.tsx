@@ -31,7 +31,7 @@ const SubstackArticle = () => {
     try {
       await newsletterService.subscribeToNewsletter(address);
       return { ok: true, message: 'Thank you for subscribing!' };
-    } catch (err) {
+    } catch (err: any) {
       const text = (err?.message || '').toLowerCase();
       const alreadyMember =
         text.includes('already subscribed') || text.includes('already a member') || text.includes('duplicate');
@@ -81,7 +81,7 @@ const SubstackArticle = () => {
         setError(null);
         const data = await newsletterService.getSubstackArticleBySlug(slug);
         setArticle(data);
-      } catch (err) {
+      } catch (err: any) {
         setError('Failed to load article: ' + err.message);
       } finally {
         setLoading(false);

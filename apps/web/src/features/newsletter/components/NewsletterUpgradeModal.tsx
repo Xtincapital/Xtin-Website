@@ -66,7 +66,7 @@ const NewsletterUpgradeModal = ({ open, onClose, onActivated, reason = null }: {
       let orderData;
       try {
         orderData = await newsletterPlanService.createOrder(planId, coupon);
-      } catch (err) {
+      } catch (err: any) {
         if (isLocalDev && err.code === 'NOT_CONFIGURED') {
           const ok = window.confirm(
             'Dev mode: Razorpay keys are not configured on this machine.\nActivate Market Brief Pro locally to test the full experience?'
@@ -125,7 +125,7 @@ const NewsletterUpgradeModal = ({ open, onClose, onActivated, reason = null }: {
         modal: { ondismiss: () => setBusy(false) },
       });
       rzp.open();
-    } catch (err) {
+    } catch (err: any) {
       setError(err.message || 'Unable to start checkout. Please try again.');
       setBusy(false);
     }

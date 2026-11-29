@@ -62,7 +62,7 @@ try {
     } else {
         console.log('❌ SMTP verification failed');
     }
-} catch (error) {
+} catch (error: any) {
     console.error('❌ SMTP connection failed:');
     console.error(`Error type: ${error.name}`);
     console.error(`Error message: ${error.message}`);

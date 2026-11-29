@@ -63,7 +63,7 @@ try {
     console.log('  ✅ Supabase connection test passed');
   }
   
-} catch (error) {
+} catch (error: any) {
   console.log('  ❌ Module import failed:', error.message);
 }
 

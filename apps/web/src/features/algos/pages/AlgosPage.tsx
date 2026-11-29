@@ -226,12 +226,12 @@ const AlgosPage = () => {
             showPurchaseReceipt(response.razorpay_order_id);
             setShowAlgoSubscribeModal(false);
             setShowAlgoSuccessModal(true);
-          } catch (verifyErr) {
+          } catch (verifyErr: any) {
             setPaymentError(verifyErr.message || 'Payment verification failed. Please contact support.');
           }
         },
       });
-    } catch (err) {
+    } catch (err: any) {
       setPaymentError(err.message || 'Failed to process payment. Please try again.');
     } finally {
       setIsPaymentProcessing(false);
@@ -275,7 +275,7 @@ const AlgosPage = () => {
       setShowPublisherModal(false);
       setApplicationsRefresh((n) => n + 1);
       setShowMyApplications(true);
-    } catch (err) {
+    } catch (err: any) {
       setPublisherMessage({ ok: false, text: err?.message || 'Could not submit your application.' });
     } finally {
       setPublisherSubmitting(false);

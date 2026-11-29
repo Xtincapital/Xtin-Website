@@ -64,7 +64,7 @@ const ResetPasswordPage = () => {
 			setTimeout(() => {
 				navigate('/login');
 			}, 2000);
-		} catch (error) {
+		} catch (error: any) {
 			setError(error.message);
 		} finally {
 			setIsLoading(false);

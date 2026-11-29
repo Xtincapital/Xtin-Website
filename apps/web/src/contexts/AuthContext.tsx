@@ -358,7 +358,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       // Also sign out from Supabase to invalidate any OAuth session
       try {
         await supabase.auth.signOut();
-      } catch (supabaseErr) {
+      } catch (supabaseErr: any) {
         // Supabase signOut may fail if there's no session; that's fine
         console.warn('[AuthContext] Supabase signOut (optional) failed:', supabaseErr.message);
       }

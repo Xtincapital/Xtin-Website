@@ -56,7 +56,7 @@ try {
   console.log('[Newsletter Cron] Result:', JSON.stringify(result, null, 2));
   
   process.exit(0);
-} catch (error) {
+} catch (error: any) {
   console.error('[Newsletter Cron] ❌ Newsletter job failed:', error.message);
   console.error('[Newsletter Cron] Stack:', error.stack);
   process.exit(1);

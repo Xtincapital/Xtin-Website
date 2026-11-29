@@ -77,7 +77,7 @@ export const getNewsletterPlan = async (req, res) => {
             message: "Newsletter plan retrieved",
             data: plan,
         });
-    } catch (err) {
+    } catch (err: any) {
         console.error("[NewsletterPlan] get error:", err);
         return res.status(500).json({ error: "Failed to read newsletter plan" });
     }
@@ -147,7 +147,7 @@ export const createNewsletterOrder = async (req, res) => {
                 plan: { id: planId, label: plan.label, billing: plan.billing, currency, amount },
             },
         });
-    } catch (err) {
+    } catch (err: any) {
         console.error("[NewsletterPlan] order error:", err);
         return res.status(503).json({ error: `Payment gateway unreachable: ${err.message}` });
     }
@@ -216,7 +216,7 @@ export const verifyNewsletterPayment = async (req, res) => {
             message: "Market Brief Pro activated",
             data: result,
         });
-    } catch (err) {
+    } catch (err: any) {
         if (sendFulfillmentError(res, err, "NewsletterPlan")) return;
         console.error("[NewsletterPlan] verify error:", err);
         return res.status(500).json({ error: "Payment verification failed" });
@@ -258,7 +258,7 @@ export const updateNewsletterMarkets = async (req, res) => {
             message: "Market preferences updated",
             data: { markets },
         });
-    } catch (err) {
+    } catch (err: any) {
         console.error("[NewsletterPlan] markets error:", err);
         return res.status(500).json({ error: "Failed to update market preferences" });
     }
@@ -341,7 +341,7 @@ async function persistNewsletterPlan({ user, plan, planId, paymentId, orderId, c
             const existing = await getSubscriberByEmail(user.email);
             if (existing) await updateSubscriberMarkets(user.email, marketsCsv);
             else await createSubscriber({ email: user.email, markets: marketsCsv });
-        } catch (e) {
+        } catch (e: any) {
             console.warn("[NewsletterPlan] subscriber sync skipped:", e.message);
         }
     }

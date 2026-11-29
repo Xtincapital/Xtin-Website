@@ -54,7 +54,7 @@ class CertificateService {
         message: result.message || 'Certificate Not Found / Invalid',
         data: null,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Certificate verification error:', error);
       return {
         status: 'error',
@@ -104,7 +104,7 @@ class CertificateService {
       }
 
       return result.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('QR code generation error:', error);
       throw new Error(error.message || 'Failed to generate QR code');
     }
@@ -130,7 +130,7 @@ class CertificateService {
       }
 
       return result.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Generate certificate error:', error);
       throw new Error(error.message || 'Failed to generate certificate');
     }
@@ -161,7 +161,7 @@ class CertificateService {
       }
 
       return result.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('List certificates error:', error);
       throw new Error(error.message || 'Failed to fetch certificates');
     }
@@ -186,7 +186,7 @@ class CertificateService {
       }
 
       return result.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Revoke certificate error:', error);
       throw new Error(error.message || 'Failed to revoke certificate');
     }

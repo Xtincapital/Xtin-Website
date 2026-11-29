@@ -32,7 +32,7 @@ const ForgotPasswordPage = () => {
 		try {
 			await authService.forgotPassword(email);
 			setSuccess("Password reset email sent! Please check your inbox.");
-		} catch (error) {
+		} catch (error: any) {
 			setError(error.message);
 		} finally {
 			setIsLoading(false);

@@ -70,7 +70,7 @@ router.post('/ai/chat', async (req, res) => {
 
     // Return response in format expected by ChatWidget
     res.json({ response: reply });
-  } catch (error) {
+  } catch (error: any) {
     console.error('AI API Error:', error);
     res.status(500).json({
       error: 'AI service temporarily unavailable',
@@ -114,7 +114,7 @@ Provide a clear, actionable response:`
     const { response: reply } = enforceCompliance(rawReply, prompt || '');
 
     res.json({ reply });
-  } catch (error) {
+  } catch (error: any) {
     console.error('AI API Error:', error);
     let errorMessage = 'AI service temporarily unavailable';
     if (error.message && error.message.includes('credits or licenses')) {
@@ -176,7 +176,7 @@ Return only the JSON, no markdown or explanations.`;
       improvement_plan,
       issues: identifyIssues(analysis)
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Analysis Error:', error);
     res.status(500).json({
       error: 'Analysis service unavailable',
@@ -202,7 +202,7 @@ router.get('/ai/health', async (req, res) => {
       provider: providerInfo.provider,
       timestamp: new Date().toISOString()
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(503).json({
       status: 'unhealthy',
       error: error.message,

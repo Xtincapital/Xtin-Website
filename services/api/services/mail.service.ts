@@ -108,7 +108,7 @@ export const sendEmail = async (to, subject, html) => {
       return { success: true, service: 'smtp' };
     }
     throw new Error('No email service configured (set RESEND_API_KEY, BREVO_API_KEY, or EMAIL_USER + EMAIL_PASS)');
-  } catch (error) {
+  } catch (error: any) {
     console.error(`Error sending email to ${to} via ${provider ?? 'none'}:`, error.message);
     throw error;
   }
@@ -134,7 +134,7 @@ export const sendEmailToAll = async (emails, subject, html) => {
       if (emails.indexOf(email) < emails.length - 1) {
         await new Promise(resolve => setTimeout(resolve, 1000));
       }
-    } catch (error) {
+    } catch (error: any) {
       failCount++;
       if (!firstError) firstError = error.message;
       console.error(`✗ Failed to send to ${email}:`, error.message);

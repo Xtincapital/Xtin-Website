@@ -53,7 +53,7 @@ const LearnUpgradeModal = ({ open, onClose, onActivated, reason = null }: { open
       let orderData;
       try {
         orderData = await learnPlanService.createOrder(planId, coupon);
-      } catch (err) {
+      } catch (err: any) {
         // Dev convenience: no Razorpay keys locally → simulate through the
         // real backend + Supabase write. Never available in production.
             const finishActivation = (record) => {
@@ -129,7 +129,7 @@ const LearnUpgradeModal = ({ open, onClose, onActivated, reason = null }: { open
         modal: { ondismiss: () => setBusy(false) },
       });
       rzp.open();
-    } catch (err) {
+    } catch (err: any) {
       setError(err.message || 'Unable to start checkout. Please try again.');
       setBusy(false);
     }

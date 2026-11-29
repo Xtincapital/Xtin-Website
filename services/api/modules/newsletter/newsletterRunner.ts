@@ -134,7 +134,7 @@ async function executeRun({ source, edition }: { source: string; edition?: strin
 		if (run) await completeRun(run.id, result?.success ? 'success' : 'failed', result);
 		console.log(`[NewsletterRunner] (${source}) completed:`, result?.success ? 'success' : 'failed');
 		return result;
-	} catch (error) {
+	} catch (error: any) {
 		const result = { success: false, error: error.message };
 		if (run) await completeRun(run.id, 'failed', result);
 		console.error(`[NewsletterRunner] (${source}) failed:`, error.message);

@@ -60,7 +60,7 @@ const AdminCertificates = () => {
       const result = await certificateService.listCertificates(params);
       setCertificates(result.certificates || []);
       setPagination(result.pagination || { page: 1, limit: 15, total: 0, totalPages: 0 });
-    } catch (error) {
+    } catch (error: any) {
       setListError(error.message || 'Failed to fetch certificates');
       setCertificates([]);
     } finally {
@@ -125,7 +125,7 @@ const AdminCertificates = () => {
 
       // Show QR modal
       setQrModalCertId(result.certificate_id);
-    } catch (error) {
+    } catch (error: any) {
       setSubmitSuccess(null);
       setFormErrors({ submit: error.message || 'Failed to generate certificate' });
     } finally {
@@ -142,7 +142,7 @@ const AdminCertificates = () => {
       await certificateService.revokeCertificate(certificateId);
       // Refresh list
       fetchCertificates(pagination.page);
-    } catch (error) {
+    } catch (error: any) {
       alert(error.message || 'Failed to revoke certificate');
     } finally {
       setRevokingId(null);

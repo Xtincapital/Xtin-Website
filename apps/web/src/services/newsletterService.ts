@@ -18,7 +18,7 @@ class NewsletterService {
 
       const result = await response.json();
       return result.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Get newsletters error:', error);
       throw new Error(error.message || 'Failed to fetch newsletters');
     }
@@ -41,7 +41,7 @@ class NewsletterService {
 
       const result = await response.json();
       return result.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Get newsletter error:', error);
       throw new Error(error.message || 'Failed to fetch newsletter');
     }
@@ -66,7 +66,7 @@ class NewsletterService {
 
       const result = await response.json();
       return result.data || [];
-    } catch (error) {
+    } catch (error: any) {
       console.error('Get Indian Finance newsletters error:', error);
       throw new Error(error.message || 'Failed to fetch Indian Finance newsletters');
     }
@@ -89,7 +89,7 @@ class NewsletterService {
 
       const result = await response.json();
       return result.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Get Indian Finance newsletter error:', error);
       throw new Error(error.message || 'Failed to fetch Indian Finance newsletter');
     }
@@ -112,7 +112,7 @@ class NewsletterService {
 
       const result = await response.json();
       return result.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Get Substack articles error:', error);
       throw new Error(error.message || 'Failed to fetch Substack articles');
     }
@@ -135,7 +135,7 @@ class NewsletterService {
 
       const result = await response.json();
       return result.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Get Substack article error:', error);
       throw new Error(error.message || 'Failed to fetch Substack article');
     }
@@ -166,7 +166,7 @@ class NewsletterService {
       }
 
       return responseData?.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Subscribe newsletter error:', error);
       throw new Error(error.message || 'Failed to subscribe to newsletter');
     }

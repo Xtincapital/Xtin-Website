@@ -338,14 +338,14 @@ const Dashboard = () => {
 
             showPurchaseReceipt(response.razorpay_order_id);
             applySubscriptionSuccess(verifiedData);
-          } catch (verErr) {
+          } catch (verErr: any) {
             console.error("Verification error:", verErr);
             alert(`Payment verification failed: ${verErr.message || 'Signature invalid'}`);
             setProcessingPayment(false);
           }
         },
       });
-    } catch (e) {
+    } catch (e: any) {
       console.error("Payment initiation error:", e);
       alert(`Payment error: ${e.message || 'Failed to connect to backend'}`);
       setProcessingPayment(false);
@@ -429,7 +429,7 @@ const Dashboard = () => {
       } else {
         setUpdateError(result.error || result.message || 'Failed to update profile');
       }
-    } catch (error) {
+    } catch (error: any) {
       setUpdateError(error.message || 'Error updating profile. Please try again.');
     } finally {
       setUpdating(false);
@@ -528,7 +528,7 @@ const Dashboard = () => {
 
         setActivePlans(plans);
 
-      } catch (error) {
+      } catch (error: any) {
         console.error('Failed to fetch dashboard data:', error);
       }
     };

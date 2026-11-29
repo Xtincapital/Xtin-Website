@@ -16,7 +16,7 @@ const getAllNewsletters = async (req, res) => {
 			message: "Newsletters retrieved successfully",
 			data: newsletters,
 		});
-	} catch (error) {
+	} catch (error: any) {
 		console.error("Error fetching newsletters:", error);
 		return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
 			status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -35,7 +35,7 @@ const getNewsletter = async (req, res) => {
 			message: "Newsletter retrieved successfully",
 			data: newsletter,
 		});
-	} catch (error) {
+	} catch (error: any) {
 		console.error("Error fetching newsletter:", error);
 		return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
 			status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -72,7 +72,7 @@ const generateNewsletter = async (req, res) => {
 				message: "Newsletter generated successfully",
 				data: latestNewsletter,
 			});
-		} catch (dbError) {
+		} catch (dbError: any) {
 			console.error("Error fetching generated newsletter:", dbError);
 			return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
 				status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -80,7 +80,7 @@ const generateNewsletter = async (req, res) => {
 				error: dbError.message,
 			});
 		}
-	} catch (error) {
+	} catch (error: any) {
 		console.error("Error in newsletter generation:", error);
 		return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
 			status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -98,7 +98,7 @@ const getAllIndianFinanceNewsletters = async (req, res) => {
 			message: "Indian Finance Newsletters retrieved successfully",
 			data: newsletters,
 		});
-	} catch (error) {
+	} catch (error: any) {
 		console.error("Error fetching Indian Finance newsletters:", error);
 		return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
 			status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -117,7 +117,7 @@ const getIndianFinanceNewsletter = async (req, res) => {
 			message: "Indian Finance Newsletter retrieved successfully",
 			data: newsletter,
 		});
-	} catch (error) {
+	} catch (error: any) {
 		console.error("Error fetching Indian Finance newsletter:", error);
 		return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
 			status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -255,7 +255,7 @@ const getIndianFinanceNewsletterHTML = async (req, res) => {
 
 		res.setHeader('Content-Type', 'text/html');
 		return res.status(HTTP_STATUS.OK).send(html);
-	} catch (error) {
+	} catch (error: any) {
 		console.error("Error generating newsletter HTML:", error);
 		return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
 			status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -328,7 +328,7 @@ const sendTestNewsletterEmail = async (req, res) => {
 			status: HTTP_STATUS.OK,
 			message: "Test newsletter email sent successfully",
 		});
-	} catch (error) {
+	} catch (error: any) {
 		console.error("Error sending test newsletter email:", error);
 		return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
 			status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -396,7 +396,7 @@ const sendNewsletterToAllSubscribers = async (req, res) => {
 			status: HTTP_STATUS.OK,
 			message: "Newsletter sent to all subscribers successfully",
 		});
-	} catch (error) {
+	} catch (error: any) {
 		console.error("Error sending newsletter to all subscribers:", error);
 		return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
 			status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -430,7 +430,7 @@ const getCronStatus = async (req, res) => {
 			message: "Newsletter cron status retrieved successfully",
 			data: status,
 		});
-	} catch (error) {
+	} catch (error: any) {
 		console.error("Error fetching cron status:", error);
 		return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
 			status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -487,7 +487,7 @@ const triggerNewsletterGeneration = async (req, res) => {
 			edition: edition ?? "auto",
 			timestamp: result.timestamp,
 		});
-	} catch (error) {
+	} catch (error: any) {
 		console.error("[Cron Trigger] Newsletter failed to start:", error);
 		return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
 			status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -530,7 +530,7 @@ const adminRunNewsletter = async (req, res) => {
 			message: "Newsletter run started",
 			data: result,
 		});
-	} catch (error) {
+	} catch (error: any) {
 		console.error("Error starting manual newsletter run:", error);
 		return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
 			status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -547,7 +547,7 @@ const adminNewsletterStatus = async (req, res) => {
 			status: HTTP_STATUS.OK,
 			data: { ...state, serverTime: new Date().toISOString() },
 		});
-	} catch (error) {
+	} catch (error: any) {
 		console.error("Error fetching newsletter status:", error);
 		return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
 			status: HTTP_STATUS.INTERNAL_SERVER_ERROR,

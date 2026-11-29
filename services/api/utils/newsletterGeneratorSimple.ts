@@ -185,7 +185,7 @@ async function fetchWithRetry(url, options, maxRetries = 3) {
       }
 
       return response;
-    } catch (error) {
+    } catch (error: any) {
       lastError = error;
       if (attempt < maxRetries - 1 && !error.message.includes('rate limit')) {
         await sleep(1000 * (attempt + 1));
@@ -266,7 +266,7 @@ function parseNewsletterResponse(responseText) {
     }
 
     return JSON.parse(jsonText);
-  } catch (error) {
+  } catch (error: any) {
     console.warn('Could not parse AI response:', error.message);
     return null;
   }
@@ -573,7 +573,7 @@ export async function generateNewsletter({ edition, market }: { edition?: string
 
     console.log(`✅ ${EDITION_META[resolvedEdition].label} (${resolvedMarket}) generated!`);
     return await saveNewsletterToSupabase(normalizedNewsletter, context);
-  } catch (error) {
+  } catch (error: any) {
     console.error('Newsletter generation failed:', error);
     console.log('Falling back to RSS-backed newsletter');
     const headlines = await fetchMarketHeadlines(resolvedMarket, 25);
@@ -727,7 +727,7 @@ async function readProEmailSet() {
         .filter((r) => r.user_email && new Date(r.valid_until).getTime() > now)
         .map((r) => String(r.user_email).toLowerCase())
     );
-  } catch (err) {
+  } catch (err: any) {
     // Table not created yet (run database/newsletter_pro_plans.sql) — everyone is free tier.
     console.warn('[Newsletter] newsletter_pro_plans unavailable:', err.message);
     return new Set();
@@ -781,7 +781,7 @@ export const generateAndSendNewsletter = async ({ edition: requested }: { editio
       let newsletter;
       try {
         newsletter = await generateNewsletter({ edition, market });
-      } catch (err) {
+      } catch (err: any) {
         console.error(`[Newsletter Cron] ${edition}/${market} generation failed:`, err.message);
         summary.markets[market] = { generated: false, error: err.message, sent: 0 };
         continue;
@@ -822,7 +822,7 @@ export const generateAndSendNewsletter = async ({ edition: requested }: { editio
       ...summary,
       timestamp: new Date().toISOString(),
     };
-  } catch (error) {
+  } catch (error: any) {
     console.error('[Newsletter Cron] Failed:', error.message);
     return {
       success: false,

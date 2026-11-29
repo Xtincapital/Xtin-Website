@@ -44,7 +44,7 @@ class ProgressService {
       }
 
       return result.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Mark lesson completed error:', error);
       throw new Error(error.message || 'Failed to mark lesson as completed');
     }
@@ -67,7 +67,7 @@ class ProgressService {
 
       const result = await response.json();
       return result.data;
-    } catch (error) {
+    } catch (error: any) {
       console.warn('Get user progress unavailable:', error.message);
       return null;
     }
@@ -89,7 +89,7 @@ class ProgressService {
 
       const result = await response.json();
       return result.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Get module progress error:', error);
       throw new Error(error.message || 'Failed to fetch module progress');
     }
@@ -111,7 +111,7 @@ class ProgressService {
 
       const result = await response.json();
       return result.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Check lesson completed error:', error);
       throw new Error(error.message || 'Failed to check lesson completion');
     }
@@ -133,7 +133,7 @@ class ProgressService {
 
       const result = await response.json();
       return result.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Get learn completion summary error:', error);
       throw new Error(error.message || 'Failed to fetch learn completion summary');
     }

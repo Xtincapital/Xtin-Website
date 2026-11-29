@@ -194,7 +194,7 @@ try {
 			successCount++;
 			// Rate limiting: 0.5s delay between emails
 			await new Promise(resolve => setTimeout(resolve, 500));
-		} catch (emailError) {
+		} catch (emailError: any) {
 			console.error(`✗ Failed to send to ${subscriber.email}: ${emailError.message}`);
 			failCount++;
 			failedEmails.push({ email: subscriber.email, error: emailError.message });
@@ -219,7 +219,7 @@ try {
 
 	process.exit(failCount > 0 ? 1 : 0);
 
-} catch (error) {
+} catch (error: any) {
 	console.error('\n❌ Newsletter distribution failed:');
 	console.error(`Error: ${error.message}`);
 	console.error('========================================\n');

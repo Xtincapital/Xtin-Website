@@ -117,7 +117,7 @@ export const authenticate = async (req, res, next) => {
         };
 
         next();
-    } catch (err) {
+    } catch (err: any) {
         console.error('Authentication error:', err.message);
 
         if (err.message?.includes('JWT') || err.message?.includes('jwt')) {

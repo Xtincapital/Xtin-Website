@@ -66,7 +66,7 @@ export const getAlgoSubscriptions = async (req, res) => {
             status: HTTP_STATUS.OK,
             data: activeSubs,
         });
-    } catch (err) {
+    } catch (err: any) {
         console.error("[AlgoSub] get error:", err);
         return res.status(500).json({ error: "Failed to read algorithm subscriptions" });
     }
@@ -152,7 +152,7 @@ export const createAlgoOrder = async (req, res) => {
                 },
             },
         });
-    } catch (err) {
+    } catch (err: any) {
         console.error("[AlgoSub] order error:", err);
         return res.status(503).json({ error: `Payment gateway unreachable: ${err.message}` });
     }
@@ -226,7 +226,7 @@ export const verifyAlgoPayment = async (req, res) => {
             message: `${result.algo_name || algo_name} subscription activated`,
             data: result,
         });
-    } catch (err) {
+    } catch (err: any) {
         if (sendFulfillmentError(res, err, "AlgoSub")) return;
         console.error("[AlgoSub] verify error:", err);
         return res.status(500).json({ error: "Payment verification failed" });

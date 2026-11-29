@@ -45,7 +45,7 @@ const LoginPage = () => {
 			}
 			await signInWithGoogle();
 			// Supabase will handle the redirect after OAuth
-		} catch (error) {
+		} catch (error: any) {
 			setError(error.message);
 			setIsGoogleLoading(false);
 		}
@@ -69,7 +69,7 @@ const LoginPage = () => {
 			// Login successful
 			// Redirect to the original destination or dashboard
 			navigate(from, { replace: true });
-		} catch (error) {
+		} catch (error: any) {
 			setError(error.message);
 		} finally {
 			setIsLoading(false);

@@ -47,7 +47,7 @@ const SignInModal = ({ isOpen, onClose, onSuccess, targetToolPath, headline, des
       setTimeout(() => {
         onSuccess();
       }, 100);
-    } catch (error) {
+    } catch (error: any) {
       setError(error.message);
       setIsLoading(false);
     }
@@ -64,7 +64,7 @@ const SignInModal = ({ isOpen, onClose, onSuccess, targetToolPath, headline, des
       }
       await signInWithGoogle();
       // Supabase will handle the redirect after OAuth
-    } catch (error) {
+    } catch (error: any) {
       setError(error.message);
       setIsGoogleLoading(false);
     }

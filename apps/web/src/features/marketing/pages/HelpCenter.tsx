@@ -148,7 +148,7 @@ const HelpCenter = () => {
         setSubmitStatus(null);
         setErrorMessage('');
       }, 3000);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error:', error);
       setSubmitStatus('error');
       setErrorMessage(error.message || 'Failed to send message. Please try again.');

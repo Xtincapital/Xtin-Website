@@ -97,7 +97,7 @@ const getSubstackArticles = async (req, res) => {
 			message: "Substack articles retrieved successfully",
 			data: articles,
 		});
-	} catch (error) {
+	} catch (error: any) {
 		console.error("Error fetching Substack articles:", error.message);
 		return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
 			status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -147,7 +147,7 @@ const getSubstackArticleBySlug = async (req, res) => {
 			message: "Substack article retrieved successfully",
 			data: article,
 		});
-	} catch (error) {
+	} catch (error: any) {
 		const notFound = error.response?.status === 404;
 		const code = notFound
 			? HTTP_STATUS.NOT_FOUND

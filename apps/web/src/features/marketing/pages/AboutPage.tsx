@@ -486,7 +486,7 @@ const AboutPage = () => {
       setSubmitStatus('success');
       setFormData({ name: '', email: '', subject: '', message: '' });
       setTimeout(() => setSubmitStatus(null), 3000);
-    } catch (error) {
+    } catch (error: any) {
       setSubmitStatus('error');
       setErrorMessage(error.message || 'Failed to send. Please email us directly.');
     }

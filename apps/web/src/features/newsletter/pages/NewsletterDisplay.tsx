@@ -31,7 +31,7 @@ const NewsletterDisplay = () => {
         setError(null);
         const data = await newsletterService.getIndianFinanceNewsletterById(id);
         setNewsletter(decodeNewsletter(data));
-      } catch (err) {
+      } catch (err: any) {
         setError('Failed to fetch newsletter: ' + err.message);
         setNewsletter(null);
       } finally {

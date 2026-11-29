@@ -228,7 +228,7 @@ app.get("/health", async (req, res) => {
 			timestamp: new Date().toISOString(),
 			environment: process.env.NODE_ENV || 'development'
 		});
-	} catch (error) {
+	} catch (error: any) {
 		res.status(503).json({
 			status: 'unhealthy',
 			message: "Health check failed",
