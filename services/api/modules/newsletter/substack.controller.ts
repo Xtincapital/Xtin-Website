@@ -65,23 +65,25 @@ const getSubstackArticles = async (req, res) => {
 		}
 
 		// Page through the archive so we get every article, not just the latest 10.
+		// Substack's archive API (since late 2026) returns { posts, nextCursor },
+		// rejects `offset`, and caps `limit` at ~25. Older responses were a
+		// bare array paged by offset — both shapes are handled.
 		const all = [];
-		const limit = 50;
-		let offset = 0;
+		const limit = 20;
+		let cursor = null;
 		// Hard cap to avoid runaway loops on very large publications.
-		for (let page = 0; page < 20; page++) {
+		for (let page = 0; page < 50; page++) {
+			const params: Record<string, string | number> = { sort: "new", limit };
+			if (cursor) params.cursor = cursor;
 			const { data } = await axios.get(
 				`${SUBSTACK_BASE_URL}/api/v1/archive`,
-				{
-					params: { sort: "new", limit, offset },
-					headers: REQUEST_HEADERS,
-					timeout: 15000,
-				}
+				{ params, headers: REQUEST_HEADERS, timeout: 15000 }
 			);
-			if (!Array.isArray(data) || data.length === 0) break;
-			all.push(...data);
-			if (data.length < limit) break;
-			offset += limit;
+			const posts = Array.isArray(data) ? data : data?.posts;
+			if (!Array.isArray(posts) || posts.length === 0) break;
+			all.push(...posts);
+			cursor = Array.isArray(data) ? null : data?.nextCursor;
+			if (!cursor) break;
 		}
 
 		const articles = all
