@@ -20,23 +20,14 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
-// TODO: not yet ported — source:
-// features-incoming/fundakamental/src/components/dashboard/DashboardLayout.tsx
 import ProductBrand from "@/components/ProductBrand";
 import DashboardLayout from "../components/dashboard/DashboardLayout";
-// TODO: not yet ported — source:
-// features-incoming/fundakamental/src/components/CompanySearchResults.tsx
 import CompanySearchResults from "../components/CompanySearchResults";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { api } from "../lib/api";
 import { uploadProblem } from "../lib/validations";
 import { toast } from "sonner";
-// TODO: not yet ported — source:
-// features-incoming/fundakamental/src/hooks/use-market-data.ts
-// (note for whoever ports it: the WS URL there must be updated to this
-// backend's real path, `/api/fundakamental/ws/market-data` — see
-// services/api/modules/fundakamental/marketStream.ts's header comment)
 import { useMarketData } from "../hooks/use-market-data";
 import useRegion from "@/hooks/useRegion";
 import { popularTickers } from "../lib/currency";

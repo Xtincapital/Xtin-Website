@@ -14,12 +14,8 @@
 //    FundaKaMental api client, since this isn't a FundaKaMental-specific
 //    endpoint). That endpoint takes `first_name`/`last_name`, so the single
 //    "Full Name" field is split on save.
-//  - `authApi.deleteAccount()` is gone, and — unlike profile updates — this
-//    app's shared auth module has NO account-deletion endpoint at all
-//    (checked services/api/modules/auth/user.routes.ts directly). Rather
-//    than silently no-op or claim success, the delete flow below tells the
-//    user this isn't available yet. TODO: wire up once a real endpoint
-//    exists.
+//  - Account deletion uses the shared `DeleteAccountDialog`
+//    (DELETE /api/auth/account), same as the main dashboard.
 //  - Plan/tokens/subscription state now comes entirely from
 //    `usePlanStore` (`isPro()`, `wallet`) instead of `user.plan` — see
 //    store/usePlanStore.ts's header comment. "Reports used this month" had
@@ -33,8 +29,6 @@
 //    below point at where they will live.
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-// TODO: not yet ported — source:
-// features-incoming/fundakamental/src/components/dashboard/DashboardLayout.tsx
 import DashboardLayout from "../components/dashboard/DashboardLayout";
 import PageHeader from "../components/PageHeader";
 import { CARD_P, INPUT, BTN } from "../lib/ui";
@@ -65,8 +59,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { usePlanStore, billingFor, formatTokens } from "../store/usePlanStore";
 import useRegion from "@/hooks/useRegion";
 import { formatPrice } from "../lib/currency";
-// TODO: not yet ported — source:
-// features-incoming/fundakamental/src/components/RegionSwitcher.tsx
 import RegionSwitcher from "../components/RegionSwitcher";
 import DeleteAccountDialog from "@/components/DeleteAccountDialog";
 import { api } from "../lib/api";

@@ -103,7 +103,8 @@ export async function generateAITextWithMeta({ messages, maxTokens = 400, temper
     temperature,
   });
 
-  return { text: response.choices[0].message.content.trim() };
+  // content can be null (e.g. a refusal or tool-only reply) — don't crash on .trim().
+  return { text: (response.choices[0]?.message?.content ?? "").trim() };
 }
 
 export interface AIUsage {

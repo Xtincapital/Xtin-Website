@@ -16,10 +16,9 @@
 //    via `downloadBlob` — reused as-is, matching the original page's logic).
 //  - `@/hooks/use-toast` unchanged (already ported at that path).
 //  - `@/components/ui/*` unchanged (already ported at that path).
-//  - Route: mounted at `report/:id` under `/fundakamental/*`
-//    (see ../FundakamentalApp.tsx's commented-out
-//    `<Route path="report/:id" element={<AnalysisReport />} />` TODO) —
-//    `useParams<{ id: string }>()` below matches that `:id` param name.
+//  - Route: mounted at `report/:id` under `/fundakamental/*` (see
+//    ../FundakamentalApp.tsx) — `useParams<{ id: string }>()` below matches
+//    that `:id` param name.
 import { useState, useEffect, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -28,8 +27,6 @@ import PriceChart from "../components/report/PriceChart";
 import ScoreRing from "../components/report/ScoreRing";
 import { scoreTone } from "../lib/score";
 import { usePlanStore } from "../store/usePlanStore";
-// TODO: not yet ported — source:
-// features-incoming/fundakamental/src/components/dashboard/DashboardLayout.tsx
 import DashboardLayout from "../components/dashboard/DashboardLayout";
 import ChatMessage from "../components/ChatMessage";
 import { Button } from "@/components/ui/button";

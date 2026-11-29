@@ -17,9 +17,9 @@ import {
 
 const router = Router();
 
-// All fundakamental stock routes require authentication (the Python
-// source's screener endpoint had a `# TODO: Re-enable authentication`
-// comment left in — this port applies it consistently instead).
+// All fundakamental stock routes require authentication (the original
+// Python screener endpoint had auth switched off; this port applies it
+// consistently).
 router.get("/fundakamental/stocks/search", authenticate, searchCompanies);
 router.get("/fundakamental/stocks/financials/:ticker", authenticate, getStockFinancials);
 router.get("/fundakamental/stocks/financials/:ticker/excel", authenticate, downloadStockFinancialsExcel);

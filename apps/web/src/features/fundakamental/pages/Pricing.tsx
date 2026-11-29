@@ -28,8 +28,6 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Check, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
-// TODO: not yet ported — source:
-// features-incoming/fundakamental/src/components/dashboard/DashboardLayout.tsx
 import DashboardLayout from "../components/dashboard/DashboardLayout";
 import { usePlanStore, billingFor } from "../store/usePlanStore";
 import { formatPrice } from "../lib/currency";

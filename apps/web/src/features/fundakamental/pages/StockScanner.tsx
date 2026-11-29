@@ -23,8 +23,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-// TODO: not yet ported — source:
-// features-incoming/fundakamental/src/components/dashboard/DashboardLayout.tsx
 import DashboardLayout from "../components/dashboard/DashboardLayout";
 import PageHeader from "../components/PageHeader";
 import { CARD_P, H2, H2_ICON, BTN } from "../lib/ui";

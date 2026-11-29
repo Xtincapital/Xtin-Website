@@ -43,7 +43,7 @@ export interface ReportData {
 
 const BAR_COLORS = [C.navy, C.gold, "#3E5C8A", "#2A8C9A", "#7A5BA6", "#7A5BA6", "#717680"];
 
-export function ratioRating(kind: "debt" | "emi" | "growth" | "goals", v: number): { label: string; color: string } {
+function ratioRating(kind: "debt" | "emi" | "growth" | "goals", v: number): { label: string; color: string } {
   const pick = (good: boolean, ok: boolean) => (good ? { label: "Healthy", color: C.good } : ok ? { label: "Watch", color: C.warn } : { label: "Needs attention", color: C.bad });
   if (kind === "debt") return pick(v <= 30, v <= 50);
   if (kind === "emi") return pick(v <= 30, v <= 40);

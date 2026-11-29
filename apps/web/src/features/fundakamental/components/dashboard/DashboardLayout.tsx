@@ -18,9 +18,8 @@
 //    counter).
 //  - Nav hrefs rewritten from the standalone app's own top-level routes
 //    (`/dashboard`, `/dashboard/analyze`, ...) to this port's nested routes
-//    under `/fundakamental` — matches the exact path names reserved in
-//    ../../FundakamentalApp.tsx's route TODOs (`analyze`, `scanner`,
-//    `portfolio`, `watchlist`, `history`, `settings`).
+//    under `/fundakamental` — matching the routes in ../../FundakamentalApp.tsx
+//    (`analyze`, `scanner`, `portfolio`, `watchlist`, `history`, `settings`, ...).
 //  - `OnboardingTour`, `RegionSwitcher` imports point at this port's own
 //    copies (relative paths) instead of the standalone app's
 //    `@/components/...` — in this monorepo `@/` resolves to the *shared*
