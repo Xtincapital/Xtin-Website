@@ -71,12 +71,12 @@ const AlgosPage = () => {
   const [tradingViewUsername, setTradingViewUsername] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
-  const [algoCoupon, setAlgoCoupon] = useState(null);
+  const [algoCoupon, setAlgoCoupon] = useState<any>(null);
   const [isPaymentProcessing, setIsPaymentProcessing] = useState(false);
   const [paymentError, setPaymentError] = useState('');
   const [showSuccessModal, setShowSuccessModal] = useState(false);
-  const razorpayFormRef = useRef(null);
-  const razorpayBuildAlgoFormRef = useRef(null);
+  const razorpayFormRef = useRef<any>(null);
+  const razorpayBuildAlgoFormRef = useRef<any>(null);
 
   // Load Razorpay script when payment modal opens
   useEffect(() => {

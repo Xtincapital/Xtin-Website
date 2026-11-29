@@ -27,8 +27,8 @@ const RDCalculator = () => {
   const [monthlyInvestment, setMonthlyInvestment] = useMoneyState("rd.monthly", "2,000");
   const [annualRate, setAnnualRate] = usePersistedState("rd.rate", "6");
   const [years, setYears] = usePersistedState("rd.years", "5");
-  const [futureValue, setFutureValue] = useState(null);
-  const [chartData, setChartData] = useState([]);
+  const [futureValue, setFutureValue] = useState<any>(null);
+  const [chartData, setChartData] = useState<any[]>([]);
   const [error, setError] = useState("");
 
   // Inputs as they were when Calculate was last pressed. The results read from
@@ -66,7 +66,7 @@ const RDCalculator = () => {
         })
       );
 
-      const data = [];
+      const data: any[] = [];
       for (let i = 0; i <= yearsValue; i++) {
         const value = maturity(i * 12);
         data.push({ year: i, value: Number(value.toFixed(2)) });

@@ -8,7 +8,7 @@ import { installEnterToNext } from './lib/enterToNext'
 installStaleChunkReload()
 installEnterToNext()
 
-createRoot(document.getElementById('root')).render(
+createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
   </StrictMode>,

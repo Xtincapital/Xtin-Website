@@ -62,8 +62,8 @@ const STEPS = [
 
 const LearnTour = ({ onFinishNavigate }) => {
   const [stepIndex, setStepIndex] = useState(-1); // -1 = closed
-  const [rect, setRect] = useState(null);
-  const rafRef = useRef(null);
+  const [rect, setRect] = useState<any>(null);
+  const rafRef = useRef<any>(null);
 
   const step = stepIndex >= 0 ? STEPS[stepIndex] : null;
 

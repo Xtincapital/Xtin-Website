@@ -27,8 +27,8 @@ const FDCalculator = () => {
   const [principal, setPrincipal] = useMoneyState("fd.principal", "50,000");
   const [annualRate, setAnnualRate] = usePersistedState("fd.rate", "7");
   const [years, setYears] = usePersistedState("fd.years", "5");
-  const [futureValue, setFutureValue] = useState(null);
-  const [chartData, setChartData] = useState([]);
+  const [futureValue, setFutureValue] = useState<any>(null);
+  const [chartData, setChartData] = useState<any[]>([]);
   const [error, setError] = useState("");
 
   // Inputs as they were when Calculate was last pressed. The results read from
@@ -77,7 +77,7 @@ const FDCalculator = () => {
         })
       );
 
-      const data = [];
+      const data: any[] = [];
       for (let i = 0; i <= t; i++) {
         const value = P * Math.pow(1 + r / n, n * i);
         data.push({ year: i, value: Number(value.toFixed(2)) });

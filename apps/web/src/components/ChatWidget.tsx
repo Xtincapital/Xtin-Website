@@ -62,7 +62,7 @@ function ChatWidget() {
       return `web_${Math.random().toString(36).slice(2)}`;
     }
   }, []);
-  const listRef = useRef(null);
+  const listRef = useRef<any>(null);
 
   const palette = useMemo(
     () =>
@@ -150,8 +150,8 @@ function ChatWidget() {
       
       // Prepare conversation history as paired exchanges (exclude initial greeting)
       const conversationHistory = (() => {
-        const history = [];
-        let pendingUser = null;
+        const history: any[] = [];
+        let pendingUser: any = null;
         // Pair user -> assistant messages into single objects
         for (const msg of messages.slice(1)) { // Skip greeting
           if (msg.role === 'user') {

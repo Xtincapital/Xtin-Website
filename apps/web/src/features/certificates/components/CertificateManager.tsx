@@ -55,8 +55,8 @@ const buildLevelStatus = (progressByModule, level) => {
 
 const CertificateManager = () => {
   const { user } = useAuth();
-  const [activeCertificate, setActiveCertificate] = useState(null);
-  const [pendingCertificates, setPendingCertificates] = useState([]);
+  const [activeCertificate, setActiveCertificate] = useState<any>(null);
+  const [pendingCertificates, setPendingCertificates] = useState<any[]>([]);
   const [recipientName, setRecipientName] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [isDownloading, setIsDownloading] = useState(false);
@@ -80,7 +80,7 @@ const CertificateManager = () => {
       const progress = await progressService.getUserProgress();
       // No session / no progress yet — nothing to evaluate (fail quiet).
       if (!progress) return;
-      const newCertificates = [];
+      const newCertificates: any[] = [];
 
       LEVEL_ORDER.forEach((level) => {
         const status = buildLevelStatus(progress, level);

@@ -20,9 +20,9 @@ if (typeof document !== 'undefined') {
 
 const NewsletterDisplay = () => {
   const { id } = useParams();
-  const [newsletter, setNewsletter] = useState(null);
+  const [newsletter, setNewsletter] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [, setError] = useState(null);
+  const [, setError] = useState<any>(null);
 
   useEffect(() => {
     const fetchNewsletter = async () => {

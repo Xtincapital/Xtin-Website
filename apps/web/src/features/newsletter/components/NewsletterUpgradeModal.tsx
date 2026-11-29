@@ -23,7 +23,7 @@ import { isFreeOrder } from '@/features/coupons/lib/api';
  *  • Loss framing via `reason` — names the exact edition/market they wanted.
  *  • Yearly pre-selected with SAVE badge.
  */
-const NewsletterUpgradeModal = ({ open, onClose, onActivated, reason = null }) => {
+const NewsletterUpgradeModal = ({ open, onClose, onActivated, reason = null }: { open: any; onClose: any; onActivated?: any; reason?: string | null }) => {
   const { region } = useRegion();
   const { user } = useAuth();
   const pricing = newsletterPricing();
@@ -32,9 +32,9 @@ const NewsletterUpgradeModal = ({ open, onClose, onActivated, reason = null }) =
   // Pro covers every market — there is no per-market choice.
   const markets = MARKETS.map((m) => m.id);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
-  const [coupon, setCoupon] = useState(null);
-  const [couponPrice, setCouponPrice] = useState(null);
+  const [error, setError] = useState<any>(null);
+  const [coupon, setCoupon] = useState<any>(null);
+  const [couponPrice, setCouponPrice] = useState<any>(null);
 
   useEffect(() => {
     if (open) {

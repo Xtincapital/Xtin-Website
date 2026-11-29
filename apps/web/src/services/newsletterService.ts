@@ -154,7 +154,7 @@ class NewsletterService {
         body: JSON.stringify(body),
       });
 
-      let responseData = null;
+      let responseData: any = null;
       try {
         responseData = await response.json();
       } catch (_parseError) {

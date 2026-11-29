@@ -34,7 +34,7 @@ class AuthService {
 
   // Make authenticated API requests
   async makeAuthenticatedRequest(url, options: RequestInit = {}) {
-    let token = null;
+    let token: any = null;
 
     // 1) Try Supabase session first (OAuth login)
     const { data: { session } } = await supabase.auth.getSession();

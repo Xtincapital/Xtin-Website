@@ -82,7 +82,7 @@ export interface Trade {
   type: string | null;
   market: string | null;
   asset: string;
-  currency: string;
+  currency: string | null;
   quantity: number | null;
   entry_price: number | null;
   target_price: number | null;

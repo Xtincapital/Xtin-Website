@@ -36,7 +36,7 @@ const SignupPage = () => {
 	};
 
 	const validatePassword = (password) => {
-		const errors = [];
+		const errors: any[] = [];
 		if (password.length < 8) {
 			errors.push("at least 8 characters");
 		}

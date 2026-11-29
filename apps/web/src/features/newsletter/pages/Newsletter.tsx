@@ -172,21 +172,21 @@ const Newsletter = () => {
   const [message, setMessage] = useState('');
   const [isError, setIsError] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [newsletters, setNewsletters] = useState([]);
+  const [newsletters, setNewsletters] = useState<any[]>([]);
   const [newslettersLoading, setNewslettersLoading] = useState(true);
-  const [newslettersError, setNewslettersError] = useState(null);
+  const [newslettersError, setNewslettersError] = useState<any>(null);
   const [showAllNewsletters, setShowAllNewsletters] = useState(false);
   const [activeTab, setActiveTab] = useState('newsletters'); // 'newsletters' | 'substack'
-  const [substackArticles, setSubstackArticles] = useState([]);
+  const [substackArticles, setSubstackArticles] = useState<any[]>([]);
   const [substackLoading, setSubstackLoading] = useState(true);
-  const [substackError, setSubstackError] = useState(null);
+  const [substackError, setSubstackError] = useState<any>(null);
   const [showAllSubstack, setShowAllSubstack] = useState(false);
 
   // Free/Pro + market selection
   const pricing = newsletterPricing();
   const pro = isNewsletterPro();
   const [showUpgrade, setShowUpgrade] = useState(false);
-  const [upgradeReason, setUpgradeReason] = useState(null);
+  const [upgradeReason, setUpgradeReason] = useState<any>(null);
   const [celebrating, setCelebrating] = useState(false);
   const [, setPlanTick] = useState(0);
 
@@ -202,7 +202,7 @@ const Newsletter = () => {
     if (user) newsletterPlanService.syncPlan();
   }, [user]);
 
-  const openUpgrade = (reason = null) => {
+  const openUpgrade = (reason: string | null = null) => {
     setUpgradeReason(reason);
     setShowUpgrade(true);
   };

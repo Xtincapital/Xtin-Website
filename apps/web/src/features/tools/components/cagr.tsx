@@ -27,8 +27,8 @@ const CAGRCalculator = () => {
   const [initialValue, setInitialValue] = useMoneyState("cagr.initial", "10,000");
   const [finalValue, setFinalValue] = useMoneyState("cagr.final", "20,000");
   const [years, setYears] = usePersistedState("cagr.years", "5");
-  const [cagr, setCagr] = useState(null);
-  const [chartData, setChartData] = useState([]);
+  const [cagr, setCagr] = useState<any>(null);
+  const [chartData, setChartData] = useState<any[]>([]);
   const [error, setError] = useState("");
 
   // Inputs as they were when Calculate was last pressed. The results read from
@@ -56,7 +56,7 @@ const CAGRCalculator = () => {
       const result = (Math.pow(F / P, 1 / N) - 1) * 100;
       setCagr(result.toFixed(2));
 
-      const data = [];
+      const data: any[] = [];
       for (let i = 0; i <= N; i++) {
         const value = P * Math.pow(1 + result / 100, i);
         data.push({ year: i, value: Number(value.toFixed(2)) });

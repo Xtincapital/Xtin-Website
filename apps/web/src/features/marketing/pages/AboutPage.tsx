@@ -18,7 +18,7 @@ const fadeUp: Variants = {
 };
 
 const Section = ({ children, className = '', id }: { children: React.ReactNode; className?: string; id?: string }) => {
-  const ref = useRef(null);
+  const ref = useRef<any>(null);
   const inView = useInView(ref, { once: true, margin: '-60px' });
   return (
     <motion.section
@@ -431,7 +431,7 @@ const AboutPage = () => {
   const [showContactModal, setShowContactModal] = React.useState(false);
   const [formData, setFormData] = React.useState({ name: '', email: '', subject: '', message: '' });
   const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const [submitStatus, setSubmitStatus] = React.useState(null);
+  const [submitStatus, setSubmitStatus] = React.useState<any>(null);
   const [errorMessage, setErrorMessage] = React.useState('');
 
   const structuredData = {

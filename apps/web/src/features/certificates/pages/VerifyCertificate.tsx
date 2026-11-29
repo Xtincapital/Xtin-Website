@@ -15,7 +15,7 @@ import SEO from '../../../components/SEO';
  */
 const VerifyCertificate = () => {
   const { certificateId } = useParams();
-  const [state, setState] = useState({
+  const [state, setState] = useState<{ loading: boolean; status: string | null; certificate: any; message: string | null }>({
     loading: true,
     status: null, // 'verified' | 'revoked' | 'not_found' | 'error'
     certificate: null,

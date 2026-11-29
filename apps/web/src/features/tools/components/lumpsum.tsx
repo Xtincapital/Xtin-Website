@@ -28,8 +28,8 @@ const LumpsumCalculator = () => {
   const [principal, setPrincipal] = useMoneyState("lumpsum.principal", "1,00,000");
   const [annualRate, setAnnualRate] = usePersistedState("invest.rate", "12");
   const [years, setYears] = usePersistedState("invest.years", "10");
-  const [futureValue, setFutureValue] = useState(null);
-  const [chartData, setChartData] = useState([]);
+  const [futureValue, setFutureValue] = useState<any>(null);
+  const [chartData, setChartData] = useState<any[]>([]);
   const [error, setError] = useState("");
   // Principal used for the last calculation (results stay put until Calculate is pressed again).
   const [invested, setInvested] = useState(0);
@@ -67,7 +67,7 @@ const LumpsumCalculator = () => {
         })
       );
 
-      const data = [];
+      const data: any[] = [];
       for (let i = 0; i <= yearsValue; i++) {
         let value;
         if (period === "monthly") {

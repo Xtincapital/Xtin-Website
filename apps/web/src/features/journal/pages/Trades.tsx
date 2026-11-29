@@ -129,7 +129,7 @@ function SortHead({ label, sortKey, sort, onSort, right }: { label: React.ReactN
 }
 
 /** P&L as the site formats money ("₹1,267.58" / "-₹344.89"); colour shows the direction. */
-function signedTradeMoney(pnl: number | null, currency: string): string {
+function signedTradeMoney(pnl: number | null, currency: string | null): string {
   return formatMoney(pnl, currency);
 }
 

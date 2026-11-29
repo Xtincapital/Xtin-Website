@@ -201,7 +201,7 @@ const Dashboard = () => {
     const fetchInitialPrices = async () => {
       if (quickAccessList.length === 0) return;
       try {
-        const updatedList = [];
+        const updatedList: any[] = [];
         // One at a time: a burst of parallel calls trips the API's rate limit.
         for (const stock of quickAccessList) updatedList.push(await fetchQuickPrice(stock));
         setQuickAccessList(updatedList);

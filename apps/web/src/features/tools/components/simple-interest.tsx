@@ -28,7 +28,7 @@ const SimpleInterestCalculator = () => {
   const [annualRate, setAnnualRate] = usePersistedState("simple.rate", "10");
   const [years, setYears] = usePersistedState("simple.years", "5");
   const [futureValue, setFutureValue] = useState<string | null>(null);
-  const [chartData, setChartData] = useState([]);
+  const [chartData, setChartData] = useState<any[]>([]);
   const [error, setError] = useState("");
 
   // Inputs as they were when Calculate was last pressed. The results read from
@@ -68,7 +68,7 @@ const SimpleInterestCalculator = () => {
       const A = P * (1 + annualRateValue * yearsValue);
       setFutureValue(A.toFixed(2));
 
-      const data = [];
+      const data: any[] = [];
       for (let i = 0; i <= yearsValue; i++) {
         const value = P * (1 + annualRateValue * i);
         data.push({ year: i, value: Number(value.toFixed(2)) });

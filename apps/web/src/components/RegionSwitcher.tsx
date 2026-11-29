@@ -13,7 +13,7 @@ export default function RegionSwitcher({ className = '' }) {
   const [open, setOpen] = useState(false);
   const [infoFor, setInfoFor] = useState<string | null>(null);
   const [snapshot, setSnapshot] = useState(() => getRatesSnapshot());
-  const ref = useRef(null);
+  const ref = useRef<any>(null);
 
   // Load (or refresh from cache) the daily rates whenever the menu opens.
   useEffect(() => {

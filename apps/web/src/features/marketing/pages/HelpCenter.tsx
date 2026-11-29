@@ -47,7 +47,7 @@ const HelpCenter = () => {
     message: ''
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState(null);
+  const [submitStatus, setSubmitStatus] = useState<any>(null);
   const [errorMessage, setErrorMessage] = useState('');
 
   const handleInputChange = (e) => {

@@ -25,8 +25,8 @@ const ELSSCalculator = () => {
   const [annualRate, setAnnualRate] = useState("12");
   const [years, setYears] = useState("3"); // ELSS has a 3-year lock-in
   const [compoundingFrequency, setCompoundingFrequency] = useState("yearly");
-  const [futureValue, setFutureValue] = useState(null);
-  const [chartData, setChartData] = useState([]);
+  const [futureValue, setFutureValue] = useState<any>(null);
+  const [chartData, setChartData] = useState<any[]>([]);
   const [error, setError] = useState("");
 
   // Inputs as they were when Calculate was last pressed. The results read from
@@ -34,7 +34,7 @@ const ELSSCalculator = () => {
   const [snap, setSnap] = useState<Record<string, any>>({ investmentType: "", investmentAmount: "", years: "" });
   const [showInfo, setShowInfo] = useState(false);
   const [taxSlab, setTaxSlab] = useState("30"); // Default to 30%
-  const [taxSaved, setTaxSaved] = useState(null);
+  const [taxSaved, setTaxSaved] = useState<any>(null);
   const [chartType, setChartType] = useState("line"); // 'line' or 'pie'
 
   const calculateELSS = () => {
@@ -72,7 +72,7 @@ const ELSSCalculator = () => {
           })
         );
 
-        const data = [];
+        const data: any[] = [];
         for (let i = 0; i <= yearsValue; i++) {
           const n_i = i * 12;
           const value = P * ((Math.pow(1 + r, n_i) - 1) / r) * (1 + r);
@@ -102,7 +102,7 @@ const ELSSCalculator = () => {
           })
         );
 
-        const data = [];
+        const data: any[] = [];
         for (let i = 0; i <= yearsValue; i++) {
           let value;
           if (compoundingFrequency === "monthly") {

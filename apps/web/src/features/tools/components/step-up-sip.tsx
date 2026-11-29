@@ -28,9 +28,9 @@ const StepUpSIPCalculator = () => {
   const [annualIncrease, setAnnualIncrease] = usePersistedState("stepup.increase", "10");
   const [annualRate, setAnnualRate] = usePersistedState("stepup.rate", "12");
   const [years, setYears] = usePersistedState("stepup.years", "10");
-  const [futureValue, setFutureValue] = useState(null);
-  const [totalInvestment, setTotalInvestment] = useState(null);
-  const [chartData, setChartData] = useState([]);
+  const [futureValue, setFutureValue] = useState<any>(null);
+  const [totalInvestment, setTotalInvestment] = useState<any>(null);
+  const [chartData, setChartData] = useState<any[]>([]);
   const [error, setError] = useState("");
   const [showInfo, setShowInfo] = useState(false);
   const [chartType, setChartType] = useState("line"); // 'line' or 'pie'

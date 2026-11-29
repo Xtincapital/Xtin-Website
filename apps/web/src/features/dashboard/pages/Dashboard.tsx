@@ -185,9 +185,9 @@ const Dashboard = () => {
 
   // Checkout Modal State (FIX 404 ON PURCHASE CLICK)
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
-  const [checkoutItem, setCheckoutItem] = useState(null);
-  const [checkoutCoupon, setCheckoutCoupon] = useState(null);
-  const [checkoutCouponPrice, setCheckoutCouponPrice] = useState(null);
+  const [checkoutItem, setCheckoutItem] = useState<any>(null);
+  const [checkoutCoupon, setCheckoutCoupon] = useState<any>(null);
+  const [checkoutCouponPrice, setCheckoutCouponPrice] = useState<any>(null);
   useEffect(() => {
     setCheckoutCoupon(null);
     setCheckoutCouponPrice(null);
@@ -212,7 +212,7 @@ const Dashboard = () => {
   });
 
   // Active Plans List
-  const [activePlans, setActivePlans] = useState([]);
+  const [activePlans, setActivePlans] = useState<any[]>([]);
 
   const handleLogout = () => {
     logout();
@@ -490,7 +490,7 @@ const Dashboard = () => {
 
         // Build the plan list from real server records only (real expiry
         // dates, real included products) — nothing is invented client-side.
-        const plans = [];
+        const plans: any[] = [];
         const toDate = (d) => new Date(d).toISOString().split('T')[0];
         const covered = new Set<string>();
         (dbActivePlans?.activeBundles || []).forEach((b, i) => {

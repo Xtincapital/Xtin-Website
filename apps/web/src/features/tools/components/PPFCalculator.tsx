@@ -17,15 +17,15 @@ const PPFCalculator = () => {
   const [yearlyInvestment, setYearlyInvestment] = useState("100000");
   const [annualRate, setAnnualRate] = useState("7.1");
   const [years, setYears] = useState("15"); // Default PPF tenure
-  const [futureValue, setFutureValue] = useState(null);
-  const [chartData, setChartData] = useState([]);
+  const [futureValue, setFutureValue] = useState<any>(null);
+  const [chartData, setChartData] = useState<any[]>([]);
   const [error, setError] = useState("");
 
   // Inputs as they were when Calculate was last pressed. The results read from
   // this, so editing a field does not change them until Calculate is pressed again.
   const [snap, setSnap] = useState<Record<string, any>>({ yearlyInvestment: "", annualRate: "", years: "" });
   const [showInfo, setShowInfo] = useState(false);
-  const [maturityYear, setMaturityYear] = useState(null);
+  const [maturityYear, setMaturityYear] = useState<any>(null);
 
   const formatNumber = (num) => {
     if (num === null || isNaN(num)) return "0";

@@ -258,7 +258,7 @@ const LearnPage = () => {
   const [showNotifyModal, setShowNotifyModal] = useState(false);
   const [notifySaved, setNotifySaved] = useState(false);
   const [showSignInModal, setShowSignInModal] = useState(false);
-  const [pendingModulePath, setPendingModulePath] = useState(null);
+  const [pendingModulePath, setPendingModulePath] = useState<any>(null);
   const [selectedDifficulty, setSelectedDifficulty] = useState(
     () => localStorage.getItem('xtin_learn_difficulty') || DIFFICULTY_LEVELS.BEGINNER
   );
@@ -321,7 +321,7 @@ const LearnPage = () => {
   // "Continue where you left off" — most recent completion → its next lesson.
   const continueTarget = useMemo(() => {
     if (!progress) return null;
-    let latest = null;
+    let latest: any = null;
     Object.entries(progress).forEach(([moduleSlug, lessons]) => {
       (lessons || []).forEach((l) => {
         if (!latest || new Date(l.completed_at) > new Date(latest.completed_at)) {

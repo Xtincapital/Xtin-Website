@@ -21,8 +21,8 @@ const InflationCalculator = () => {
   const [currentAmount, setCurrentAmount] = useMoneyState("inflation.amount", "1,00,000");
   const [inflationRate, setInflationRate] = usePersistedState("inflation.rate", "6");
   const [years, setYears] = usePersistedState("inflation.years", "10");
-  const [futureValue, setFutureValue] = useState(null);
-  const [chartData, setChartData] = useState([]);
+  const [futureValue, setFutureValue] = useState<any>(null);
+  const [chartData, setChartData] = useState<any[]>([]);
   const [error, setError] = useState("");
 
   // Inputs as they were when Calculate was last pressed. The results read from
@@ -54,7 +54,7 @@ const InflationCalculator = () => {
         })
       );
 
-      const data = [];
+      const data: any[] = [];
       for (let i = 0; i <= n; i++) {
         const value = P * Math.pow(1 + r, i);
         data.push({ year: i, value: Number(value.toFixed(2)) });

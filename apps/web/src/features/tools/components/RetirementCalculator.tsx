@@ -26,8 +26,8 @@ const RetirementCalculator = () => {
   const [expectedReturn, setExpectedReturn] = usePersistedState("retirement.return", "10");
   const [inflationRate, setInflationRate] = usePersistedState("retirement.inflation", "6");
 
-  const [results, setResults] = useState(null);
-  const [chartData, setChartData] = useState([]);
+  const [results, setResults] = useState<any>(null);
+  const [chartData, setChartData] = useState<any[]>([]);
   const [showInfo, setShowInfo] = useState(false);
   const [error, setError] = useState("");
 
@@ -101,7 +101,7 @@ const RetirementCalculator = () => {
       });
 
       // Chart data
-      const data = [];
+      const data: any[] = [];
       for (let i = 0; i <= yearsToRetirement; i++) {
         const age = ca + i;
         const n_i = i * 12;

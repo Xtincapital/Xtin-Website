@@ -7,9 +7,9 @@ import { BACKEND_URL } from '../../../config/env';
 class BundleSubscriptionService {
   /** Create a server-signed Razorpay order for any plan or bundle */
   /** Resolves to the order — or to { free: true, order_id, record } when a coupon made it free (already activated). */
-  async createOrder({ item, billingCycle, customProducts = [], couponCode = null }) {
+  async createOrder({ item, billingCycle, customProducts = [], couponCode = null }: { item: any; billingCycle: any; customProducts?: string[]; couponCode?: string | null }) {
     let amount = 0;
-    let products = [];
+    let products: any[] = [];
     const planId = item.id;
     const planName = item.name;
 

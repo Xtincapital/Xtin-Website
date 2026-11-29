@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 const THEME_STORAGE_KEY = 'xtin-theme';
-const ThemeContext = createContext(null);
+const ThemeContext = createContext<any>(null);
 
 const getSystemTheme = () => {
   if (typeof window === 'undefined') {

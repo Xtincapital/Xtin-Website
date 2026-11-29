@@ -18,8 +18,8 @@ const SSYCalculator = () => {
   const [girlAge, setGirlAge] = useState("5");
   const [interestRate, setInterestRate] = useState("8.2");
   const [startYear, setStartYear] = useState<number | string>(new Date().getFullYear());
-  const [futureValue, setFutureValue] = useState(null);
-  const [chartData, setChartData] = useState([]);
+  const [futureValue, setFutureValue] = useState<any>(null);
+  const [chartData, setChartData] = useState<any[]>([]);
   const [error, setError] = useState("");
 
   // Inputs as they were when Calculate was last pressed. The results read from
@@ -45,7 +45,7 @@ const SSYCalculator = () => {
     const start_year = parseInt(String(startYear));
     const r = parseFloat(interestRate) / 100;
     let total_value = 0;
-    const data = [];
+    const data: any[] = [];
 
     // Clear the old result so it is never shown next to inputs it wasn't computed from.
     const valid = P > 0 && girl_age > 0 && start_year > 0;

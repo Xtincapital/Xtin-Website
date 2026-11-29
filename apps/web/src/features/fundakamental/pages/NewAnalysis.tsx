@@ -546,7 +546,7 @@ const NewAnalysis = () => {
                 <div className="flex-1">
                   <div className="flex items-center justify-between mb-2">
                     <p className="font-bold text-foreground truncate">
-                      {selectedFile.name}
+                      {selectedFile?.name}
                     </p>
                     {!isProcessing && (
                       <button
@@ -559,7 +559,7 @@ const NewAnalysis = () => {
                     )}
                   </div>
                   <p className="text-sm text-muted-foreground mb-3">
-                    {formatSize(selectedFile.size)}
+                    {formatSize(selectedFile?.size ?? 0)}
                   </p>
                   <p className="text-xs text-muted-foreground mb-3">
                     {selectedCompany ? (

@@ -29,8 +29,8 @@ const SIPCalculator = () => {
   const [monthlyInvestment, setMonthlyInvestment] = useMoneyState("sip.monthly", "5,000");
   const [annualRate, setAnnualRate] = usePersistedState("invest.rate", "12");
   const [years, setYears] = usePersistedState("invest.years", "10");
-  const [futureValue, setFutureValue] = useState(null);
-  const [chartData, setChartData] = useState([]);
+  const [futureValue, setFutureValue] = useState<any>(null);
+  const [chartData, setChartData] = useState<any[]>([]);
   // Snapshot of the inputs used for the last calculation, so the result panel
   // and pie do not change until Calculate is pressed again.
   const [invested, setInvested] = useState(0);

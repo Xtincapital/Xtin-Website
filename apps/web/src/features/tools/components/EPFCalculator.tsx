@@ -24,7 +24,7 @@ const EPFCalculator = () => {
   const [interestEarned, setInterestEarned] = useState<number | string>(0);
   const [maturityValue, setMaturityValue] = useState<number | string>(0);
   const [maturityYear, setMaturityYear] = useState(0);
-  const [chartData, setChartData] = useState([]);
+  const [chartData, setChartData] = useState<any[]>([]);
   // Inputs as they were when Calculate was last pressed (results read from this).
   const [snap, setSnap] = useState({ basicMonthlySalary: "0", employeeContribution: "0" as number | string, employerContribution: "0" as number | string, numberOfYears: "0" as number | string, epfInterestRate: "0" as number | string });
 

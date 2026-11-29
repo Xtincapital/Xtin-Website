@@ -16,9 +16,9 @@ import { chartGrid, chartTooltip, chartColors } from "@/components/charts/chartT
 const GratuityCalculator = () => {
   const [monthlySalary, setMonthlySalary] = useState("50,000");
   const [years, setYears] = useState("10");
-  const [gratuity, setGratuity] = useState(null);
+  const [gratuity, setGratuity] = useState<any>(null);
   const [showInfo, setShowInfo] = useState(false);
-  const [chartData, setChartData] = useState([]);
+  const [chartData, setChartData] = useState<any[]>([]);
   const [error, setError] = useState("");
 
   const calculateGratuity = () => {
@@ -44,7 +44,7 @@ const GratuityCalculator = () => {
         })
       );
 
-      const data = [];
+      const data: any[] = [];
       for (let i = 0; i <= serviceYears; i++) {
         const value = (salary * 15 * i) / 26;
         data.push({ year: i, value: Number(value.toFixed(2)) });

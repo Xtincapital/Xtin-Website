@@ -25,21 +25,21 @@ const AdminCertificates = () => {
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitSuccess, setSubmitSuccess] = useState(null);
+  const [submitSuccess, setSubmitSuccess] = useState<any>(null);
 
   // --- List State ---
-  const [certificates, setCertificates] = useState([]);
+  const [certificates, setCertificates] = useState<any[]>([]);
   const [pagination, setPagination] = useState({ page: 1, limit: 15, total: 0, totalPages: 0 });
   const [searchQuery, setSearchQuery] = useState('');
   const [filterRevoked, setFilterRevoked] = useState('all');
   const [isLoadingList, setIsLoadingList] = useState(false);
-  const [listError, setListError] = useState(null);
+  const [listError, setListError] = useState<any>(null);
 
   // --- QR Modal State ---
-  const [qrModalCertId, setQrModalCertId] = useState(null);
+  const [qrModalCertId, setQrModalCertId] = useState<any>(null);
 
   // --- Delete/Revoke State ---
-  const [revokingId, setRevokingId] = useState(null);
+  const [revokingId, setRevokingId] = useState<any>(null);
 
   // Fetch certificates
   const fetchCertificates = useCallback(async (page = 1) => {

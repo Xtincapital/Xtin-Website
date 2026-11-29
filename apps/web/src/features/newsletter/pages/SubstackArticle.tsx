@@ -14,7 +14,7 @@ const SubstackArticle = () => {
 
   const [article, setArticle] = useState(preloaded);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<any>(null);
 
   // Newsletter subscribe (saves to the subscriptions table via the API).
   const [email, setEmail] = useState('');

@@ -21,8 +21,8 @@ const NPSCalculator = () => {
   const [annuityPercentage, setAnnuityPercentage] = useState("40");
   const [annuityReturn, setAnnuityReturn] = useState("6.5");
 
-  const [results, setResults] = useState(null);
-  const [chartData, setChartData] = useState([]);
+  const [results, setResults] = useState<any>(null);
+  const [chartData, setChartData] = useState<any[]>([]);
   const [showInfo, setShowInfo] = useState(false);
   const [error, setError] = useState("");
 
@@ -82,7 +82,7 @@ const NPSCalculator = () => {
         annuityPercentage: annuityPct,
       });
 
-      const data = [];
+      const data: any[] = [];
       const investmentYears = parseFloat(retirementAge) - parseFloat(currentAge);
       for (let i = 0; i <= investmentYears; i++) {
         const n_i = i * 12;

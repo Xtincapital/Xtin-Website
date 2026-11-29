@@ -30,7 +30,7 @@ const SWPCalculator = () => {
   const [annualRate, setAnnualRate] = usePersistedState("swp.rate", "8");
   const [tenure, setTenure] = usePersistedState("swp.tenure", "10");
   const [summary, setSummary] = useState("");
-  const [chartData, setChartData] = useState([]);
+  const [chartData, setChartData] = useState<any[]>([]);
 
   // Inputs as they were when Calculate was last pressed. The results read from
   // this, so editing a field does not change them until Calculate is pressed again.
@@ -49,7 +49,7 @@ const SWPCalculator = () => {
     const rateValue = parseFloat(annualRate);
     const tenureValue = parseFloat(tenure);
 
-    const balances = [];
+    const balances: any[] = [];
     let summaryText = "";
 
     if (swpMode === "duration") {

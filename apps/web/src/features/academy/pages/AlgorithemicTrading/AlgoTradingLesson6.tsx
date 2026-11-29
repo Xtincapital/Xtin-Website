@@ -49,7 +49,7 @@ const Icons = {
 
 // Quiz Component
 const QuizQuestion = ({ question, options, correctAnswer, explanation }) => {
-  const [selected, setSelected] = useState(null);
+  const [selected, setSelected] = useState<any>(null);
   const [showResult, setShowResult] = useState(false);
   const handleClick = (idx) => { if (!showResult) { setSelected(String.fromCharCode(65+idx)); setShowResult(true); }};
   const isCorrect = selected === correctAnswer;

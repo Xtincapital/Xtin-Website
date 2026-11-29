@@ -249,7 +249,7 @@ export default function StrategyBuilder() {
                     type="button"
                     title={t.description}
                     onClick={() => {
-                      setSpec({ ...emptySpec(), ...t.spec, exit: { ...emptySpec().exit, stop_loss: null, ...t.spec.exit } });
+                      setSpec({ ...emptySpec(), ...t.spec, exit: { ...emptySpec().exit, stop_loss: null, ...(t.spec.exit as Partial<typeof t.spec.exit>) } });
                       setName(t.name);
                     }}
                     className="rounded-xl border border-slate-200 px-3 py-2 text-left text-sm transition hover:border-brand-line hover:bg-brand-soft dark:border-white/10"

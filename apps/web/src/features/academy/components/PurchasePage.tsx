@@ -7,7 +7,7 @@ import axios from "axios";
 const PurchasePage = () => {
   const { courseId } = useParams();
   const navigate = useNavigate();
-  const [course, setCourse] = useState(null);
+  const [course, setCourse] = useState<any>(null);
   const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {

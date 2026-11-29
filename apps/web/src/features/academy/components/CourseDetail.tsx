@@ -9,7 +9,7 @@ const CourseDetail = () => {
   const { courseId } = useParams();
   const navigate = useNavigate();
   const [isPurchased, setIsPurchased] = useState(false);
-  const [course, setCourse] = useState(null);
+  const [course, setCourse] = useState<any>(null);
 
   useEffect(() => {
     // 1. Try to find in mock data
