@@ -11,7 +11,8 @@ import { moneyTooltip, moneyTooltipInr } from "./format";
 export const piePercentLabel = ({ percent }: { percent?: number }) => `${((percent ?? 0) * 100).toFixed(0)}%`;
 
 /** `content` for a recharts <Legend> on a pie: dot, name, amount and share per slice. */
-const buildLegend = (fmt: (v: number | string) => string) => ({ payload }: { payload?: any[] }) => {
+// Typed loosely: recharts' Legend `content` passes its own props shape.
+const buildLegend = (fmt: (v: unknown) => string) => ({ payload }: any) => {
   const total = (payload ?? []).reduce((sum, e) => sum + Number(e.payload?.value ?? 0), 0);
   return (
   <ul className="mt-2 flex flex-wrap justify-center gap-x-6 gap-y-1 text-sm text-gray-700">

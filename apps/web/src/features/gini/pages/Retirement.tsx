@@ -425,7 +425,7 @@ export default function Retirement() {
                           tickFormatter={(v) => formatCurrency(v, { compact: true })}
                         />
                         <Tooltip
-                          formatter={(value: number) => formatCurrency(value)}
+                          formatter={(value) => formatCurrency(Number(value))}
                           labelFormatter={(label) => `Year ${label}`}
                           {...chartTooltip}
                         />

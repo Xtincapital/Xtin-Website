@@ -15,7 +15,8 @@ const symbol = () => getRegionConfig().symbol;
 export const pieValueLabel = ({ value }: { value: number }) => `${symbol()}${money(Number(value))}`;
 
 /** `formatter` for a <Tooltip>: same rounding for hover values. */
-export const moneyTooltip = (value: number | string) => `${symbol()}${money(Number(value))}`;
+// `unknown` so it fits recharts' Formatter (values can be number | string | array).
+export const moneyTooltip = (value: unknown) => `${symbol()}${money(Number(value))}`;
 
 /** Always-rupee versions for India-only calculators (ELSS), whatever the region. */
-export const moneyTooltipInr = (value: number | string) => `₹${Number(value).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+export const moneyTooltipInr = (value: unknown) => `₹${Number(value).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;

@@ -209,7 +209,7 @@ export function TechnicalIndicators({ ticker }: TechnicalIndicatorsProps) {
                 <CartesianGrid {...chartGrid} />
                 <XAxis dataKey="date" {...chartXAxis} minTickGap={40} tickFormatter={(d) => String(d).slice(0, 7)} />
                 <YAxis {...chartYAxis} domain={["auto", "auto"]} width={60} tickFormatter={(v) => `${cur}${Math.round(v)}`} />
-                <Tooltip {...chartTooltip} formatter={(v: number) => fmt(v)} labelFormatter={(d) => String(d).slice(0, 10)} />
+                <Tooltip {...chartTooltip} formatter={(v) => fmt(Number(v))} labelFormatter={(d) => String(d).slice(0, 10)} />
                 <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} iconType="plainline" />
                 <Line type="monotone" dataKey="Price" stroke={chartColors.positive} dot={false} strokeWidth={2.25} activeDot={chartActiveDot} />
                 <Line type="monotone" dataKey="20-day avg" stroke={chartColors.series[2]} dot={false} strokeWidth={1.5} />

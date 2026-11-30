@@ -108,7 +108,7 @@ type AsyncMethods = Record<string, (...args: any[]) => Promise<any>>;
 
 /** Route every method of an API module to its sample implementation while
  *  sample mode is on, and to the real API otherwise. */
-export function withSampleMode<M extends AsyncMethods>(store: SampleModeStore<unknown>, real: M, sample: M): M {
+export function withSampleMode<M extends AsyncMethods, T>(store: SampleModeStore<T>, real: M, sample: M): M {
   const wrapped = {} as M;
   (Object.keys(real) as (keyof M)[]).forEach((key) => {
     wrapped[key] = ((...args: any[]) =>

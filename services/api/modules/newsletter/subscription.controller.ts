@@ -38,7 +38,7 @@ const createSubscriberController = async (req, res) => {
 			message: "Subscriber created successfully",
 			data: subscriber,
 		});
-	} catch (error) {
+	} catch (error: any) {
 		console.error(error);
 		const isDuplicateSubscriber =
 			error?.code === "23505" ||
