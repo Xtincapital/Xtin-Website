@@ -15,6 +15,7 @@
 // user_id on its own — validated against `getFamilyMemberOwnership`
 // whenever present, same pattern as gini_goals.assigned_to /
 // elderCare/educationPlans' member_id/child_id.
+import type { Request, Response } from "express";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { validateAssetCreate, validateAssetUpdate } from "./assets.validator.js";
 import {
@@ -27,7 +28,7 @@ import {
 } from "./assets.repository.js";
 
 /* POST /gini/assets */
-export const createAsset = async (req, res) => {
+export const createAsset = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateAssetCreate(req.body);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });
@@ -56,7 +57,7 @@ export const createAsset = async (req, res) => {
 };
 
 /* GET /gini/assets */
-export const listAssets = async (req, res) => {
+export const listAssets = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const { data, error } = await getAssetsByUser(req.user.authId);
         if (error) throw error;
@@ -68,7 +69,7 @@ export const listAssets = async (req, res) => {
 };
 
 /* GET /gini/assets/:assetId */
-export const getAsset = async (req, res) => {
+export const getAsset = async (req: Request<Record<string, string>>, res: Response) => {
     const { assetId } = req.params;
     try {
         const { data, error } = await getAssetById(assetId, req.user.authId);
@@ -84,7 +85,7 @@ export const getAsset = async (req, res) => {
 };
 
 /* PATCH /gini/assets/:assetId */
-export const updateAsset = async (req, res) => {
+export const updateAsset = async (req: Request<Record<string, string>>, res: Response) => {
     const { assetId } = req.params;
     const validation = validateAssetUpdate(req.body);
     if (validation.errors) {
@@ -117,7 +118,7 @@ export const updateAsset = async (req, res) => {
 };
 
 /* DELETE /gini/assets/:assetId */
-export const deleteAsset = async (req, res) => {
+export const deleteAsset = async (req: Request<Record<string, string>>, res: Response) => {
     const { assetId } = req.params;
     try {
         const { data, error } = await deleteAssetRepo(assetId, req.user.authId);

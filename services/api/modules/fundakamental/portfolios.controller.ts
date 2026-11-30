@@ -7,6 +7,7 @@
 //
 // Live prices: the Python source's `market_data.get_market_data` wrapper
 // around `yfinance` is replaced with `getQuote` from `./stockDataService.js`.
+import type { Request, Response } from "express";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { getQuote } from "./stockDataService.js";
 import { validatePortfolioCreate, validatePortfolioUpdate, validateTransactionCreate, validateHoldingCreate } from "./portfolios.validator.js";
@@ -123,7 +124,7 @@ async function priceHoldings(holdings: HoldingRow[]): Promise<HoldingRow[]> {
  * ==================================================================== */
 
 /* POST /api/fundakamental/portfolios */
-export const createPortfolio = async (req, res) => {
+export const createPortfolio = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validatePortfolioCreate(req.body);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });
@@ -156,7 +157,7 @@ export const createPortfolio = async (req, res) => {
 };
 
 /* GET /api/fundakamental/portfolios */
-export const getPortfolios = async (req, res) => {
+export const getPortfolios = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const { data, error } = await getPortfoliosByUser(req.user.authId);
         if (error) throw error;
@@ -168,7 +169,7 @@ export const getPortfolios = async (req, res) => {
 };
 
 /* GET /api/fundakamental/portfolios/:portfolioId */
-export const getPortfolio = async (req, res) => {
+export const getPortfolio = async (req: Request<Record<string, string>>, res: Response) => {
     const { portfolioId } = req.params;
     try {
         const { data, error } = await getPortfolioById(portfolioId, req.user.authId);
@@ -184,7 +185,7 @@ export const getPortfolio = async (req, res) => {
 };
 
 /* PATCH /api/fundakamental/portfolios/:portfolioId */
-export const updatePortfolio = async (req, res) => {
+export const updatePortfolio = async (req: Request<Record<string, string>>, res: Response) => {
     const { portfolioId } = req.params;
     const validation = validatePortfolioUpdate(req.body);
     if (validation.errors) {
@@ -215,7 +216,7 @@ export const updatePortfolio = async (req, res) => {
 };
 
 /* DELETE /api/fundakamental/portfolios/:portfolioId */
-export const deletePortfolio = async (req, res) => {
+export const deletePortfolio = async (req: Request<Record<string, string>>, res: Response) => {
     const { portfolioId } = req.params;
     try {
         const { data, error } = await deletePortfolioRepo(portfolioId, req.user.authId);
@@ -235,7 +236,7 @@ export const deletePortfolio = async (req, res) => {
  * ==================================================================== */
 
 /* POST /api/fundakamental/portfolios/:portfolioId/transactions */
-export const addTransaction = async (req, res) => {
+export const addTransaction = async (req: Request<Record<string, string>>, res: Response) => {
     const { portfolioId } = req.params;
     const validation = validateTransactionCreate(req.body);
     if (validation.errors) {
@@ -275,7 +276,7 @@ export const addTransaction = async (req, res) => {
 };
 
 /* GET /api/fundakamental/portfolios/:portfolioId/transactions?ticker=&transaction_type=&limit= */
-export const getTransactions = async (req, res) => {
+export const getTransactions = async (req: Request<Record<string, string>>, res: Response) => {
     const { portfolioId } = req.params;
     const ticker = req.query.ticker ? String(req.query.ticker).toUpperCase() : null;
     const transactionType = req.query.transaction_type ? String(req.query.transaction_type).toUpperCase() : null;
@@ -299,7 +300,7 @@ export const getTransactions = async (req, res) => {
 
 /* DELETE /api/fundakamental/portfolios/:portfolioId/transactions/:transactionId */
 // Note (matches the Python source): does NOT automatically recalculate holdings.
-export const deleteTransaction = async (req, res) => {
+export const deleteTransaction = async (req: Request<Record<string, string>>, res: Response) => {
     const { portfolioId, transactionId } = req.params;
     try {
         const { data: ownership, error: ownershipError } = await getPortfolioOwnership(portfolioId, req.user.authId);
@@ -326,7 +327,7 @@ export const deleteTransaction = async (req, res) => {
  * ==================================================================== */
 
 /* GET /api/fundakamental/portfolios/:portfolioId/holdings?include_prices= */
-export const getHoldings = async (req, res) => {
+export const getHoldings = async (req: Request<Record<string, string>>, res: Response) => {
     const { portfolioId } = req.params;
     const includePrices = req.query.include_prices !== "false";
 
@@ -355,7 +356,7 @@ export const getHoldings = async (req, res) => {
 /* POST /api/fundakamental/portfolios/:portfolioId/holdings */
 // The "log my current portfolio" flow — add/update a holding directly for
 // any asset (stock, gold, cash, other), no buy/sell transaction needed.
-export const addHolding = async (req, res) => {
+export const addHolding = async (req: Request<Record<string, string>>, res: Response) => {
     const { portfolioId } = req.params;
     const validation = validateHoldingCreate(req.body);
     if (validation.errors) {
@@ -400,7 +401,7 @@ export const addHolding = async (req, res) => {
 };
 
 /* DELETE /api/fundakamental/portfolios/:portfolioId/holdings/:ticker */
-export const deleteHolding = async (req, res) => {
+export const deleteHolding = async (req: Request<Record<string, string>>, res: Response) => {
     const { portfolioId, ticker } = req.params;
     try {
         const { data: ownership, error: ownershipError } = await getPortfolioOwnership(portfolioId, req.user.authId);
@@ -420,7 +421,7 @@ export const deleteHolding = async (req, res) => {
 };
 
 /* GET /api/fundakamental/portfolios/:portfolioId/holdings/:ticker */
-export const getHolding = async (req, res) => {
+export const getHolding = async (req: Request<Record<string, string>>, res: Response) => {
     const { portfolioId, ticker } = req.params;
     try {
         const { data: ownership, error: ownershipError } = await getPortfolioOwnership(portfolioId, req.user.authId);
@@ -447,7 +448,7 @@ export const getHolding = async (req, res) => {
 // The Python source binds `notes: str` as a plain (query) parameter — this
 // port accepts it from the JSON body first, falling back to the query
 // string for parity.
-export const updateHoldingNotes = async (req, res) => {
+export const updateHoldingNotes = async (req: Request<Record<string, string>>, res: Response) => {
     const { portfolioId, ticker } = req.params;
     const notes = req.body?.notes !== undefined ? req.body.notes : req.query.notes;
 
@@ -480,7 +481,7 @@ export const updateHoldingNotes = async (req, res) => {
  * ==================================================================== */
 
 /* GET /api/fundakamental/portfolios/:portfolioId/summary */
-export const getPortfolioSummary = async (req, res) => {
+export const getPortfolioSummary = async (req: Request<Record<string, string>>, res: Response) => {
     const { portfolioId } = req.params;
 
     try {
@@ -586,7 +587,7 @@ export const getPortfolioSummary = async (req, res) => {
 };
 
 /* GET /api/fundakamental/portfolios/:portfolioId/analytics */
-export const getPortfolioAnalytics = async (req, res) => {
+export const getPortfolioAnalytics = async (req: Request<Record<string, string>>, res: Response) => {
     const { portfolioId } = req.params;
 
     try {
@@ -626,7 +627,7 @@ export const getPortfolioAnalytics = async (req, res) => {
 };
 
 /* GET /api/fundakamental/portfolios/:portfolioId/performance?period=all_time|1y|3m|1m|1w */
-export const getPortfolioPerformance = async (req, res) => {
+export const getPortfolioPerformance = async (req: Request<Record<string, string>>, res: Response) => {
     const { portfolioId } = req.params;
     const period = ["all_time", "1y", "3m", "1m", "1w"].includes(String(req.query.period)) ? String(req.query.period) : "all_time";
 
@@ -669,7 +670,7 @@ export const getPortfolioPerformance = async (req, res) => {
 };
 
 /* GET /api/fundakamental/portfolios/:portfolioId/realized-gains */
-export const getRealizedGains = async (req, res) => {
+export const getRealizedGains = async (req: Request<Record<string, string>>, res: Response) => {
     const { portfolioId } = req.params;
 
     try {

@@ -33,6 +33,7 @@
 //      payment_id, so callers must check first).
 // Also invalidates planTier.ts's 60s cache so the tier upgrade is visible
 // immediately.
+import type { Request, Response } from "express";
 import { verifyRazorpaySignature } from "../../utils/razorpay.js";
 import { addDays, stackValidUntil } from "../../utils/planExpiry.js";
 import { HTTP_STATUS } from "../../constants/constants.js";
@@ -101,7 +102,7 @@ const razorpayConfigured = () => Boolean(process.env.RAZORPAY_KEY_ID && process.
 
 /* POST /gini/plan/razorpay/order — create a Razorpay order for a Pro plan
  * in the buyer's currency. Port of razorpay-plan-order.js. */
-export const createPlanOrder = async (req, res) => {
+export const createPlanOrder = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const validation = validateProPlanOrder(req.body);
         if (validation.errors) {
@@ -205,7 +206,7 @@ registerFulfiller("gini_pro_plan", fulfillGiniProPlan);
 
 /* POST /gini/plan/razorpay/verify — HMAC-verify, then grant via the shared
  * fulfilment path (idempotent with the Razorpay webhook). */
-export const verifyPlanPurchase = async (req, res) => {
+export const verifyPlanPurchase = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const validation = validateProPlanVerify(req.body);
         if (validation.errors) {
@@ -239,7 +240,7 @@ export const verifyPlanPurchase = async (req, res) => {
 
 /* GET /gini/plan — authoritative current plan for the user, reading
  * `gini_pro_plans` directly. */
-export const getPlan = async (req, res) => {
+export const getPlan = async (req: Request<Record<string, string>>, res: Response) => {
     const userId = req.user.authId;
     try {
         const { data, error } = await getProPlanByUser(userId);

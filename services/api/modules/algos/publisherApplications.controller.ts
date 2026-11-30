@@ -2,13 +2,14 @@
 // can list their own applications to see the status (pending / under review /
 // approved / rejected, plus the reviewer's note). Admins list everything and
 // set the status.
+import type { Request, Response } from "express";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { validateApplicationCreate, validateApplicationReview } from "./publisherApplications.validator.js";
 import { notifyAdminsNewApplication } from "../../services/adminNotify.service.js";
 import { getApprovedListings, insertApplication, getApplicationsByUser, getAllApplications, updateApplicationStatus, updateOwnPendingApplication, getApplicationById } from "./publisherApplications.repository.js";
 
 /* POST /algos/publisher-applications */
-export const createApplication = async (req, res) => {
+export const createApplication = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateApplicationCreate(req.body);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });
@@ -25,7 +26,7 @@ export const createApplication = async (req, res) => {
 };
 
 /* GET /algos/market — approved algorithms shown in AlgoMarket. Public: no sign-in needed. */
-export const listMarketAlgos = async (_req, res) => {
+export const listMarketAlgos = async (_req: Request<Record<string, string>>, res: Response) => {
     try {
         const { data, error } = await getApprovedListings();
         if (error) throw error;
@@ -38,7 +39,7 @@ export const listMarketAlgos = async (_req, res) => {
 };
 
 /* GET /algos/publisher-applications — the signed-in user's own applications */
-export const listMyApplications = async (req, res) => {
+export const listMyApplications = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const { data, error } = await getApplicationsByUser(req.user.authId);
         if (error) throw error;
@@ -50,7 +51,7 @@ export const listMyApplications = async (req, res) => {
 };
 
 /* GET /algos/publisher-applications/all?status= — admin only */
-export const listAllApplications = async (req, res) => {
+export const listAllApplications = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const status = typeof req.query?.status === "string" ? req.query.status : undefined;
         const { data, error } = await getAllApplications(status);
@@ -63,7 +64,7 @@ export const listAllApplications = async (req, res) => {
 };
 
 /* PATCH /algos/publisher-applications/:id — admin only */
-export const reviewApplication = async (req, res) => {
+export const reviewApplication = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateApplicationReview(req.body);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });
@@ -87,7 +88,7 @@ export const reviewApplication = async (req, res) => {
 /* PUT /algos/publisher-applications/:id — the applicant corrects their own submission.
  * Allowed only while the application is still "pending"; once our team has started
  * reviewing it (or decided), the details are locked so the reviewer sees what they reviewed. */
-export const updateMyApplication = async (req, res) => {
+export const updateMyApplication = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateApplicationCreate(req.body);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });

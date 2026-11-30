@@ -11,12 +11,13 @@
 // parsed rows and the user decides which to save via POST /journal/trades
 // (Phase 9a), so the shape returned here already matches that endpoint's
 // expected body 1:1 (see importParsers.ts's header comment).
+import type { Request, Response } from "express";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { parseCsvImport, parseExcelImport, parsePdfImport } from "./importParsers.js";
 import { existingTradeKeys, markDuplicates } from "./tradeDuplicates.js";
 
 /* POST /journal/import-trades (multipart/form-data, field "file", field "file_type") */
-export const importTrades = async (req, res) => {
+export const importTrades = async (req: Request<Record<string, string>>, res: Response) => {
     const file = req.file;
     if (!file) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: "No file provided" });

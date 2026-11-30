@@ -44,6 +44,7 @@
 // port of this file (see fileProcessor.ts's header comment) until the
 // pgvector-backed replacement for the Python source's ChromaDB vector store
 // existed — see chunking.ts, embeddings.ts and chat.repository.ts.
+import type { Request, Response } from "express";
 import crypto from "node:crypto";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { validateAnalysisRequest } from "./analysis.validator.js";
@@ -80,7 +81,7 @@ class AnalysisHttpError extends Error {
 }
 
 /* POST /api/fundakamental/analysis/upload  (multipart/form-data, field "file") */
-export const uploadFile = async (req, res) => {
+export const uploadFile = async (req: Request<Record<string, string>>, res: Response) => {
     const file = req.file;
     if (!file) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: "No file provided" });
@@ -133,7 +134,7 @@ export const uploadFile = async (req, res) => {
 };
 
 /* POST /api/fundakamental/analysis/analyze */
-export const startAnalysis = async (req, res) => {
+export const startAnalysis = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateAnalysisRequest(req.body);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });
@@ -328,7 +329,7 @@ export const startAnalysis = async (req, res) => {
 };
 
 /* GET /api/fundakamental/analysis/status/:reportId */
-export const getAnalysisStatus = async (req, res) => {
+export const getAnalysisStatus = async (req: Request<Record<string, string>>, res: Response) => {
     const { reportId } = req.params;
     const userId = req.user.authId;
 

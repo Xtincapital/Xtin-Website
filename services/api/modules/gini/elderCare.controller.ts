@@ -27,6 +27,7 @@
 // row in the table, not just their own. `getFamilyMemberOwnership` is
 // used before every insert/update that touches `member_id` to confirm the
 // referenced member actually belongs to the authenticated user first.
+import type { Request, Response } from "express";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { validateElderCareCreate, validateElderCareUpdate } from "./elderCare.validator.js";
 import {
@@ -48,7 +49,7 @@ const shapeElderCarePlan = (row: Record<string, unknown>) => {
 };
 
 /* POST /gini/elder-care */
-export const createElderCarePlan = async (req, res) => {
+export const createElderCarePlan = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateElderCareCreate(req.body);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });
@@ -75,7 +76,7 @@ export const createElderCarePlan = async (req, res) => {
 };
 
 /* GET /gini/elder-care */
-export const listElderCarePlans = async (req, res) => {
+export const listElderCarePlans = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const { data, error } = await getElderCarePlansByUser(req.user.authId);
         if (error) throw error;
@@ -87,7 +88,7 @@ export const listElderCarePlans = async (req, res) => {
 };
 
 /* GET /gini/elder-care/:planId */
-export const getElderCarePlan = async (req, res) => {
+export const getElderCarePlan = async (req: Request<Record<string, string>>, res: Response) => {
     const { planId } = req.params;
     try {
         const { data, error } = await getElderCarePlanById(planId, req.user.authId);
@@ -103,7 +104,7 @@ export const getElderCarePlan = async (req, res) => {
 };
 
 /* PATCH /gini/elder-care/:planId */
-export const updateElderCarePlan = async (req, res) => {
+export const updateElderCarePlan = async (req: Request<Record<string, string>>, res: Response) => {
     const { planId } = req.params;
     const validation = validateElderCareUpdate(req.body);
     if (validation.errors) {
@@ -136,7 +137,7 @@ export const updateElderCarePlan = async (req, res) => {
 };
 
 /* DELETE /gini/elder-care/:planId */
-export const deleteElderCarePlan = async (req, res) => {
+export const deleteElderCarePlan = async (req: Request<Record<string, string>>, res: Response) => {
     const { planId } = req.params;
     try {
         const { data, error } = await deleteElderCarePlanRepo(planId, req.user.authId);

@@ -1,4 +1,5 @@
 // controllers/progress.controller.mjs
+import type { Request, Response } from "express";
 import { HTTP_STATUS, MESSAGES } from "../../constants/constants.js";
 import { validateLessonProgress } from "./progress.validator.js";
 import {
@@ -74,7 +75,7 @@ const buildLearnCompletionSummary = async (userId) => {
 };
 
 // Mark a lesson as completed
-const markLessonCompleted = async (req, res) => {
+const markLessonCompleted = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const userId = req.user?.userId;
         const validation = validateLessonProgress(req.body);
@@ -133,7 +134,7 @@ const markLessonCompleted = async (req, res) => {
 };
 
 // Get user's progress for all modules
-const getUserProgress = async (req, res) => {
+const getUserProgress = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const userId = req.user?.userId;
 
@@ -182,7 +183,7 @@ const getUserProgress = async (req, res) => {
 };
 
 // Get progress for a specific module
-const getModuleProgress = async (req, res) => {
+const getModuleProgress = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const userId = req.user?.userId;
         const { module_slug } = req.params;
@@ -230,7 +231,7 @@ const getModuleProgress = async (req, res) => {
 };
 
 // Check if a specific lesson is completed
-const checkLessonCompleted = async (req, res) => {
+const checkLessonCompleted = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const userId = req.user?.userId;
         const { module_slug, lesson_slug } = req.params;
@@ -281,7 +282,7 @@ const checkLessonCompleted = async (req, res) => {
 };
 
 // Get detailed completion summary for learn modules and certificate eligibility
-const getLearnCompletionSummary = async (req, res) => {
+const getLearnCompletionSummary = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const userId = req.user?.userId;
 

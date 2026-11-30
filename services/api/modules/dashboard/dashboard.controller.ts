@@ -12,6 +12,7 @@
 // Auth: `req.user.authId` (auth.users.id) for Gini, Journal and wallets;
 // `req.user.userId` for lesson progress, which predates Supabase-only auth.
 
+import type { Request, Response } from "express";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { readAppState, readGini, readLearnProgress, readTokenBalance, readTradesSince, writeAppState } from "./dashboard.repository.js";
 import { asHistory, asProfile, mergeProfile, todayInIndia, validateMoneyProfilePatch, withSnapshot } from "./moneyProfile.js";
@@ -27,7 +28,7 @@ async function settle<T>(label: string, read: () => Promise<T>): Promise<T | nul
 
 const total = (list: Record<string, unknown>[], field: string) => list.reduce((s, r) => s + (Number(r[field]) || 0), 0);
 
-export const getMoneySummary = async (req, res) => {
+export const getMoneySummary = async (req: Request<Record<string, string>>, res: Response) => {
     const authId = req.user.authId;
     const today = todayInIndia();
     const month = today.slice(0, 7);
@@ -60,7 +61,7 @@ export const getMoneySummary = async (req, res) => {
     });
 };
 
-export const updateMoneyProfile = async (req, res) => {
+export const updateMoneyProfile = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateMoneyProfilePatch(req.body);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });

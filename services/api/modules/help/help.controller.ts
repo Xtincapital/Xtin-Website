@@ -1,8 +1,9 @@
+import type { Request, Response } from "express";
 import { HTTP_STATUS, MESSAGES } from '../../constants/constants.js';
 import { createSupportTicket } from './help.repository.js';
 
 // Submit help center contact form
-const submitContactForm = async (req, res) => {
+const submitContactForm = async (req: Request<Record<string, string>>, res: Response) => {
   try {
     const { name, email, phone, subject, message } = req.body;
 

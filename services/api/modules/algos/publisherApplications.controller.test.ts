@@ -31,7 +31,7 @@ const body = {
 
 const run = async (reqBody: unknown) => {
     const res: any = { statusCode: 0, body: null, status(c: number) { this.statusCode = c; return this; }, json(b: unknown) { this.body = b; return this; } };
-    await updateMyApplication({ body: reqBody, params: { id: "app-1" }, user: { authId: "user-1" } }, res);
+    await updateMyApplication({ body: reqBody, params: { id: "app-1" }, user: { authId: "user-1" } as any } as any, res);
     return res;
 };
 
@@ -77,7 +77,7 @@ describe("listMarketAlgos (AlgoMarket)", () => {
     it("returns the approved algorithms", async () => {
         repo.getApprovedListings.mockResolvedValue({ data: [{ id: "a", algo_name: "Gold Breakout" }], error: null });
         const r = res();
-        await listMarketAlgos({}, r);
+        await listMarketAlgos({} as any, r as any);
         expect(r.statusCode).toBe(200);
         expect(r.body).toEqual([{ id: "a", algo_name: "Gold Breakout" }]);
     });
@@ -85,7 +85,7 @@ describe("listMarketAlgos (AlgoMarket)", () => {
     it("500s when the table can't be read", async () => {
         repo.getApprovedListings.mockResolvedValue({ data: null, error: new Error("down") });
         const r = res();
-        await listMarketAlgos({}, r);
+        await listMarketAlgos({} as any, r as any);
         expect(r.statusCode).toBe(500);
     });
 

@@ -1,3 +1,4 @@
+import type { Request, Response } from "express";
 import {
 	availableCourses,
 	purchasedCourses,
@@ -7,7 +8,15 @@ import {
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { validatePurchaseCourse } from "./course.validator.js";
 
-const getAvailableCourses = async (req, res) => {
+// LEGACY: the course endpoints read `req.user.id`, which the auth middleware
+// never sets (it sets userId/authId), so this has always been undefined and
+// course purchases are saved with no user. Kept as-is on purpose: the purchase
+// endpoint takes a dummy payment (no Razorpay), so "fixing" the id would hand
+// out free courses. Remove or rebuild this module with real payments.
+const legacyCourseUserId = (req: Request<Record<string, string>>): string | undefined =>
+	(req.user as unknown as { id?: string }).id;
+
+const getAvailableCourses = async (req: Request<Record<string, string>>, res: Response) => {
 	const courses = await availableCourses();
 	return res.status(HTTP_STATUS.OK).json({
 		status: HTTP_STATUS.OK,
@@ -16,8 +25,8 @@ const getAvailableCourses = async (req, res) => {
 	});
 };
 
-const getPurchasedCourses = async (req, res) => {
-	const courses = await purchasedCourses(req.user.id);
+const getPurchasedCourses = async (req: Request<Record<string, string>>, res: Response) => {
+	const courses = await purchasedCourses(legacyCourseUserId(req));
 	console.log(req.user);
 	return res.status(HTTP_STATUS.OK).json({
 		status: HTTP_STATUS.OK,
@@ -26,8 +35,8 @@ const getPurchasedCourses = async (req, res) => {
 	});
 };
 
-const getCourseById = async (req, res) => {
-	const course = await purchasedCourseById(req.user.id, req.params.courseId);
+const getCourseById = async (req: Request<Record<string, string>>, res: Response) => {
+	const course = await purchasedCourseById(legacyCourseUserId(req), req.params.courseId);
 	return res.status(HTTP_STATUS.OK).json({
 		status: HTTP_STATUS.OK,
 		message: "Course retrieved successfully",
@@ -35,7 +44,7 @@ const getCourseById = async (req, res) => {
 	});
 };
 
-const purchaseCourse = async (req, res) => {
+const purchaseCourse = async (req: Request<Record<string, string>>, res: Response) => {
 	const { courseId } = req.params;
 	const validation = validatePurchaseCourse({ courseId, ...req.body });
 	if (validation.errors) {
@@ -48,7 +57,7 @@ const purchaseCourse = async (req, res) => {
 	const { transactionId, pricePaid, paymentMethod } = validation.data;
 	const purchasedAt = new Date();
 	const course = await purchaseCourseById(
-		req.user.id,
+		legacyCourseUserId(req),
 		courseId,
 		transactionId,
 		pricePaid,

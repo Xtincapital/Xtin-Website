@@ -1,6 +1,7 @@
 // HTTP conventions for /api/v1: a request id on every response, errors as
 // problem+json (RFC 9457) with a message a user can act on, and idempotency
 // keys on every POST.
+import type { Request, Response, NextFunction } from "express";
 import { createHash, randomUUID } from "node:crypto";
 
 export const PROBLEM_BASE = "https://www.xtincapital.com/problems/";
@@ -19,7 +20,7 @@ export function problem(req, res, status: number, code: string, title: string, d
 const VALID_REQUEST_ID = /^[A-Za-z0-9._-]{8,128}$/;
 
 /** X-Request-Id: echo a sane incoming id (so callers can correlate), else mint one. */
-export function requestId(req, res, next) {
+export function requestId(req: Request<Record<string, string>>, res: Response, next: NextFunction) {
     const incoming = req.get?.("x-request-id");
     req.requestId = incoming && VALID_REQUEST_ID.test(incoming) ? incoming : randomUUID();
     res.set("X-Request-Id", req.requestId);
@@ -30,7 +31,7 @@ export function requestId(req, res, next) {
  * Shared middleware (auth, rate limits) answers errors as `{ error, code }`
  * JSON. Inside /v1 rewrite those into problem+json so clients see one format.
  */
-export function problemShim(req, res, next) {
+export function problemShim(req: Request<Record<string, string>>, res: Response, next: NextFunction) {
     const json = res.json.bind(res);
     res.json = (body) => {
         if (res.statusCode >= 400 && body && typeof body === "object" && !("type" in body)) {
@@ -58,7 +59,7 @@ const STATUS_TITLE: Record<number, string> = {
 };
 
 /** Wrap an async handler so a thrown error becomes a problem response, never an HTML 500. */
-export const handle = (fn) => async (req, res, next) => {
+export const handle = (fn) => async (req: Request<Record<string, string>>, res: Response, next: NextFunction) => {
     try {
         await fn(req, res, next);
     } catch (err) {
@@ -88,7 +89,7 @@ export const _resetIdempotency = () => idem.clear();
 
 const VALID_KEY = /^[\x21-\x7e]{1,255}$/;
 
-export function idempotency(req, res, next) {
+export function idempotency(req: Request<Record<string, string>>, res: Response, next: NextFunction) {
     if (req.method !== "POST") return next();
     const key = req.get?.("idempotency-key");
     if (key === undefined) return next();

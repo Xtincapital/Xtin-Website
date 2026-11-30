@@ -16,6 +16,7 @@
 // whenever present, same pattern as elderCare/educationPlans' required
 // member_id/child_id, so a goal can never be assigned to another user's
 // family member.
+import type { Request, Response } from "express";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { validateGoalCreate, validateGoalUpdate } from "./goals.validator.js";
 import {
@@ -28,7 +29,7 @@ import {
 } from "./goals.repository.js";
 
 /* POST /gini/goals */
-export const createGoal = async (req, res) => {
+export const createGoal = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateGoalCreate(req.body);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });
@@ -57,7 +58,7 @@ export const createGoal = async (req, res) => {
 };
 
 /* GET /gini/goals */
-export const listGoals = async (req, res) => {
+export const listGoals = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const { data, error } = await getGoalsByUser(req.user.authId);
         if (error) throw error;
@@ -69,7 +70,7 @@ export const listGoals = async (req, res) => {
 };
 
 /* GET /gini/goals/:goalId */
-export const getGoal = async (req, res) => {
+export const getGoal = async (req: Request<Record<string, string>>, res: Response) => {
     const { goalId } = req.params;
     try {
         const { data, error } = await getGoalById(goalId, req.user.authId);
@@ -85,7 +86,7 @@ export const getGoal = async (req, res) => {
 };
 
 /* PATCH /gini/goals/:goalId */
-export const updateGoal = async (req, res) => {
+export const updateGoal = async (req: Request<Record<string, string>>, res: Response) => {
     const { goalId } = req.params;
     const validation = validateGoalUpdate(req.body);
     if (validation.errors) {
@@ -118,7 +119,7 @@ export const updateGoal = async (req, res) => {
 };
 
 /* DELETE /gini/goals/:goalId */
-export const deleteGoal = async (req, res) => {
+export const deleteGoal = async (req: Request<Record<string, string>>, res: Response) => {
     const { goalId } = req.params;
     try {
         const { data, error } = await deleteGoalRepo(goalId, req.user.authId);

@@ -1,3 +1,4 @@
+import type { Request, Response, NextFunction } from "express";
 // In-process sliding-window limiter, keyed per signed-in user (or per client IP
 // for anonymous calls). Each limiter can stack several windows — e.g. a burst
 // cap per minute plus a sustained cap per hour — so a script hammering the
@@ -15,7 +16,7 @@ const fmtWait = (s: number) => (s < 90 ? `${s} second${s === 1 ? "" : "s"}` : `$
  */
 export const rateLimit = (bucket: string, windows: Window[], action: string, ipOf: (req) => string = (req) => req.ip || "unknown") => {
     const longest = Math.max(...windows.map((w) => w.seconds)) * 1000;
-    return (req, res, next) => {
+    return (req: Request<Record<string, string>>, res: Response, next: NextFunction) => {
         const now = Date.now();
         const key = req.user?.authId ? `user:${req.user.authId}` : `ip:${ipOf(req)}`;
         const byKey = hits.get(bucket) ?? new Map<string, number[]>();

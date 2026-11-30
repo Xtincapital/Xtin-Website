@@ -8,6 +8,7 @@
 //
 // Renewals stack: buying again while a pass is running adds the new period on
 // top of the remaining days; a retry of the same payment never adds twice.
+import type { Request, Response } from "express";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { verifyRazorpaySignature, razorpayConfigured } from "../../utils/razorpay.js";
 import { addDays, stackValidUntil } from "../../utils/planExpiry.js";
@@ -20,14 +21,14 @@ import { priceOrderOrRespond } from "../coupons/coupons.service.js";
 export const BACKTEST_PRODUCT = "backtest_pro_pass";
 
 /* GET /backtest/passes — public catalogue (amounts in paise, INR). */
-export const listPasses = (_req, res) =>
+export const listPasses = (_req: Request<Record<string, string>>, res: Response) =>
     res.status(HTTP_STATUS.OK).json({
         currency: "INR",
         passes: Object.values(PASSES).map((p) => ({ id: p.id, label: p.label, days: p.days, amount_paise: p.amountPaise, tag: p.tag })),
     });
 
 /* POST /backtest/razorpay/order — create a Razorpay order for a pass. */
-export const createPassOrder = async (req, res) => {
+export const createPassOrder = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const validation = validatePassOrder(req.body);
         if (validation.errors) return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });
@@ -106,7 +107,7 @@ export const fulfillBacktestPass: Fulfiller = async ({ order, payment, notes, us
 registerFulfiller(BACKTEST_PRODUCT, fulfillBacktestPass);
 
 /* POST /backtest/razorpay/verify — HMAC-verify, then grant via the shared fulfilment path. */
-export const verifyPassPurchase = async (req, res) => {
+export const verifyPassPurchase = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const validation = validatePassVerify(req.body);
         if (validation.errors) return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });

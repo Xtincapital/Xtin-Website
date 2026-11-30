@@ -1,3 +1,4 @@
+import type { Request, Response } from "express";
 import QRCode from 'qrcode';
 import { HTTP_STATUS, MESSAGES } from '../../constants/constants.js';
 import {
@@ -22,7 +23,7 @@ const BASE_URL = process.env.VERIFICATION_BASE_URL || 'https://xtincapital.com';
  * Generate a QR code for a given certificate ID.
  * QR encodes: https://xtincapital.com/verify/{certificateId}
  */
-const generateQRCode = async (req, res) => {
+const generateQRCode = async (req: Request<Record<string, string>>, res: Response) => {
   try {
     const rawCertificateId = req.params.certificateId || '';
     const certificateId = rawCertificateId.trim().toUpperCase();
@@ -90,7 +91,7 @@ const generateQRCode = async (req, res) => {
  * - 410: Certificate exists but has been revoked
  * - 404: Certificate does not exist
  */
-const verifyCertificate = async (req, res) => {
+const verifyCertificate = async (req: Request<Record<string, string>>, res: Response) => {
   try {
     const rawCertificateId = req.params.certificateId || '';
     const certificateId = rawCertificateId.trim().toUpperCase();
@@ -170,7 +171,7 @@ const verifyCertificate = async (req, res) => {
 /**
  * Generate (create) a new certificate — Admin only
  */
-const generateCertificate = async (req, res) => {
+const generateCertificate = async (req: Request<Record<string, string>>, res: Response) => {
   try {
     // Validate input
     const validation = validateGenerateCertificate(req.body);
@@ -240,12 +241,12 @@ const generateCertificate = async (req, res) => {
 /**
  * List all certificates (admin only)
  */
-const listCertificates = async (req, res) => {
+const listCertificates = async (req: Request<Record<string, string>>, res: Response) => {
   try {
     const { page = 1, limit = 20, revoked, search } = req.query;
 
-    const pageNum = Math.max(1, parseInt(page, 10) || 1);
-    const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
+    const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 20));
     const offset = (pageNum - 1) * limitNum;
 
     const { data: certificates, error, count } = await listCertificatesQuery({
@@ -288,7 +289,7 @@ const listCertificates = async (req, res) => {
 /**
  * Revoke a certificate (admin only)
  */
-const revokeCertificate = async (req, res) => {
+const revokeCertificate = async (req: Request<Record<string, string>>, res: Response) => {
   try {
     const rawCertificateId = req.params.certificateId || '';
     const certificateId = rawCertificateId.trim().toUpperCase();

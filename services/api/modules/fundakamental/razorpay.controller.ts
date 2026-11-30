@@ -27,6 +27,7 @@
 // `authenticate`) is the FundaKaMental user id here, matching every other
 // controller in this module (see analysis.controller.ts's header comment) —
 // the Python source's `current_user["id"]` is the same `auth.users.id`.
+import type { Request, Response } from "express";
 import { verifyRazorpaySignature } from "../../utils/razorpay.js";
 import { addDays, stackValidUntil } from "../../utils/planExpiry.js";
 import { HTTP_STATUS } from "../../constants/constants.js";
@@ -57,7 +58,7 @@ const SUPPORTED_CURRENCIES = ["INR", "USD", "GBP", "EUR"];
 const razorpayConfigured = () => Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
 
 /* POST /fundakamental/razorpay/order — create a Razorpay order for a Pro plan. */
-export const createOrder = async (req, res) => {
+export const createOrder = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const { plan_id: planId, currency: reqCurrency } = req.body || {};
         const plan = PRO_PLANS[planId];
@@ -157,7 +158,7 @@ registerFulfiller("fundakamental_pro", fulfillFundakamentalPro);
 
 /* POST /fundakamental/razorpay/verify — HMAC-verify, then grant via the
  * shared fulfilment path (idempotent with the Razorpay webhook). */
-export const verifyPayment = async (req, res) => {
+export const verifyPayment = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const {
             region,
@@ -194,7 +195,7 @@ export const verifyPayment = async (req, res) => {
 };
 
 /* GET /fundakamental/razorpay/plan — authoritative plan, with expiry auto-downgrade. */
-export const getPlan = async (req, res) => {
+export const getPlan = async (req: Request<Record<string, string>>, res: Response) => {
     const userId = req.user.authId;
     let plan = "free";
     let validUntil: string | null = null;

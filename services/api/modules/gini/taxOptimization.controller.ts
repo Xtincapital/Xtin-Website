@@ -11,6 +11,7 @@
 // Request/response bodies use the same snake_case field names as the DB
 // columns 1:1 (deductions_80c, deductions_80d, deductions_80e,
 // huf_benefits).
+import type { Request, Response } from "express";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { validateTaxOptimizationUpsert } from "./taxOptimization.validator.js";
 import { getTaxOptimizationByUser, insertDefaultTaxOptimization, upsertTaxOptimization } from "./taxOptimization.repository.js";
@@ -18,7 +19,7 @@ import { getTaxOptimizationByUser, insertDefaultTaxOptimization, upsertTaxOptimi
 /* GET /gini/tax-optimization — get-or-create: returns the user's row,
  * creating a default one (all jsonb columns '{}', huf_benefits false) the
  * first time a user has none. */
-export const getTaxOptimization = async (req, res) => {
+export const getTaxOptimization = async (req: Request<Record<string, string>>, res: Response) => {
     const userId = req.user.authId;
     try {
         const { data, error } = await getTaxOptimizationByUser(userId);
@@ -42,7 +43,7 @@ export const getTaxOptimization = async (req, res) => {
 /* PUT /gini/tax-optimization — upserts the user's row: creates it if
  * missing (DB defaults fill any field not sent), or merges the given
  * fields into the existing row otherwise. */
-export const updateTaxOptimization = async (req, res) => {
+export const updateTaxOptimization = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateTaxOptimizationUpsert(req.body);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });

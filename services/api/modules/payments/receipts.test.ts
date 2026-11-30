@@ -96,7 +96,7 @@ describe("receipt routes", () => {
     it("lists only the signed-in user's receipts", async () => {
         nextResult.value = { data: [{ receipt_no: "XTN/2026-27/00001" }], error: null };
         const res = response();
-        await listMyReceipts({ user: { authId: "11111111-2222-3333-4444-555555555555", userId: "user-1" } }, res);
+        await listMyReceipts({ user: { authId: "11111111-2222-3333-4444-555555555555", userId: "user-1" } } as any, res as any);
         expect(res.payload.receipts).toHaveLength(1);
         expect(queries[0].or).toBe("auth_id.eq.11111111-2222-3333-4444-555555555555,user_id.eq.user-1");
         expect(String(queries[0].select)).not.toContain("user_id");
@@ -104,14 +104,14 @@ describe("receipt routes", () => {
 
     it("never builds a filter from ids with PostgREST syntax in them", async () => {
         const res = response();
-        await listMyReceipts({ user: { authId: "x,user_id.neq.0", userId: "" } }, res);
+        await listMyReceipts({ user: { authId: "x,user_id.neq.0", userId: "" } } as any, res as any);
         expect(res.statusCode).toBe(401);
         expect(queries).toHaveLength(0);
     });
 
     it("looks up one order's receipt scoped to the owner, and 404s for anyone else", async () => {
         const res = response();
-        await getMyReceiptByOrder({ params: { orderId: "order_ABC123" }, user: { authId: "auth-1", userId: "user-1" } }, res);
+        await getMyReceiptByOrder({ params: { orderId: "order_ABC123" }, user: { authId: "auth-1", userId: "user-1" } } as any, res as any);
         expect(res.statusCode).toBe(404);
         expect(queries[0]["eq:order_id"]).toBe("order_ABC123");
         expect(queries[0].or).toBe("auth_id.eq.auth-1,user_id.eq.user-1");
@@ -119,7 +119,7 @@ describe("receipt routes", () => {
 
     it("rejects malformed order ids", async () => {
         const res = response();
-        await getMyReceiptByOrder({ params: { orderId: "order_1,auth_id.neq.x" }, user: { authId: "auth-1" } }, res);
+        await getMyReceiptByOrder({ params: { orderId: "order_1,auth_id.neq.x" }, user: { authId: "auth-1" } as any } as any, res as any);
         expect(res.statusCode).toBe(400);
         expect(queries).toHaveLength(0);
     });

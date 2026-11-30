@@ -146,7 +146,7 @@ describe("loadCompanyFinancials", () => {
 describe("getStockFinancials / excel handlers", () => {
     it("rejects a bad ticker", async () => {
         const res = mockRes();
-        await getStockFinancials({ params: { ticker: "bad ticker!" } }, res);
+        await getStockFinancials({ params: { ticker: "bad ticker!" } } as any, res);
         expect(res.statusCode).toBe(400);
     });
 
@@ -154,14 +154,14 @@ describe("getStockFinancials / excel handlers", () => {
         data.getCompanyOverview.mockResolvedValue(null);
         data.getCompanyFinancials.mockResolvedValue(null);
         const res = mockRes();
-        await getStockFinancials({ params: { ticker: "NOPE" } }, res);
+        await getStockFinancials({ params: { ticker: "NOPE" } } as any, res);
         expect(res.statusCode).toBe(404);
     });
 
     it("returns statements_available=false with a snapshot only", async () => {
         data.getCompanyFinancials.mockResolvedValue(null);
         const res = mockRes();
-        await getStockFinancials({ params: { ticker: "ACME.NS" } }, res);
+        await getStockFinancials({ params: { ticker: "ACME.NS" } } as any, res);
         expect(res.statusCode).toBe(200);
         expect(res.body.statements_available).toBe(false);
     });
@@ -169,7 +169,7 @@ describe("getStockFinancials / excel handlers", () => {
     it("sends an xlsx with the right headers", async () => {
         data.getCompanyFinancials.mockResolvedValue({ ticker: "ACME.NS", annual: [period("2025-03-31", 1e10, 1e9)], quarterly: [] });
         const res = mockRes();
-        await downloadStockFinancialsExcel({ params: { ticker: "acme.ns" } }, res);
+        await downloadStockFinancialsExcel({ params: { ticker: "acme.ns" } } as any, res);
         expect(res.statusCode).toBe(200);
         expect(res.headers["Content-Disposition"]).toContain("ACME.NS-financials.xlsx");
         expect(Buffer.isBuffer(res.body)).toBe(true);

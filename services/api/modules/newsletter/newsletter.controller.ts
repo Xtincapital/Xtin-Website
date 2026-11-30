@@ -1,3 +1,4 @@
+import type { Request, Response } from "express";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { getNewsletters, getNewsletterById, getIndianFinanceNewsletters, getIndianFinanceNewsletterById } from "./newsletter.repository.js";
 import { readSubscribers } from "./subscription.repository.js";
@@ -8,7 +9,7 @@ import { getExecutionState, startNewsletterJobInBackground } from "./newsletterR
 // modules/newsletter/newsletterRunner.mjs so the in-process scheduler and this HTTP
 // trigger share one lock. See runNewsletterJob / getExecutionState.
 
-const getAllNewsletters = async (req, res) => {
+const getAllNewsletters = async (req: Request<Record<string, string>>, res: Response) => {
 	try {
 		const newsletters = await getNewsletters();
 		return res.status(HTTP_STATUS.OK).json({
@@ -26,7 +27,7 @@ const getAllNewsletters = async (req, res) => {
 	}
 };
 
-const getNewsletter = async (req, res) => {
+const getNewsletter = async (req: Request<Record<string, string>>, res: Response) => {
 	try {
 		const { id } = req.params;
 		const newsletter = await getNewsletterById(id);
@@ -45,7 +46,7 @@ const getNewsletter = async (req, res) => {
 	}
 };
 
-const generateNewsletter = async (req, res) => {
+const generateNewsletter = async (req: Request<Record<string, string>>, res: Response) => {
 	try {
 		console.log('Starting newsletter generation...');
 		
@@ -90,7 +91,7 @@ const generateNewsletter = async (req, res) => {
 	}
 };
 
-const getAllIndianFinanceNewsletters = async (req, res) => {
+const getAllIndianFinanceNewsletters = async (req: Request<Record<string, string>>, res: Response) => {
 	try {
 		const newsletters = await getIndianFinanceNewsletters();
 		return res.status(HTTP_STATUS.OK).json({
@@ -108,7 +109,7 @@ const getAllIndianFinanceNewsletters = async (req, res) => {
 	}
 };
 
-const getIndianFinanceNewsletter = async (req, res) => {
+const getIndianFinanceNewsletter = async (req: Request<Record<string, string>>, res: Response) => {
 	try {
 		const { id } = req.params;
 		const newsletter = await getIndianFinanceNewsletterById(id);
@@ -127,7 +128,7 @@ const getIndianFinanceNewsletter = async (req, res) => {
 	}
 };
 
-const getIndianFinanceNewsletterHTML = async (req, res) => {
+const getIndianFinanceNewsletterHTML = async (req: Request<Record<string, string>>, res: Response) => {
 	try {
 		const { id } = req.params;
 		const newsletter = await getIndianFinanceNewsletterById(id);
@@ -265,7 +266,7 @@ const getIndianFinanceNewsletterHTML = async (req, res) => {
 	}
 };
 
-const sendTestNewsletterEmail = async (req, res) => {
+const sendTestNewsletterEmail = async (req: Request<Record<string, string>>, res: Response) => {
 	try {
 		const { id, email } = req.body;
 
@@ -338,7 +339,7 @@ const sendTestNewsletterEmail = async (req, res) => {
 	}
 };
 
-const sendNewsletterToAllSubscribers = async (req, res) => {
+const sendNewsletterToAllSubscribers = async (req: Request<Record<string, string>>, res: Response) => {
 	try {
 		const { id } = req.body;
 
@@ -406,7 +407,7 @@ const sendNewsletterToAllSubscribers = async (req, res) => {
 	}
 };
 
-const getCronStatus = async (req, res) => {
+const getCronStatus = async (req: Request<Record<string, string>>, res: Response) => {
 	try {
 		const execState = await getExecutionState();
 		const status = {
@@ -440,7 +441,7 @@ const getCronStatus = async (req, res) => {
 	}
 };
 
-const triggerNewsletterGeneration = async (req, res) => {
+const triggerNewsletterGeneration = async (req: Request<Record<string, string>>, res: Response) => {
 	try {
 		// Fail closed: without a configured secret nobody may trigger a send
 		// (it used to accept any caller when CRON_SECRET_TOKEN was unset).
@@ -462,7 +463,8 @@ const triggerNewsletterGeneration = async (req, res) => {
 
 		// Optional explicit edition (the scheduler passes it so a late-firing
 		// timer can't send the wrong one); otherwise inferred from the IST clock.
-		const edition = MANUAL_EDITIONS.includes(req.query.edition) ? req.query.edition : undefined;
+		const requested = typeof req.query.edition === 'string' ? req.query.edition : undefined;
+		const edition = requested && MANUAL_EDITIONS.includes(requested) ? requested : undefined;
 		console.log(`[Cron Trigger] Received newsletter trigger${edition ? ` (${edition})` : ''}...`);
 
 		// Generation + sending take ~10 minutes, longer than cron services wait.
@@ -502,7 +504,7 @@ const MANUAL_EDITIONS = ["pre_market", "post_market"];
 // Admin "send now" — starts one edition in the background and returns at
 // once; the admin page polls adminNewsletterStatus for the outcome. The same
 // lock + 15-minute rate limit as the scheduled runs apply.
-const adminRunNewsletter = async (req, res) => {
+const adminRunNewsletter = async (req: Request<Record<string, string>>, res: Response) => {
 	try {
 		const { edition } = req.body || {};
 		if (!MANUAL_EDITIONS.includes(edition)) {
@@ -540,7 +542,7 @@ const adminRunNewsletter = async (req, res) => {
 	}
 };
 
-const adminNewsletterStatus = async (req, res) => {
+const adminNewsletterStatus = async (req: Request<Record<string, string>>, res: Response) => {
 	try {
 		const state = await getExecutionState();
 		return res.status(HTTP_STATUS.OK).json({

@@ -2,6 +2,7 @@
 // against `journal_pro_plans`, used to gate AI response depth/length across
 // the chat/weekly-review/pre-trade-check endpoints. Same 60s in-memory
 // cache TTL as the source.
+import type { Request, Response, NextFunction } from "express";
 import supabase from "../../supabase/index.js";
 
 type PlanTier = "free" | "pro";
@@ -61,7 +62,7 @@ export function invalidatePlanTierCache(userId: string): void {
 /** Express guard: only lets users with a currently valid Journal Pro plan
  * through (403 + `code: "PRO_REQUIRED"` otherwise). Always server-authoritative —
  * no client-reported tier is honored. */
-export async function requireJournalPro(req, res, next) {
+export async function requireJournalPro(req: Request<Record<string, string>>, res: Response, next: NextFunction) {
     const tier = await getPlanTier(req.user?.authId, "free");
     if (tier !== "pro") {
         return res.status(403).json({ error: "This is a Journal Pro feature. Upgrade to Pro to use it.", code: "PRO_REQUIRED" });

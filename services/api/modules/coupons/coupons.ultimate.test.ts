@@ -195,7 +195,7 @@ describe("3-month Ultimate code — can't be misused", () => {
 
     it("the 3-month length can't be ordered and paid for", async () => {
         const res = mockRes();
-        await createSubscriptionOrder({ body: { plan_id: "ultimate-pass", billing_cycle: "quarterly" }, user: member() }, res);
+        await createSubscriptionOrder({ body: { plan_id: "ultimate-pass", billing_cycle: "quarterly" }, user: member() } as any, res);
         expect(res.statusCode).toBe(400);
     });
 
@@ -204,7 +204,7 @@ describe("3-month Ultimate code — can't be misused", () => {
         process.env.RAZORPAY_KEY_SECRET = "secret";
         try {
             const res = mockRes();
-            await verifySubscriptionPayment({ body: { razorpay_order_id: "coupon_abc", razorpay_payment_id: "coupon_abc", razorpay_signature: "made-up" }, user: member() }, res);
+            await verifySubscriptionPayment({ body: { razorpay_order_id: "coupon_abc", razorpay_payment_id: "coupon_abc", razorpay_signature: "made-up" }, user: member() } as any, res);
             expect(res.statusCode).toBe(400);
             expect(db.bundles.size).toBe(0);
         } finally {

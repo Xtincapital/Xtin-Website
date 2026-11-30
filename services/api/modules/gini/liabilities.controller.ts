@@ -15,6 +15,7 @@
 // `owner` is a nullable FK to `gini_family_members.id` that doesn't scope by
 // user_id on its own — validated against `getFamilyMemberOwnership`
 // whenever present, same pattern as gini_goals.assigned_to / gini_assets.owner.
+import type { Request, Response } from "express";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { validateLiabilityCreate, validateLiabilityUpdate } from "./liabilities.validator.js";
 import {
@@ -27,7 +28,7 @@ import {
 } from "./liabilities.repository.js";
 
 /* POST /gini/liabilities */
-export const createLiability = async (req, res) => {
+export const createLiability = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateLiabilityCreate(req.body);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });
@@ -56,7 +57,7 @@ export const createLiability = async (req, res) => {
 };
 
 /* GET /gini/liabilities */
-export const listLiabilities = async (req, res) => {
+export const listLiabilities = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const { data, error } = await getLiabilitiesByUser(req.user.authId);
         if (error) throw error;
@@ -68,7 +69,7 @@ export const listLiabilities = async (req, res) => {
 };
 
 /* GET /gini/liabilities/:liabilityId */
-export const getLiability = async (req, res) => {
+export const getLiability = async (req: Request<Record<string, string>>, res: Response) => {
     const { liabilityId } = req.params;
     try {
         const { data, error } = await getLiabilityById(liabilityId, req.user.authId);
@@ -84,7 +85,7 @@ export const getLiability = async (req, res) => {
 };
 
 /* PATCH /gini/liabilities/:liabilityId */
-export const updateLiability = async (req, res) => {
+export const updateLiability = async (req: Request<Record<string, string>>, res: Response) => {
     const { liabilityId } = req.params;
     const validation = validateLiabilityUpdate(req.body);
     if (validation.errors) {
@@ -117,7 +118,7 @@ export const updateLiability = async (req, res) => {
 };
 
 /* DELETE /gini/liabilities/:liabilityId */
-export const deleteLiability = async (req, res) => {
+export const deleteLiability = async (req: Request<Record<string, string>>, res: Response) => {
     const { liabilityId } = req.params;
     try {
         const { data, error } = await deleteLiabilityRepo(liabilityId, req.user.authId);

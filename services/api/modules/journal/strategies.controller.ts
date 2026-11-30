@@ -13,12 +13,13 @@
 //
 // Auth: `req.user.authId` equals `auth.users.id`, which
 // `journal_strategies.user_id` references directly.
+import type { Request, Response } from "express";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { validateStrategyCreate } from "./strategies.validator.js";
 import { getStrategiesByUser, findStrategyByNameCI, insertStrategy, deleteStrategy as deleteStrategyRepo } from "./strategies.repository.js";
 
 /* GET /journal/strategies */
-export const listStrategies = async (req, res) => {
+export const listStrategies = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const { data, error } = await getStrategiesByUser(req.user.authId);
         if (error) throw error;
@@ -30,7 +31,7 @@ export const listStrategies = async (req, res) => {
 };
 
 /* POST /journal/strategies — get-or-create by name (case-insensitive). */
-export const createStrategy = async (req, res) => {
+export const createStrategy = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateStrategyCreate(req.body);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });
@@ -67,7 +68,7 @@ export const createStrategy = async (req, res) => {
 };
 
 /* DELETE /journal/strategies/:strategyId */
-export const deleteStrategy = async (req, res) => {
+export const deleteStrategy = async (req: Request<Record<string, string>>, res: Response) => {
     const { strategyId } = req.params;
     try {
         const { data, error } = await deleteStrategyRepo(strategyId, req.user.authId);

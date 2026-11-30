@@ -7,6 +7,7 @@
 //     clients can only SELECT their own row (see database/learn_pro_plans.sql).
 //   • Amounts come from THIS server-side catalogue — the client never sends a
 //     price, only a plan id + currency.
+import type { Request, Response } from "express";
 import { verifyRazorpaySignature } from "../../utils/razorpay.js";
 import { addDays, stackValidUntil } from "../../utils/planExpiry.js";
 import { HTTP_STATUS } from "../../constants/constants.js";
@@ -40,7 +41,7 @@ const razorpayConfigured = () =>
     Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
 
 /* GET /api/learn/plan — authoritative plan for the logged-in user. */
-export const getLearnPlan = async (req, res) => {
+export const getLearnPlan = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const { data, error } = await getLearnPlanByUserId(req.user.userId);
 
@@ -66,7 +67,7 @@ export const getLearnPlan = async (req, res) => {
 };
 
 /* POST /api/learn/order — create a Razorpay order in the buyer's currency. */
-export const createLearnOrder = async (req, res) => {
+export const createLearnOrder = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const { plan_id: planId, currency: reqCurrency, region } = req.body || {};
         const plan = LEARN_PLANS[planId];
@@ -160,7 +161,7 @@ registerFulfiller("xtin_learn_pro", fulfillLearnPro);
 
 /* POST /api/learn/verify — HMAC-verify the payment, then grant Pro via the
  * shared fulfilment path (idempotent with the Razorpay webhook). */
-export const verifyLearnPayment = async (req, res) => {
+export const verifyLearnPayment = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const {
             razorpay_order_id: orderId,
@@ -207,7 +208,7 @@ export const verifyLearnPayment = async (req, res) => {
  * Lets the full activation loop be tested without Razorpay keys. Refuses to
  * run in production or when Razorpay IS configured (no bypass in real setups).
  */
-export const devActivateLearnPlan = async (req, res) => {
+export const devActivateLearnPlan = async (req: Request<Record<string, string>>, res: Response) => {
     if (process.env.NODE_ENV === "production" || razorpayConfigured()) {
         return res.status(403).json({ error: "Not available" });
     }
@@ -279,7 +280,7 @@ async function persistLearnPlan({ user, plan, planId, paymentId, orderId, curren
 /* ---------- premium video modules ---------- */
 
 /** GET /api/learn/videos/:slug — public. Which paid lessons have a video yet (numbers only, never IDs). */
-export const getVideoModuleAvailability = (req, res) => {
+export const getVideoModuleAvailability = (req: Request<Record<string, string>>, res: Response) => {
     const ids = PREMIUM_VIDEO_IDS[req.params.slug];
     if (!ids) return res.status(404).json({ error: "Unknown module" });
     const available = Object.entries(ids)
@@ -290,7 +291,7 @@ export const getVideoModuleAvailability = (req, res) => {
 };
 
 /** GET /api/learn/videos/:slug/:lesson — Academy Pro only; returns the YouTube ID. */
-export const getPaidLessonVideo = async (req, res) => {
+export const getPaidLessonVideo = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const ids = PREMIUM_VIDEO_IDS[req.params.slug];
         const lesson = Number(req.params.lesson);

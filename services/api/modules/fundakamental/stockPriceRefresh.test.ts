@@ -111,7 +111,7 @@ describe("trigger endpoint", () => {
         vi.doMock("./stocks.repository.js", () => ({ listActiveStocks, updateStockPrice, getNewestStockUpdate, getStockByTicker: vi.fn(), upsertStock: vi.fn(), searchStocksInDb: vi.fn(), queryStocksForScreener: vi.fn(), getSavedScreens: vi.fn(), insertSavedScreen: vi.fn(), getScreeningCache: vi.fn(), upsertScreeningCache: vi.fn() }));
         const { triggerStockRefresh } = await import("./stocks.controller.js");
         const res: any = { statusCode: 0, body: null, status(c: number) { this.statusCode = c; return this; }, json(b: unknown) { this.body = b; return this; } };
-        await triggerStockRefresh({ query, headers }, res);
+        await triggerStockRefresh({ query, headers } as any, res);
         return res;
     };
 

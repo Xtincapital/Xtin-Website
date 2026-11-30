@@ -21,6 +21,7 @@
 // `findPurchaseByPaymentId` (gini_ai_wallet_purchases) before crediting, so
 // a duplicate verify call (retry, webhook replay) is a no-op instead of a
 // double-credit.
+import type { Request, Response } from "express";
 import { verifyRazorpaySignature } from "../../utils/razorpay.js";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { validateAiOrderRequest, validateAiVerifyRequest } from "./aiWallet.validator.js";
@@ -41,13 +42,13 @@ export const AI_PACKAGES: Record<string, { id: string; amount_inr: number; token
 const razorpayConfigured = () => Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
 
 /* GET /gini/ai/plans — static catalogue. */
-export const getAiPlans = async (_req, res) => {
+export const getAiPlans = async (_req: Request<Record<string, string>>, res: Response) => {
     return res.status(HTTP_STATUS.OK).json({ plans: Object.values(AI_PACKAGES), currency: "INR" });
 };
 
 /* GET /gini/ai/wallet — reuses Phase 10b's `getOrCreateWallet` directly
  * rather than duplicating wallet-fetch logic. */
-export const getAiWallet = async (req, res) => {
+export const getAiWallet = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const wallet = await getOrCreateWallet(req.user.authId);
         return res.status(HTTP_STATUS.OK).json({ wallet, plans: Object.values(AI_PACKAGES) });
@@ -58,7 +59,7 @@ export const getAiWallet = async (req, res) => {
 };
 
 /* POST /gini/ai/razorpay/order — create a Razorpay order for an AI token pack. */
-export const createAiOrder = async (req, res) => {
+export const createAiOrder = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const validation = validateAiOrderRequest(req.body);
         if (validation.errors) {
@@ -158,7 +159,7 @@ registerFulfiller("gini_ai_tokens", fulfillGiniAiTokens);
 
 /* POST /gini/ai/razorpay/verify — HMAC-verify, then credit via the shared
  * fulfilment path (idempotent with the Razorpay webhook). */
-export const verifyAiPurchase = async (req, res) => {
+export const verifyAiPurchase = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const validation = validateAiVerifyRequest(req.body);
         if (validation.errors) {

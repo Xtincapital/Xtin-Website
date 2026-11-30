@@ -447,7 +447,7 @@ describe("Phase 1: reproducible, metered runs", () => {
     it("publishes the Strategy Spec v1 contract", () => {
         const res: any = mockRes();
         res.set = () => res;
-        getSpecSchema({}, res);
+        getSpecSchema({} as any, res);
         expect(res.body).toMatchObject({ spec_version: "1.0", engine_version: expect.any(String) });
         expect(res.body.operators).toContain("between");
         expect(res.body.indicators.map((i: { ind: string }) => i.ind)).toContain("DONCHIAN");

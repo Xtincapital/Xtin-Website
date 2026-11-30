@@ -8,6 +8,7 @@
 //   • GET /api/billing/receipts/order/:orderId  — one receipt, polled by the post-checkout animation
 //
 // The PDF itself is drawn in the browser from these rows (apps/web/src/features/billing/lib/receiptPdf.ts).
+import type { Request, Response } from "express";
 import { Router } from "express";
 import supabase from "../../supabase/index.js";
 import { authenticate } from "../../middlewares/auth.js";
@@ -172,7 +173,7 @@ const ownerFilter = (user: { userId?: string; authId?: string }) => {
     return parts.join(",");
 };
 
-export const listMyReceipts = async (req, res) => {
+export const listMyReceipts = async (req: Request<Record<string, string>>, res: Response) => {
     const filter = ownerFilter(req.user || {});
     if (!filter) return res.status(401).json({ error: "Not signed in" });
     const { data, error } = await supabase
@@ -189,7 +190,7 @@ export const listMyReceipts = async (req, res) => {
     return res.json({ receipts: data || [] });
 };
 
-export const getMyReceiptByOrder = async (req, res) => {
+export const getMyReceiptByOrder = async (req: Request<Record<string, string>>, res: Response) => {
     const orderId = String(req.params.orderId || "");
     const filter = ownerFilter(req.user || {});
     if (!filter) return res.status(401).json({ error: "Not signed in" });

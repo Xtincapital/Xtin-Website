@@ -2,6 +2,7 @@
 //   POST /api/reports/register  (signed in)  — Gini/Journal call this when they build a report in the browser.
 //   GET  /api/reports/verify    (public)     — the /verify page and the QR code on every report.
 // Fundakamental reports are built on the server and registered directly via registerIssuedReport.
+import type { Request, Response, NextFunction } from "express";
 import { Router } from "express";
 import supabase from "../../supabase/index.js";
 import { authenticate } from "../../middlewares/auth.js";
@@ -41,7 +42,7 @@ export const registerIssuedReport = async (r: IssuedReport): Promise<"created" |
 
 // Small per-IP limiter for the public lookup, so it can't be used to enumerate report numbers.
 const hits = new Map<string, { n: number; reset: number }>();
-const limitVerify = (req, res, next) => {
+const limitVerify = (req: Request<Record<string, string>>, res: Response, next: NextFunction) => {
     const now = Date.now();
     const ip = String(req.ip || "unknown");
     const h = hits.get(ip);
@@ -51,7 +52,7 @@ const limitVerify = (req, res, next) => {
     next();
 };
 
-export const register = async (req, res) => {
+export const register = async (req: Request<Record<string, string>>, res: Response) => {
     const report_no = norm(req.body?.report_no);
     const fingerprint = norm(req.body?.fingerprint);
     if (!REPORT_NO.test(report_no) || !FINGERPRINT.test(fingerprint)) return res.status(400).json({ error: "Invalid report number or fingerprint." });
@@ -68,7 +69,7 @@ export const register = async (req, res) => {
     }
 };
 
-export const verify = async (req, res) => {
+export const verify = async (req: Request<Record<string, string>>, res: Response) => {
     const report_no = norm(req.query?.report_no);
     const fingerprint = norm(req.query?.fingerprint);
     if (!REPORT_NO.test(report_no)) return res.status(200).json({ found: false });

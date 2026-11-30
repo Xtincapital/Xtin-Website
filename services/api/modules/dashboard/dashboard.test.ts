@@ -106,7 +106,7 @@ describe("GET /dashboard/money", () => {
 
     it("returns every part and records this month's net worth without touching other app state", async () => {
         const res = fakeRes();
-        await getMoneySummary(req(), res);
+        await getMoneySummary((req() as any), res as any);
         expect(res.statusCode).toBe(200);
         const body = res.body as Record<string, unknown>;
         expect(body.profile).toMatchObject({ monthlyInvesting: 25000 });
@@ -120,7 +120,7 @@ describe("GET /dashboard/money", () => {
         repo.readAppState.mockRejectedValue(new Error("down"));
         repo.readTradesSince.mockRejectedValue(new Error("down"));
         const res = fakeRes();
-        await getMoneySummary(req(), res);
+        await getMoneySummary((req() as any), res as any);
         expect(res.statusCode).toBe(200);
         expect(res.body).toMatchObject({ profile: null, trades: null, netWorthHistory: [] });
         expect(repo.writeAppState).not.toHaveBeenCalled();
@@ -136,7 +136,7 @@ describe("PUT /dashboard/money/profile", () => {
 
     it("saves a valid patch next to the history", async () => {
         const res = fakeRes();
-        await updateMoneyProfile(req({ monthlyExpenses: 60000 }), res);
+        await updateMoneyProfile((req({ monthlyExpenses: 60000 }) as any), res as any);
         expect(res.statusCode).toBe(200);
         expect(repo.writeAppState).toHaveBeenCalledWith(
             "auth-1",
@@ -146,7 +146,7 @@ describe("PUT /dashboard/money/profile", () => {
 
     it("refuses a bad patch without writing", async () => {
         const res = fakeRes();
-        await updateMoneyProfile(req({ monthlyExpenses: -5 }), res);
+        await updateMoneyProfile((req({ monthlyExpenses: -5 }) as any), res as any);
         expect(res.statusCode).toBe(400);
         expect(repo.writeAppState).not.toHaveBeenCalled();
     });

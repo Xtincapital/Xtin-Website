@@ -11,6 +11,7 @@
 // sends the Supabase access token here. Tokens are validated like any other
 // session, then forwarded to /api/v1 — the MCP server holds no data of its
 // own and never sees broker tokens or conversation text.
+import type { Request, Response } from "express";
 import { Router } from "express";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { verifyAccessToken } from "../../middlewares/auth.js";
@@ -53,7 +54,7 @@ export function mcpRouter(options: McpRouterOptions = {}) {
         return `${mcp.origin}/.well-known/oauth-protected-resource${mcp.pathname}`;
     };
 
-    const protectedResource = (req, res) => {
+    const protectedResource = (req: Request<Record<string, string>>, res: Response) => {
         res.set("Cache-Control", "public, max-age=3600");
         res.json({
             resource: o.mcpUrl(req),
@@ -84,7 +85,8 @@ export function mcpRouter(options: McpRouterOptions = {}) {
             if (!m) return challenge();
             const verified = await o.verify(m[1]).catch(() => ({ error: "Token check failed", expired: false }));
             if ("error" in verified) return challenge("invalid_token", verified.expired ? "The access token expired" : "The access token is invalid");
-            req.user = { authId: verified.sub };
+            // MCP callers carry only the auth id; /api/v1 resolves the rest from the token.
+            req.user = { authId: verified.sub } as Express.AuthUser;
             req.mcpToken = m[1];
             next();
         },
@@ -108,7 +110,7 @@ export function mcpRouter(options: McpRouterOptions = {}) {
     );
 
     // Stateless server: no server-initiated stream and no sessions to end.
-    const notAllowed = (_req, res) => res.set("Allow", "POST").status(405).json({ jsonrpc: "2.0", error: { code: -32000, message: "Method not allowed — POST JSON-RPC to /mcp." }, id: null });
+    const notAllowed = (_req: Request<Record<string, string>>, res: Response) => res.set("Allow", "POST").status(405).json({ jsonrpc: "2.0", error: { code: -32000, message: "Method not allowed — POST JSON-RPC to /mcp." }, id: null });
     router.get("/mcp", notAllowed);
     router.delete("/mcp", notAllowed);
 

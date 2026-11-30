@@ -26,6 +26,7 @@
 // own. `getFamilyMemberOwnership` is used before every insert/update that
 // touches `child_id` to confirm the referenced member actually belongs to
 // the authenticated user first.
+import type { Request, Response } from "express";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { validateEducationPlanCreate, validateEducationPlanUpdate } from "./educationPlans.validator.js";
 import {
@@ -45,7 +46,7 @@ const shapeEducationPlan = (row: Record<string, unknown>) => {
 };
 
 /* POST /gini/education-plans */
-export const createEducationPlan = async (req, res) => {
+export const createEducationPlan = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateEducationPlanCreate(req.body);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });
@@ -72,7 +73,7 @@ export const createEducationPlan = async (req, res) => {
 };
 
 /* GET /gini/education-plans */
-export const listEducationPlans = async (req, res) => {
+export const listEducationPlans = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const { data, error } = await getEducationPlansByUser(req.user.authId);
         if (error) throw error;
@@ -84,7 +85,7 @@ export const listEducationPlans = async (req, res) => {
 };
 
 /* GET /gini/education-plans/:planId */
-export const getEducationPlan = async (req, res) => {
+export const getEducationPlan = async (req: Request<Record<string, string>>, res: Response) => {
     const { planId } = req.params;
     try {
         const { data, error } = await getEducationPlanById(planId, req.user.authId);
@@ -100,7 +101,7 @@ export const getEducationPlan = async (req, res) => {
 };
 
 /* PATCH /gini/education-plans/:planId */
-export const updateEducationPlan = async (req, res) => {
+export const updateEducationPlan = async (req: Request<Record<string, string>>, res: Response) => {
     const { planId } = req.params;
     const validation = validateEducationPlanUpdate(req.body);
     if (validation.errors) {
@@ -133,7 +134,7 @@ export const updateEducationPlan = async (req, res) => {
 };
 
 /* DELETE /gini/education-plans/:planId */
-export const deleteEducationPlan = async (req, res) => {
+export const deleteEducationPlan = async (req: Request<Record<string, string>>, res: Response) => {
     const { planId } = req.params;
     try {
         const { data, error } = await deleteEducationPlanRepo(planId, req.user.authId);

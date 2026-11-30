@@ -16,6 +16,7 @@
 //   - Report/document ownership check no longer joins `source_documents(*)`
 //     — `funda_reports.source_document_id` is already a direct column (see
 //     chat.repository.ts), so the join the Python source did is redundant.
+import type { Request, Response } from "express";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { ragChat } from "./ragChat.js";
 import { getReportForChat, getRecentChatHistory, getAllChatMessages, insertChatMessage } from "./chat.repository.js";
@@ -43,7 +44,7 @@ async function resolveTier(userId: string): Promise<string> {
 
 /* POST /fundakamental/chat/message
  * Body: { report_id: string, message: string } */
-export const sendChatMessage = async (req, res) => {
+export const sendChatMessage = async (req: Request<Record<string, string>>, res: Response) => {
     const reportId = typeof req.body?.report_id === "string" ? req.body.report_id.trim() : "";
     const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
 
@@ -122,7 +123,7 @@ export const sendChatMessage = async (req, res) => {
 };
 
 /* GET /fundakamental/chat/history/:reportId */
-export const getChatHistory = async (req, res) => {
+export const getChatHistory = async (req: Request<Record<string, string>>, res: Response) => {
     const { reportId } = req.params;
     const userId = req.user.authId;
 

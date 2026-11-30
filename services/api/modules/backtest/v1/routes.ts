@@ -1,5 +1,6 @@
 // /api/v1 routes (mounted in app.ts). Every response gets an X-Request-Id and
 // every error is problem+json; POSTs honour Idempotency-Key.
+import type { Request, Response, NextFunction } from "express";
 import { Router } from "express";
 import { authenticate } from "../../../middlewares/auth.js";
 import { clientIp, limitRuns, limitWrites } from "../controller.js";
@@ -34,7 +35,7 @@ const limitValidate = rateLimit("v1-validate", [{ limit: 60, seconds: 60 }], "va
 const limitReads = rateLimit("v1-reads", [{ limit: 120, seconds: 60 }], "loading backtests", clientIp);
 
 // Public: discovery and validation (no compute, no data fetch).
-router.get("/openapi.json", (_req, res) => res.set("Cache-Control", "public, max-age=3600").json(openApiDocument()));
+router.get("/openapi.json", (_req: Request<Record<string, string>>, res: Response) => res.set("Cache-Control", "public, max-age=3600").json(openApiDocument()));
 router.get("/instruments", searchInstrumentsV1);
 router.get("/instruments/:id/coverage", getCoverageV1);
 router.post("/strategies/validate", limitValidate, idempotency, validateStrategyV1);
@@ -58,14 +59,14 @@ router.get("/backtests/:id/series", authenticate, limitReads, handle(getBacktest
 
 router.get("/usage", authenticate, limitReads, handle(getUsageV1));
 
-router.use((req, res) => problem(req, res, 404, "not_found", "No such endpoint", `${req.method} ${req.originalUrl} isn't part of /api/v1 — see /api/v1/openapi.json.`));
+router.use((req: Request<Record<string, string>>, res: Response) => problem(req, res, 404, "not_found", "No such endpoint", `${req.method} ${req.originalUrl} isn't part of /api/v1 — see /api/v1/openapi.json.`));
 
 /**
  * Malformed JSON and anything else thrown outside a handler → problem+json.
  * Mounted at app level for /api/v1 too: the global body parser fails before
  * this router runs.
  */
-export function v1ErrorHandler(err, req, res, next) {
+export function v1ErrorHandler(err: any, req: Request<Record<string, string>>, res: Response, next: NextFunction) {
     if (res.headersSent) return next(err);
     if (!req.requestId) requestId(req, res, () => undefined);
     if (err?.type === "entity.parse.failed" || err instanceof SyntaxError) return problem(req, res, 400, "malformed_json", "Malformed JSON", "The request body isn't valid JSON.");

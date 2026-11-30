@@ -8,6 +8,7 @@
 //   • Amounts come from THIS server-side catalogue — the client never sends a price.
 //   • Only algo_name, tradingview_username, and phone_number come from the client.
 
+import type { Request, Response } from "express";
 import { verifyRazorpaySignature } from "../../utils/razorpay.js";
 import { addDays, stackValidUntil } from "../../utils/planExpiry.js";
 import { HTTP_STATUS } from "../../constants/constants.js";
@@ -46,7 +47,7 @@ const razorpayConfigured = () =>
     Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
 
 /* GET /api/algorithm/subscriptions — get all active subscriptions for the user. */
-export const getAlgoSubscriptions = async (req, res) => {
+export const getAlgoSubscriptions = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const { data, error } = await getAlgorithmSubscriptionsByUserId(req.user.userId);
 
@@ -73,7 +74,7 @@ export const getAlgoSubscriptions = async (req, res) => {
 };
 
 /* POST /api/algorithm/order — create a Razorpay order for an algorithm subscription. */
-export const createAlgoOrder = async (req, res) => {
+export const createAlgoOrder = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const validation = validateAlgoOrder(req.body);
         if (validation.errors) {
@@ -183,7 +184,7 @@ registerFulfiller("xtin_algo_subscription", fulfillAlgoSubscription);
 
 /* POST /api/algorithm/verify — HMAC-verify the payment, then grant algorithm
  * access via the shared fulfilment path (idempotent with the Razorpay webhook). */
-export const verifyAlgoPayment = async (req, res) => {
+export const verifyAlgoPayment = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const validation = validateAlgoVerify(req.body);
         if (validation.errors) {
@@ -234,7 +235,7 @@ export const verifyAlgoPayment = async (req, res) => {
 };
 
 /* POST /api/algorithm/dev-activate — local development ONLY. */
-export const devActivateAlgoPlan = async (req, res) => {
+export const devActivateAlgoPlan = async (req: Request<Record<string, string>>, res: Response) => {
     if (process.env.NODE_ENV === "production" || razorpayConfigured()) {
         return res.status(403).json({ error: "Not available" });
     }

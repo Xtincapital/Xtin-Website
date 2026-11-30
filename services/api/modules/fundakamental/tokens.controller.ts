@@ -9,6 +9,7 @@
 // basic-auth + `fetch` to `https://api.razorpay.com/v1/orders`), reusing the
 // existing `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET` env vars — same as
 // razorpay.controller.ts.
+import type { Request, Response } from "express";
 import { verifyRazorpaySignature } from "../../utils/razorpay.js";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { getWallet, addTopup, TOKEN_PACKS, MONTHLY_GRANT } from "./tokenWallet.js";
@@ -35,7 +36,7 @@ async function resolveTier(userId: string): Promise<string> {
 }
 
 /* GET /fundakamental/tokens/wallet */
-export const getWalletBalance = async (req, res) => {
+export const getWalletBalance = async (req: Request<Record<string, string>>, res: Response) => {
     const tier = await resolveTier(req.user.authId);
     const w = await getWallet(req.user.authId, tier);
     return res.status(HTTP_STATUS.OK).json({
@@ -49,12 +50,12 @@ export const getWalletBalance = async (req, res) => {
 };
 
 /* GET /fundakamental/tokens/packs */
-export const getPacks = async (_req, res) => {
+export const getPacks = async (_req: Request<Record<string, string>>, res: Response) => {
     return res.status(HTTP_STATUS.OK).json({ packs: TOKEN_PACKS });
 };
 
 /* POST /fundakamental/tokens/order — create a Razorpay order for a top-up pack. */
-export const createPackOrder = async (req, res) => {
+export const createPackOrder = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const { pack_id: packId, currency: reqCurrency } = req.body || {};
         const pack = TOKEN_PACKS[packId];
@@ -154,7 +155,7 @@ registerFulfiller("fundakamental_tokens", fulfillFundakamentalTokens);
 
 /* POST /fundakamental/tokens/verify — HMAC-verify, then credit via the
  * shared fulfilment path (idempotent with the Razorpay webhook). */
-export const verifyPackPurchase = async (req, res) => {
+export const verifyPackPurchase = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const {
             region,

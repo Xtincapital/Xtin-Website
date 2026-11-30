@@ -8,6 +8,7 @@
 //
 // Request/response bodies use the same snake_case field names as the DB
 // columns 1:1 (date, exit_date, entry_price, strike_price, ...).
+import type { Request, Response } from "express";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { validateTradeCreate, validateTradeUpdate, validateTradeListQuery } from "./trades.validator.js";
 import { computeTradePnl } from "./importParsers.js";
@@ -15,7 +16,7 @@ import { existingTradeKeys, tradeKey, findDuplicateTradeIds, flagDuplicates } fr
 import { insertTrade, getTradesByUser, getTradeById, updateTrade as updateTradeRepo, deleteTrade as deleteTradeRepo, deleteAllTrades } from "./trades.repository.js";
 
 /* POST /journal/trades */
-export const createTrade = async (req, res) => {
+export const createTrade = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateTradeCreate(req.body);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });
@@ -55,7 +56,7 @@ export const createTrade = async (req, res) => {
 };
 
 /* GET /journal/trades?limit=&offset=&search=&from=&to=&sort=&dir= */
-export const listTrades = async (req, res) => {
+export const listTrades = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateTradeListQuery(req.query);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });
@@ -81,7 +82,7 @@ export const listTrades = async (req, res) => {
 };
 
 /* GET /journal/trades/:tradeId */
-export const getTrade = async (req, res) => {
+export const getTrade = async (req: Request<Record<string, string>>, res: Response) => {
     const { tradeId } = req.params;
     try {
         const { data, error } = await getTradeById(tradeId, req.user.authId);
@@ -97,7 +98,7 @@ export const getTrade = async (req, res) => {
 };
 
 /* PATCH /journal/trades/:tradeId */
-export const updateTrade = async (req, res) => {
+export const updateTrade = async (req: Request<Record<string, string>>, res: Response) => {
     const { tradeId } = req.params;
     const validation = validateTradeUpdate(req.body);
     if (validation.errors) {
@@ -126,7 +127,7 @@ export const updateTrade = async (req, res) => {
 };
 
 /* DELETE /journal/trades/:tradeId */
-export const deleteTrade = async (req, res) => {
+export const deleteTrade = async (req: Request<Record<string, string>>, res: Response) => {
     const { tradeId } = req.params;
     try {
         const { data, error } = await deleteTradeRepo(tradeId, req.user.authId);
@@ -144,7 +145,7 @@ export const deleteTrade = async (req, res) => {
 /* DELETE /journal/trades — clears every trade for the user (mirrors app.js's
  * `clearDatabase()`, scoped to trades only; goals/strategies have their own
  * delete endpoints). */
-export const clearTrades = async (req, res) => {
+export const clearTrades = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const { data, error } = await deleteAllTrades(req.user.authId);
         if (error) throw error;

@@ -9,6 +9,7 @@
 // Live prices: the Python source's `market_data.get_market_data`/
 // `get_stock_price` wrappers around `yfinance` are replaced with `getQuote`
 // from `./stockDataService.js` (already ported, backed by `yahoo-finance2`).
+import type { Request, Response } from "express";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { getQuote } from "./stockDataService.js";
 import { findDirectoryEntry } from "./companyDirectory.js";
@@ -119,7 +120,7 @@ async function removeAlertForTicker(userId: string, ticker: string, targetPrice:
  * ==================================================================== */
 
 /* POST /api/fundakamental/watchlists */
-export const createWatchlist = async (req, res) => {
+export const createWatchlist = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateWatchlistCreate(req.body);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });
@@ -157,7 +158,7 @@ export const createWatchlist = async (req, res) => {
 };
 
 /* GET /api/fundakamental/watchlists */
-export const getWatchlists = async (req, res) => {
+export const getWatchlists = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const { data, error } = await getWatchlistSummaries(req.user.authId);
         if (error) throw error;
@@ -169,7 +170,7 @@ export const getWatchlists = async (req, res) => {
 };
 
 /* GET /api/fundakamental/watchlists/:watchlistId */
-export const getWatchlist = async (req, res) => {
+export const getWatchlist = async (req: Request<Record<string, string>>, res: Response) => {
     const { watchlistId } = req.params;
     try {
         const { data, error } = await getWatchlistSummaryById(watchlistId, req.user.authId);
@@ -185,7 +186,7 @@ export const getWatchlist = async (req, res) => {
 };
 
 /* PATCH /api/fundakamental/watchlists/:watchlistId */
-export const updateWatchlist = async (req, res) => {
+export const updateWatchlist = async (req: Request<Record<string, string>>, res: Response) => {
     const { watchlistId } = req.params;
     const validation = validateWatchlistUpdate(req.body);
     if (validation.errors) {
@@ -220,7 +221,7 @@ export const updateWatchlist = async (req, res) => {
 };
 
 /* DELETE /api/fundakamental/watchlists/:watchlistId */
-export const deleteWatchlist = async (req, res) => {
+export const deleteWatchlist = async (req: Request<Record<string, string>>, res: Response) => {
     const { watchlistId } = req.params;
     const userId = req.user.authId;
     try {
@@ -260,7 +261,7 @@ export const deleteWatchlist = async (req, res) => {
  * ==================================================================== */
 
 /* POST /api/fundakamental/watchlists/:watchlistId/items */
-export const addItemToWatchlist = async (req, res) => {
+export const addItemToWatchlist = async (req: Request<Record<string, string>>, res: Response) => {
     const { watchlistId } = req.params;
     const userId = req.user.authId;
 
@@ -321,7 +322,7 @@ export const addItemToWatchlist = async (req, res) => {
 };
 
 /* GET /api/fundakamental/watchlists/:watchlistId/items?include_prices= */
-export const getWatchlistItems = async (req, res) => {
+export const getWatchlistItems = async (req: Request<Record<string, string>>, res: Response) => {
     const { watchlistId } = req.params;
     const includePrices = req.query.include_prices !== "false";
 
@@ -371,7 +372,7 @@ export const getWatchlistItems = async (req, res) => {
 };
 
 /* GET /api/fundakamental/watchlists/:watchlistId/items/:itemId */
-export const getWatchlistItem = async (req, res) => {
+export const getWatchlistItem = async (req: Request<Record<string, string>>, res: Response) => {
     const { watchlistId, itemId } = req.params;
 
     try {
@@ -410,7 +411,7 @@ export const getWatchlistItem = async (req, res) => {
 };
 
 /* PATCH /api/fundakamental/watchlists/:watchlistId/items/:itemId */
-export const updateWatchlistItem = async (req, res) => {
+export const updateWatchlistItem = async (req: Request<Record<string, string>>, res: Response) => {
     const { watchlistId, itemId } = req.params;
     const userId = req.user.authId;
 
@@ -467,7 +468,7 @@ export const updateWatchlistItem = async (req, res) => {
 };
 
 /* DELETE /api/fundakamental/watchlists/:watchlistId/items/:itemId?remove_alert= */
-export const removeItemFromWatchlist = async (req, res) => {
+export const removeItemFromWatchlist = async (req: Request<Record<string, string>>, res: Response) => {
     const { watchlistId, itemId } = req.params;
     const userId = req.user.authId;
     const removeAlert = req.query.remove_alert !== "false";
@@ -508,7 +509,7 @@ export const removeItemFromWatchlist = async (req, res) => {
  * ==================================================================== */
 
 /* POST /api/fundakamental/watchlists/:watchlistId/items/bulk  body: { tickers: string[] } */
-export const addItemsBulk = async (req, res) => {
+export const addItemsBulk = async (req: Request<Record<string, string>>, res: Response) => {
     const { watchlistId } = req.params;
     const validation = validateBulkTickers(req.body);
     if (validation.errors) {
@@ -555,7 +556,7 @@ export const addItemsBulk = async (req, res) => {
 };
 
 /* DELETE /api/fundakamental/watchlists/:watchlistId/items  body: { tickers: string[] } */
-export const removeItemsBulk = async (req, res) => {
+export const removeItemsBulk = async (req: Request<Record<string, string>>, res: Response) => {
     const { watchlistId } = req.params;
     const validation = validateBulkTickers(req.body);
     if (validation.errors) {
@@ -586,7 +587,7 @@ export const removeItemsBulk = async (req, res) => {
  * ==================================================================== */
 
 /* GET /api/fundakamental/watchlists/:watchlistId/summary */
-export const getWatchlistSummary = async (req, res) => {
+export const getWatchlistSummary = async (req: Request<Record<string, string>>, res: Response) => {
     const { watchlistId } = req.params;
 
     try {
@@ -633,7 +634,7 @@ export const getWatchlistSummary = async (req, res) => {
 };
 
 /* POST /api/fundakamental/watchlists/:watchlistId/snapshot */
-export const createWatchlistSnapshot = async (req, res) => {
+export const createWatchlistSnapshot = async (req: Request<Record<string, string>>, res: Response) => {
     const { watchlistId } = req.params;
 
     try {
@@ -668,7 +669,7 @@ export const createWatchlistSnapshot = async (req, res) => {
 };
 
 /* GET /api/fundakamental/watchlists/:watchlistId/snapshots?days= */
-export const getWatchlistSnapshots = async (req, res) => {
+export const getWatchlistSnapshots = async (req: Request<Record<string, string>>, res: Response) => {
     const { watchlistId } = req.params;
     const days = Math.min(Math.max(Number(req.query.days) || 30, 1), 365);
 

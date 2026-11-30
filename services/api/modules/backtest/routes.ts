@@ -1,4 +1,5 @@
 // Backtest routes, mounted under /api (see app.ts).
+import type { Request, Response, NextFunction } from "express";
 import { Router } from "express";
 import { authenticate } from "../../middlewares/auth.js";
 import {
@@ -24,7 +25,7 @@ import { createPassOrder, listPasses, verifyPassPurchase } from "./passes.contro
 const router = Router();
 
 /** Attach `req.user` when a token is sent, but let anonymous visitors through. */
-const optionalAuthenticate = (req, res, next) => (req.headers.authorization ? authenticate(req, res, next) : next());
+const optionalAuthenticate = (req: Request<Record<string, string>>, res: Response, next: NextFunction) => (req.headers.authorization ? authenticate(req, res, next) : next());
 
 // Public / optional-auth: the playground and plan summary.
 router.post("/backtest/chat", optionalAuthenticate, limitChat, chatBacktest);

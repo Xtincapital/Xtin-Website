@@ -1,3 +1,4 @@
+import type { Request, Response } from "express";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import {
 	readSubscribers,
@@ -6,7 +7,7 @@ import {
 } from "./subscription.repository.js";
 import { validateSubscription } from "./subscription.validator.js";
 
-const readSubscribersController = async (req, res) => {
+const readSubscribersController = async (req: Request<Record<string, string>>, res: Response) => {
 	try {
 		const subscribers = await readSubscribers();
 		res.status(HTTP_STATUS.OK).json({
@@ -22,7 +23,7 @@ const readSubscribersController = async (req, res) => {
 	}
 };
 
-const createSubscriberController = async (req, res) => {
+const createSubscriberController = async (req: Request<Record<string, string>>, res: Response) => {
 	try {
 		const validation = validateSubscription(req.body);
 		if (validation.errors) {
@@ -57,7 +58,7 @@ const createSubscriberController = async (req, res) => {
 	}
 };
 
-const deleteSubscriberController = async (req, res) => {
+const deleteSubscriberController = async (req: Request<Record<string, string>>, res: Response) => {
 	try {
 		const { email } = req.body;
 		const subscriber = await deleteSubscriber(email);
@@ -74,7 +75,7 @@ const deleteSubscriberController = async (req, res) => {
 	}
 };
 
-const unsubscribeSubscriberController = async (req, res) => {
+const unsubscribeSubscriberController = async (req: Request<Record<string, string>>, res: Response) => {
 	try {
 		const email = String(req.query.email || '').trim();
 		if (!email) {

@@ -2,10 +2,11 @@
 // stateless parse-for-preview, same design as journal/import.controller.ts:
 // nothing is persisted here; the frontend saves the rows it keeps through the
 // normal asset/liability create endpoints.
+import type { Request, Response } from "express";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { parseGiniImport, parseGiniPdfImport, type ImportKind } from "./importParsers.js";
 
-export const importHoldings = async (req, res) => {
+export const importHoldings = async (req: Request<Record<string, string>>, res: Response) => {
     const file = req.file;
     if (!file || !file.buffer || file.buffer.length === 0) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: "No file provided" });

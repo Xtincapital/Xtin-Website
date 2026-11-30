@@ -9,11 +9,12 @@
 // backoff, for up to 24h), which is what we want for transient failures — a
 // cold-starting server, a Supabase hiccup — but not for orders that can never
 // be fulfilled (wrong amount, unknown product), which are logged and 200'd.
+import type { Request, Response } from "express";
 import { verifyRazorpayWebhookSignature } from "../../utils/razorpay.js";
 import { fulfillRazorpayOrder, FulfillmentError } from "./fulfillment.js";
 import { markReceiptRefunded } from "./receipts.js";
 
-export const handleRazorpayWebhook = async (req, res) => {
+export const handleRazorpayWebhook = async (req: Request<Record<string, string>>, res: Response) => {
     if (!process.env.RAZORPAY_WEBHOOK_SECRET) {
         console.error("[Payments Webhook] RAZORPAY_WEBHOOK_SECRET is not set — rejecting delivery");
         return res.status(503).json({ error: "Webhook not configured" });

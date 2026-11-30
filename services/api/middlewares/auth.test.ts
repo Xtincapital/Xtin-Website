@@ -21,7 +21,7 @@ const claims = (sub: string, email: string, user_metadata: Record<string, unknow
     error: null,
 });
 
-const { authenticate, authorize, requireAdmin, forgetCachedProfile } = await import("./auth.js");
+const { authenticate, requireAdmin, forgetCachedProfile } = await import("./auth.js");
 
 function makeReq(token?: string) {
     return { headers: { authorization: token ? `Bearer ${token}` : undefined } } as any;
@@ -164,29 +164,6 @@ describe("authenticate", () => {
 
         expect(res.status).toHaveBeenCalledWith(401);
         expect(next).not.toHaveBeenCalled();
-    });
-});
-
-describe("authorize", () => {
-    it("rejects when req.user.role is not in the allowed list", () => {
-        const req = { user: { role: "member" } } as any;
-        const res = makeRes();
-        const next = vi.fn();
-
-        authorize(["admin"])(req, res, next);
-
-        expect(res.status).toHaveBeenCalledWith(403);
-        expect(next).not.toHaveBeenCalled();
-    });
-
-    it("allows when req.user.role is in the allowed list", () => {
-        const req = { user: { role: "admin" } } as any;
-        const res = makeRes();
-        const next = vi.fn();
-
-        authorize(["admin"])(req, res, next);
-
-        expect(next).toHaveBeenCalledOnce();
     });
 });
 

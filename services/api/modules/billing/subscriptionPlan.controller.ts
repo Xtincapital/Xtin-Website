@@ -1,4 +1,5 @@
 // Subscription & Bundle Plans — Server-authoritative Razorpay payment flow & database storage
+import type { Request, Response } from "express";
 import { getActiveUserSubscriptions, getUserSubscriptionByPlan, upsertUserSubscription } from "./subscriptionPlan.repository.js";
 import { getActiveAlgorithmSubscriptionsForUser, getAlgorithmSubscriptionsByUserId, upsertAlgorithmSubscription } from "../algos/algorithm.repository.js";
 import { getLearnPlanByUserId, getLearnPlansForUser, upsertLearnPlan } from "../academy/learnPlan.repository.js";
@@ -28,7 +29,7 @@ const paymentsUnavailableInProduction = () => process.env.NODE_ENV === "producti
  * checked against it so a stale page gets a clear error instead of a
  * surprise charge.
  */
-export const createSubscriptionOrder = async (req, res) => {
+export const createSubscriptionOrder = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const { plan_id, products = [], billing_cycle = 'monthly', amount } = req.body || {};
 
@@ -88,7 +89,7 @@ export const createSubscriptionOrder = async (req, res) => {
                 plan_name: priced.planName.slice(0, 200),
                 billing_cycle: priced.billingCycle,
                 products: priced.customProductIds.join(","),
-                user_id: String(req.user?.userId || req.user?.id || ""),
+                user_id: String(req.user?.userId || ""),
                 user_email: req.user?.email || "",
                 phone_number: String(req.body?.phone_number || req.user?.phone_number || "").slice(0, 20),
                 ...buyerNotes(req.user || {}),
@@ -199,7 +200,7 @@ registerFulfiller(BUNDLE_PRODUCT, fulfillBundle);
  * are ignored, since trusting them let a buyer pay for one plan and claim
  * another.
  */
-export const verifySubscriptionPayment = async (req, res) => {
+export const verifySubscriptionPayment = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const {
             razorpay_order_id: orderId,
@@ -220,7 +221,7 @@ export const verifySubscriptionPayment = async (req, res) => {
             const subRecord = await grantBundle({
                 priced,
                 user: {
-                    userId: String(req.user?.userId || req.user?.id || ""),
+                    userId: String(req.user?.userId || ""),
                     authId: req.user?.authId || null,
                     email: req.user?.email || "",
                 },
@@ -267,10 +268,10 @@ export const verifySubscriptionPayment = async (req, res) => {
  * GET /api/subscriptions/user-active-plans
  * Reads authoritative active subscriptions from PostgreSQL for the logged-in user.
  */
-export const getUserSubscriptionPlans = async (req, res) => {
+export const getUserSubscriptionPlans = async (req: Request<Record<string, string>>, res: Response) => {
     try {
-        const userId = String(req.user?.userId || req.user?.id || "");
-        const authId = req.user?.authId || req.user?.auth_id || req.user?.id || null;
+        const userId = String(req.user?.userId || "");
+        const authId = req.user?.authId || null;
 
         if (!userId && !authId) {
             return res.status(401).json({ error: "Unauthorized" });
@@ -376,7 +377,7 @@ export async function getActiveProductPlans(authId: string | null, now = new Dat
  * POST /api/subscriptions/dev-activate
  * Dev endpoint for instant testing activation without Razorpay keys
  */
-export const devActivateSubscription = async (req, res) => {
+export const devActivateSubscription = async (req: Request<Record<string, string>>, res: Response) => {
     // Same rule as learn/newsletter/algorithm dev-activate: never in production, never once Razorpay is configured.
     if (process.env.NODE_ENV === "production" || razorpayConfigured()) {
         return res.status(403).json({ error: "Dev activation is disabled" });

@@ -9,6 +9,7 @@
 //
 // Activating Pro also upgrades the subscriber's market preferences so the
 // twice-daily generator immediately sends them the editions they paid for.
+import type { Request, Response } from "express";
 import { verifyRazorpaySignature } from "../../utils/razorpay.js";
 import { addDays, stackValidUntil } from "../../utils/planExpiry.js";
 import { HTTP_STATUS } from "../../constants/constants.js";
@@ -59,7 +60,7 @@ function sanitizeMarkets(raw) {
 }
 
 /* GET /api/newsletter/plan — authoritative plan for the logged-in user. */
-export const getNewsletterPlan = async (req, res) => {
+export const getNewsletterPlan = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const { data, error } = await getNewsletterPlanByUserId(req.user.userId);
 
@@ -84,7 +85,7 @@ export const getNewsletterPlan = async (req, res) => {
 };
 
 /* POST /api/newsletter/order — create a Razorpay order in the buyer's currency. */
-export const createNewsletterOrder = async (req, res) => {
+export const createNewsletterOrder = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const { plan_id: planId, currency: reqCurrency, region } = req.body || {};
         const plan = NEWSLETTER_PLANS[planId];
@@ -180,7 +181,7 @@ registerFulfiller("xtin_newsletter_pro", fulfillNewsletterPro);
 
 /* POST /api/newsletter/verify — HMAC-verify, then grant Pro + set markets via
  * the shared fulfilment path (idempotent with the Razorpay webhook). */
-export const verifyNewsletterPayment = async (req, res) => {
+export const verifyNewsletterPayment = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const {
             razorpay_order_id: orderId,
@@ -228,7 +229,7 @@ export const verifyNewsletterPayment = async (req, res) => {
  * receives. Free users can set a preference too; it only takes effect for the
  * markets their tier is entitled to at send time.
  */
-export const updateNewsletterMarkets = async (req, res) => {
+export const updateNewsletterMarkets = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const email = req.user.email;
         if (!email) return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: "No email on account" });
@@ -265,7 +266,7 @@ export const updateNewsletterMarkets = async (req, res) => {
 };
 
 /* POST /api/newsletter/dev-activate — local development ONLY. */
-export const devActivateNewsletterPlan = async (req, res) => {
+export const devActivateNewsletterPlan = async (req: Request<Record<string, string>>, res: Response) => {
     if (process.env.NODE_ENV === "production" || razorpayConfigured()) {
         return res.status(403).json({ error: "Not available" });
     }

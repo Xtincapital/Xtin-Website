@@ -1,3 +1,4 @@
+import type { Request, Response } from "express";
 import axios from "axios";
 import { HTTP_STATUS } from "../../constants/constants.js";
 
@@ -53,7 +54,7 @@ const normalizeListItem = (post) => ({
 });
 
 // Get the full list of articles from the Substack archive.
-const getSubstackArticles = async (req, res) => {
+const getSubstackArticles = async (req: Request<Record<string, string>>, res: Response) => {
 	try {
 		const now = Date.now();
 		if (cache.list.data && now - cache.list.fetchedAt < CACHE_TTL_MS) {
@@ -108,7 +109,7 @@ const getSubstackArticles = async (req, res) => {
 };
 
 // Get a single article (with full body HTML) by slug for the in-app reader.
-const getSubstackArticleBySlug = async (req, res) => {
+const getSubstackArticleBySlug = async (req: Request<Record<string, string>>, res: Response) => {
 	try {
 		const { slug } = req.params;
 		if (!slug) {

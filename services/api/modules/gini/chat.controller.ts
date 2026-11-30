@@ -40,6 +40,7 @@
 // — the request body carries no `financialData` field at all, so a user
 // cannot fabricate their net worth/goals/family to manipulate the advisor's
 // answers.
+import type { Request, Response } from "express";
 import { generateAIWithUsage } from "../ai/providers.js";
 import { validateChatRequest } from "./chat.validator.js";
 import { gatherFinancialSnapshot } from "./financialSnapshot.js";
@@ -77,7 +78,7 @@ function minimumTokensFor(maxTokens: number): number {
 }
 
 /* POST /gini/chat */
-export const chatWithGini = async (req, res) => {
+export const chatWithGini = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateChatRequest(req.body);
     if (validation.errors) {
         return res.status(400).json({ error: validation.message, details: validation.errors });

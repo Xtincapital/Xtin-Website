@@ -1,6 +1,7 @@
+import type { Request, Response, NextFunction } from "express";
 // Global error handling middleware
 // Express identifies error middleware by its 4 parameters, so `_next` stays.
-export const errorHandler = (err, req, res, _next) => {
+export const errorHandler = (err: any, req: Request<Record<string, string>>, res: Response, _next: NextFunction) => {
   console.error('Unhandled error:', err);
 
   // Don't leak error details in production
@@ -74,7 +75,7 @@ export const errorHandler = (err, req, res, _next) => {
 };
 
 // 404 handler for undefined routes
-export const notFound = (req, res) => {
+export const notFound = (req: Request<Record<string, string>>, res: Response) => {
   res.status(404).json({
     status: 404,
     message: "Route not found",

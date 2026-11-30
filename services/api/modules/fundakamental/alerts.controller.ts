@@ -4,6 +4,7 @@
 // No separate validator file for this module (the input surface is tiny —
 // ticker/condition/target_price — and is checked inline, mirroring the
 // Python source's own manual `if alert.condition not in (...)` check).
+import type { Request, Response } from "express";
 import { HTTP_STATUS, REGEX } from "../../constants/constants.js";
 import {
     findStockByTicker,
@@ -30,7 +31,7 @@ function isValidUuid(value: string): boolean {
 }
 
 /* POST /api/fundakamental/alerts */
-export const createPriceAlert = async (req, res) => {
+export const createPriceAlert = async (req: Request<Record<string, string>>, res: Response) => {
     const { ticker, condition, target_price: targetPrice } = req.body || {};
 
     if (!ticker || typeof ticker !== "string") {
@@ -84,7 +85,7 @@ export const createPriceAlert = async (req, res) => {
 };
 
 /* GET /api/fundakamental/alerts?is_active= */
-export const getPriceAlerts = async (req, res) => {
+export const getPriceAlerts = async (req: Request<Record<string, string>>, res: Response) => {
     let isActive: boolean | null = null;
     if (req.query.is_active === "true") isActive = true;
     else if (req.query.is_active === "false") isActive = false;
@@ -100,7 +101,7 @@ export const getPriceAlerts = async (req, res) => {
 };
 
 /* GET /api/fundakamental/alerts/:ticker */
-export const getAlertsForTicker = async (req, res) => {
+export const getAlertsForTicker = async (req: Request<Record<string, string>>, res: Response) => {
     const ticker = String(req.params.ticker).toUpperCase();
     try {
         const { data, error } = await getPriceAlertsForTicker(req.user.authId, ticker);
@@ -113,7 +114,7 @@ export const getAlertsForTicker = async (req, res) => {
 };
 
 /* DELETE /api/fundakamental/alerts/:alertId */
-export const deletePriceAlert = async (req, res) => {
+export const deletePriceAlert = async (req: Request<Record<string, string>>, res: Response) => {
     const { alertId } = req.params;
     if (!isValidUuid(alertId)) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: "Invalid alert id" });
@@ -140,7 +141,7 @@ export const deletePriceAlert = async (req, res) => {
 };
 
 /* PATCH /api/fundakamental/alerts/:alertId/toggle */
-export const toggleAlert = async (req, res) => {
+export const toggleAlert = async (req: Request<Record<string, string>>, res: Response) => {
     const { alertId } = req.params;
     if (!isValidUuid(alertId)) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: "Invalid alert id" });
@@ -169,7 +170,7 @@ export const toggleAlert = async (req, res) => {
 };
 
 /* GET /api/fundakamental/notifications?unread_only=&limit= */
-export const getNotifications = async (req, res) => {
+export const getNotifications = async (req: Request<Record<string, string>>, res: Response) => {
     const unreadOnly = req.query.unread_only === "true";
     const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 100);
 
@@ -184,7 +185,7 @@ export const getNotifications = async (req, res) => {
 };
 
 /* PATCH /api/fundakamental/notifications/:notificationId/read */
-export const markNotificationRead = async (req, res) => {
+export const markNotificationRead = async (req: Request<Record<string, string>>, res: Response) => {
     const { notificationId } = req.params;
     if (!isValidUuid(notificationId)) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: "Invalid notification id" });
@@ -211,7 +212,7 @@ export const markNotificationRead = async (req, res) => {
 };
 
 /* POST /api/fundakamental/notifications/read-all */
-export const markAllNotificationsRead = async (req, res) => {
+export const markAllNotificationsRead = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const { error } = await markAllNotificationsReadRepo(req.user.authId);
         if (error) throw error;
@@ -223,7 +224,7 @@ export const markAllNotificationsRead = async (req, res) => {
 };
 
 /* DELETE /api/fundakamental/notifications/:notificationId */
-export const deleteNotification = async (req, res) => {
+export const deleteNotification = async (req: Request<Record<string, string>>, res: Response) => {
     const { notificationId } = req.params;
     if (!isValidUuid(notificationId)) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: "Invalid notification id" });
@@ -250,7 +251,7 @@ export const deleteNotification = async (req, res) => {
 };
 
 /* GET /api/fundakamental/notifications/unread-count */
-export const getUnreadCount = async (req, res) => {
+export const getUnreadCount = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         // Check this user's price targets first (throttled), so a hit shows up
         // as soon as they open the dashboard even if the server was asleep.

@@ -1,5 +1,6 @@
 // /api/v1 over real HTTP: an Express app on a random port, the real router and
 // middleware, and an in-memory repository in place of Supabase.
+import type { Request, Response, NextFunction } from "express";
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from "vitest";
 import express from "express";
 import type { AddressInfo } from "node:net";
@@ -9,10 +10,10 @@ vi.mock("../repository.js", async () => (await import("./fakeRepository.js")).re
 vi.mock("../llmParse.js", () => ({ llmParse: vi.fn(async () => null) }));
 // "Bearer <user>" signs in as <user>; no header → the real middleware's 401 shape.
 vi.mock("../../../middlewares/auth.js", () => ({
-    authenticate: (req, res, next) => {
+    authenticate: (req: Request<Record<string, string>>, res: Response, next: NextFunction) => {
         const m = /^Bearer (\S+)$/.exec(req.headers.authorization ?? "");
         if (!m) return res.status(401).json({ error: "Not authenticated" });
-        req.user = { authId: m[1] };
+        (req as any).user = { authId: m[1] };
         next();
     },
 }));

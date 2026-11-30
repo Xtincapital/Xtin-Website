@@ -25,6 +25,7 @@
 // no dedicated `pdf_exports` usage counter (unlike the Python source's
 // Stripe-backed one), so `checkReportLimit` doubles as this port's
 // `check_pdf_limit` — see that file's header comment.
+import type { Request, Response } from "express";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import {
     listReportsForUser,
@@ -141,7 +142,7 @@ function pdfResponse(res, buffer: Buffer, filename: string) {
  * ==================================================================== */
 
 /* GET /api/fundakamental/reports */
-export const getReportsList = async (req, res) => {
+export const getReportsList = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateListReportsQuery(req.query);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });
@@ -181,7 +182,7 @@ export const getReportsList = async (req, res) => {
 };
 
 /* GET /api/fundakamental/reports/:reportId */
-export const getReport = async (req, res) => {
+export const getReport = async (req: Request<Record<string, string>>, res: Response) => {
     const { reportId } = req.params;
     const userId = req.user.authId;
 
@@ -203,7 +204,7 @@ export const getReport = async (req, res) => {
 };
 
 /* DELETE /api/fundakamental/reports/:reportId */
-export const deleteReport = async (req, res) => {
+export const deleteReport = async (req: Request<Record<string, string>>, res: Response) => {
     const { reportId } = req.params;
     const userId = req.user.authId;
 
@@ -238,7 +239,7 @@ export const deleteReport = async (req, res) => {
  * ==================================================================== */
 
 /* GET /api/fundakamental/reports/:reportId/pdf */
-export const exportReportPdf = async (req, res) => {
+export const exportReportPdf = async (req: Request<Record<string, string>>, res: Response) => {
     const { reportId } = req.params;
     const userId = req.user.authId;
 
@@ -276,7 +277,7 @@ export const exportReportPdf = async (req, res) => {
 /* GET /api/fundakamental/reports/ticker/:ticker/pdf
  * Port of the buggy `GET /export/analysis/{ticker}` — fixed to query
  * `funda_reports` (not "analysis_reports") and to map real columns. */
-export const exportReportPdfByTicker = async (req, res) => {
+export const exportReportPdfByTicker = async (req: Request<Record<string, string>>, res: Response) => {
     const ticker = String(req.params.ticker || "").toUpperCase();
     const userId = req.user.authId;
 
@@ -320,7 +321,7 @@ export const exportReportPdfByTicker = async (req, res) => {
  * Port of `POST /export/analysis`. `analysis_data` in the request body is
  * expected in the AnalysisReportResponse shape (as returned by
  * GET /reports/:reportId) — see module header comment. */
-export const exportAnalysisPdfFromBody = async (req, res) => {
+export const exportAnalysisPdfFromBody = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateExportAnalysisBody(req.body);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });
@@ -352,7 +353,7 @@ export const exportAnalysisPdfFromBody = async (req, res) => {
 };
 
 /* POST /api/fundakamental/reports/export/screening */
-export const exportScreeningPdf = async (req, res) => {
+export const exportScreeningPdf = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateExportScreeningBody(req.body);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });
@@ -394,7 +395,7 @@ export const exportScreeningPdf = async (req, res) => {
 };
 
 /* POST /api/fundakamental/reports/export/technical */
-export const exportTechnicalPdf = async (req, res) => {
+export const exportTechnicalPdf = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateExportTechnicalBody(req.body);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });
@@ -430,7 +431,7 @@ export const exportTechnicalPdf = async (req, res) => {
  * usage state via `stripe_service`; that's out of scope here (owned by a
  * separate billing task), so this reports the same plan-based access/usage
  * state `featureGates.ts` already exposes from `funda_users`. */
-export const getExportInfo = async (req, res) => {
+export const getExportInfo = async (req: Request<Record<string, string>>, res: Response) => {
     const userId = req.user.authId;
 
     try {
@@ -455,7 +456,7 @@ export const getExportInfo = async (req, res) => {
 /* GET /api/fundakamental/reports/export/health
  * Port of `GET /export/health`. Unauthenticated diagnostic endpoint,
  * matching the Python source (no auth dependency there either). */
-export const getExportHealth = async (_req, res) => {
+export const getExportHealth = async (_req: Request<Record<string, string>>, res: Response) => {
     try {
         const testData = {
             ticker: "TEST",

@@ -1,11 +1,12 @@
 // Technical Analysis API — Node/TS port of `api/endpoints/technicals.py`.
+import type { Request, Response } from "express";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { getDailyPrices } from "./historicalDataService.js";
 import { sma, ema, rsi, macd, bollingerBands, calculateAll, detectSignals } from "./technicalIndicators.js";
 import { validateBulkSignals } from "./stocks.validator.js";
 
 /* GET /api/fundakamental/stocks/:ticker/technicals?period=&include_signals= */
-export const getTechnicalIndicators = async (req, res) => {
+export const getTechnicalIndicators = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const ticker = String(req.params.ticker).toUpperCase();
         const period = String(req.query.period || "1y");
@@ -42,7 +43,7 @@ export const getTechnicalIndicators = async (req, res) => {
 };
 
 /* GET /api/fundakamental/stocks/:ticker/indicator/:indicatorName?period=&indicator_period= */
-export const getIndicatorChart = async (req, res) => {
+export const getIndicatorChart = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const ticker = String(req.params.ticker).toUpperCase();
         const indicatorName = String(req.params.indicatorName);
@@ -123,7 +124,7 @@ export const getIndicatorChart = async (req, res) => {
 };
 
 /* GET /api/fundakamental/stocks/:ticker/signals */
-export const getTradingSignals = async (req, res) => {
+export const getTradingSignals = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const ticker = String(req.params.ticker).toUpperCase();
         const priceData = await getDailyPrices(ticker, "1y");
@@ -140,7 +141,7 @@ export const getTradingSignals = async (req, res) => {
 };
 
 /* POST /api/fundakamental/stocks/bulk-signals */
-export const getBulkTradingSignals = async (req, res) => {
+export const getBulkTradingSignals = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateBulkSignals(req.body);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });
@@ -178,7 +179,7 @@ export const getBulkTradingSignals = async (req, res) => {
 };
 
 /* GET /api/fundakamental/stocks/:ticker/macd?period= */
-export const getMacdData = async (req, res) => {
+export const getMacdData = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const ticker = String(req.params.ticker).toUpperCase();
         const period = String(req.query.period || "1y");
@@ -204,7 +205,7 @@ export const getMacdData = async (req, res) => {
 };
 
 /* GET /api/fundakamental/stocks/:ticker/bollinger-bands?period=&bb_period=&std_dev= */
-export const getBollingerBandsData = async (req, res) => {
+export const getBollingerBandsData = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const ticker = String(req.params.ticker).toUpperCase();
         const period = String(req.query.period || "1y");

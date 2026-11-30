@@ -10,6 +10,7 @@
 // Request/response bodies use the same snake_case field names as the DB
 // columns 1:1 (name, relationship, age, income, is_earner, is_dependent,
 // retirement_age, life_expectancy).
+import type { Request, Response } from "express";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { validateFamilyMemberCreate, validateFamilyMemberUpdate } from "./familyMembers.validator.js";
 import {
@@ -21,7 +22,7 @@ import {
 } from "./familyMembers.repository.js";
 
 /* POST /gini/family-members */
-export const createFamilyMember = async (req, res) => {
+export const createFamilyMember = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateFamilyMemberCreate(req.body);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });
@@ -42,7 +43,7 @@ export const createFamilyMember = async (req, res) => {
 };
 
 /* GET /gini/family-members */
-export const listFamilyMembers = async (req, res) => {
+export const listFamilyMembers = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const { data, error } = await getFamilyMembersByUser(req.user.authId);
         if (error) throw error;
@@ -54,7 +55,7 @@ export const listFamilyMembers = async (req, res) => {
 };
 
 /* GET /gini/family-members/:memberId */
-export const getFamilyMember = async (req, res) => {
+export const getFamilyMember = async (req: Request<Record<string, string>>, res: Response) => {
     const { memberId } = req.params;
     try {
         const { data, error } = await getFamilyMemberById(memberId, req.user.authId);
@@ -70,7 +71,7 @@ export const getFamilyMember = async (req, res) => {
 };
 
 /* PATCH /gini/family-members/:memberId */
-export const updateFamilyMember = async (req, res) => {
+export const updateFamilyMember = async (req: Request<Record<string, string>>, res: Response) => {
     const { memberId } = req.params;
     const validation = validateFamilyMemberUpdate(req.body);
     if (validation.errors) {
@@ -94,7 +95,7 @@ export const updateFamilyMember = async (req, res) => {
 };
 
 /* DELETE /gini/family-members/:memberId */
-export const deleteFamilyMember = async (req, res) => {
+export const deleteFamilyMember = async (req: Request<Record<string, string>>, res: Response) => {
     const { memberId } = req.params;
     try {
         const { data, error } = await deleteFamilyMemberRepo(memberId, req.user.authId);

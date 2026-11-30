@@ -3,6 +3,7 @@
 // staged/fallback rollout — Supabase session tokens are now the ONLY
 // credential this backend accepts. See documents/migration/PLAN.md's
 // Phase 12 entry for the full audit this removal was based on.
+import type { Request, Response, NextFunction } from "express";
 import { createClient } from "@supabase/supabase-js";
 import supabase from "../supabase/index.js";
 
@@ -68,7 +69,7 @@ export async function verifyAccessToken(token: string): Promise<{ sub: string; c
     return { sub: String(claims.sub), clientId: typeof claims.client_id === "string" ? claims.client_id : null };
 }
 
-export const authenticate = async (req, res, next) => {
+export const authenticate = async (req: Request<Record<string, string>>, res: Response, next: NextFunction) => {
     const token = req.headers.authorization?.split(" ")[1];
 
     if (!token) {
@@ -136,12 +137,6 @@ export const authenticate = async (req, res, next) => {
     }
 };
 
-export const authorize = (roles) => (req, res, next) => {
-    if (!roles.includes(req.user.role)) {
-        return res.status(403).json({ error: `Forbidden. You do not have access. Only ${roles} have access` });
-    }
-    next();
-};
 
 // Admins are identified by email. ADMIN_EMAILS is a comma-separated list set
 // on the server; xtincapital@gmail.com is always included, matching the
@@ -151,7 +146,7 @@ export const adminEmails = () =>
         .map((e) => e.trim().toLowerCase())
         .filter(Boolean);
 
-export const requireAdmin = (req, res, next) => {
+export const requireAdmin = (req: Request<Record<string, string>>, res: Response, next: NextFunction) => {
     const email = req.user?.email?.toLowerCase();
     if (!email || !adminEmails().includes(email)) {
         return res.status(403).json({ error: "Forbidden. Admin access only." });

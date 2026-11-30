@@ -7,6 +7,7 @@
 //
 // Every user-scoped query is filtered by `req.user.authId`; request bodies never
 // carry a user id.
+import type { Request, Response } from "express";
 import { createHash } from "node:crypto";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import {
@@ -245,7 +246,7 @@ export const limitWrites = rateLimit("writes", [{ limit: 30, seconds: 60 }], "sa
 export const limitCheckout = rateLimit("checkout", [{ limit: 6, seconds: 60 }, { limit: 30, seconds: 3600 }], "starting checkouts", clientIp);
 
 /* POST /backtest/chat — optional auth (anon visitors get a small daily allowance). */
-export const chatBacktest = async (req, res) => {
+export const chatBacktest = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateChat(req.body);
     if (validation.errors) return bad(res, validation);
     const payload = validation.data;
@@ -520,7 +521,7 @@ export const chatBacktest = async (req, res) => {
 };
 
 /* GET /backtest/spec — the Strategy Spec v1 contract: JSON Schema, indicators and operators (public). */
-export const getSpecSchema = (_req, res) => {
+export const getSpecSchema = (_req: Request<Record<string, string>>, res: Response) => {
     res.set("Cache-Control", "public, max-age=3600");
     return res.status(HTTP_STATUS.OK).json({
         spec_version: SPEC_VERSION,
@@ -532,7 +533,7 @@ export const getSpecSchema = (_req, res) => {
 };
 
 /* GET /backtest/plan — tier + usage summary (optional auth). */
-export const getPlan = async (req, res) => {
+export const getPlan = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const status = await planStatus(req.user?.authId ?? null, clientIp(req));
         return res.status(HTTP_STATUS.OK).json({ ...status, trial_hours: limits().trialHours });
@@ -543,7 +544,7 @@ export const getPlan = async (req, res) => {
 
 // ── strategies ──────────────────────────────────────────────────────────────
 
-export const listMyStrategies = async (req, res) => {
+export const listMyStrategies = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         return res.status(HTTP_STATUS.OK).json(await listStrategies(req.user.authId));
     } catch (err) {
@@ -551,7 +552,7 @@ export const listMyStrategies = async (req, res) => {
     }
 };
 
-export const createStrategy = async (req, res) => {
+export const createStrategy = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateStrategyCreate(req.body);
     if (validation.errors) return bad(res, validation);
     try {
@@ -565,7 +566,7 @@ export const createStrategy = async (req, res) => {
     }
 };
 
-export const getMyStrategy = async (req, res) => {
+export const getMyStrategy = async (req: Request<Record<string, string>>, res: Response) => {
     if (!UUID.test(req.params.id)) return notFound(res, "Strategy");
     try {
         const row = await getStrategy(req.user.authId, req.params.id);
@@ -576,7 +577,7 @@ export const getMyStrategy = async (req, res) => {
     }
 };
 
-export const updateMyStrategy = async (req, res) => {
+export const updateMyStrategy = async (req: Request<Record<string, string>>, res: Response) => {
     if (!UUID.test(req.params.id)) return notFound(res, "Strategy");
     const validation = validateStrategyUpdate(req.body);
     if (validation.errors) return bad(res, validation);
@@ -589,7 +590,7 @@ export const updateMyStrategy = async (req, res) => {
     }
 };
 
-export const deleteMyStrategy = async (req, res) => {
+export const deleteMyStrategy = async (req: Request<Record<string, string>>, res: Response) => {
     if (!UUID.test(req.params.id)) return notFound(res, "Strategy");
     try {
         if (!(await deleteStrategy(req.user.authId, req.params.id))) return res.status(HTTP_STATUS.NOT_FOUND).json({ error: "Strategy not found" });
@@ -615,7 +616,7 @@ const summary = (r: Omit<RunRow, "result"> & { metrics?: unknown }) => ({
 });
 
 /* POST /backtest/runs — run a saved strategy over a window and store the result. */
-export const createRun = async (req, res) => {
+export const createRun = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateRun(req.body);
     if (validation.errors) return bad(res, validation);
     const { strategy_id, start_date, end_date, starting_capital } = validation.data;
@@ -669,7 +670,7 @@ export const createRun = async (req, res) => {
     }
 };
 
-export const listMyRuns = async (req, res) => {
+export const listMyRuns = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         return res.status(HTTP_STATUS.OK).json((await listRuns(req.user.authId)).map(summary));
     } catch (err) {
@@ -677,7 +678,7 @@ export const listMyRuns = async (req, res) => {
     }
 };
 
-export const getMyRun = async (req, res) => {
+export const getMyRun = async (req: Request<Record<string, string>>, res: Response) => {
     if (!UUID.test(req.params.id)) return notFound(res, "Backtest");
     try {
         const row = await getRun(req.user.authId, req.params.id);
@@ -688,7 +689,7 @@ export const getMyRun = async (req, res) => {
     }
 };
 
-export const deleteMyRun = async (req, res) => {
+export const deleteMyRun = async (req: Request<Record<string, string>>, res: Response) => {
     if (!UUID.test(req.params.id)) return notFound(res, "Backtest");
     try {
         if (!(await deleteRun(req.user.authId, req.params.id))) return res.status(HTTP_STATUS.NOT_FOUND).json({ error: "Backtest not found" });

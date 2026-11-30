@@ -4,6 +4,7 @@
 // (`/watchlist/add`, `GET /watchlist`, `DELETE /watchlist/{ticker}`) at the
 // bottom of the Python file — a separate task owns watchlists/portfolios
 // and will build on top of this module's exports.
+import type { Request, Response } from "express";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { validateScreenerRequest, validateSaveScreen } from "./stocks.validator.js";
 import { searchCompanies as searchCompaniesApi, getCompanyOverview, getCompanyFinancials, type FinancialPeriod } from "./stockDataService.js";
@@ -58,7 +59,7 @@ function directoryFallback(query: string) {
 }
 
 /* GET /api/fundakamental/stocks/search?q= (the web client sends ?query=) */
-export const searchCompanies = async (req, res) => {
+export const searchCompanies = async (req: Request<Record<string, string>>, res: Response) => {
     const q = String(req.query.q || req.query.query || "").trim();
     if (!q) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: "Query must be at least 1 character" });
@@ -190,7 +191,7 @@ export async function loadCompanyFinancials(ticker: string): Promise<LoadedFinan
 }
 
 /* GET /api/fundakamental/stocks/financials/:ticker — snapshot + annual/quarterly statements */
-export const getStockFinancials = async (req, res) => {
+export const getStockFinancials = async (req: Request<Record<string, string>>, res: Response) => {
     const ticker = String(req.params.ticker || "").toUpperCase();
     if (!TICKER_PATTERN.test(ticker)) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: "Invalid ticker" });
@@ -215,7 +216,7 @@ export const getStockFinancials = async (req, res) => {
 };
 
 /* GET /api/fundakamental/stocks/financials/:ticker/excel — the same numbers as an .xlsx */
-export const downloadStockFinancialsExcel = async (req, res) => {
+export const downloadStockFinancialsExcel = async (req: Request<Record<string, string>>, res: Response) => {
     const ticker = String(req.params.ticker || "").toUpperCase();
     if (!TICKER_PATTERN.test(ticker)) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: "Invalid ticker" });
@@ -236,7 +237,7 @@ export const downloadStockFinancialsExcel = async (req, res) => {
 };
 
 /* POST /api/fundakamental/stocks/screener */
-export const runStockScreener = async (req, res) => {
+export const runStockScreener = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateScreenerRequest(req.body);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });
@@ -290,7 +291,7 @@ async function refreshStockInBackground(ticker: string) {
 }
 
 /* GET /api/fundakamental/stocks/details/:ticker */
-export const getStockDetails = async (req, res) => {
+export const getStockDetails = async (req: Request<Record<string, string>>, res: Response) => {
     const ticker = String(req.params.ticker || "").toUpperCase();
 
     try {
@@ -334,7 +335,7 @@ const sameToken = (given: unknown, expected: string) => {
  * prices in the background. Unlike the newsletter trigger, this refuses to run
  * when CRON_SECRET_TOKEN isn't set rather than letting anyone call it.
  */
-export const triggerStockRefresh = async (req, res) => {
+export const triggerStockRefresh = async (req: Request<Record<string, string>>, res: Response) => {
     const secret = process.env.CRON_SECRET_TOKEN;
     if (!secret) return res.status(503).json({ error: "CRON_SECRET_TOKEN is not configured" });
     if (!sameToken(req.query.token || req.headers["x-cron-token"], secret)) {
@@ -354,7 +355,7 @@ export const triggerStockRefresh = async (req, res) => {
 /* POST /api/fundakamental/stocks/refresh?market=all|india|us&token=CRON_SECRET_TOKEN
  * Re-fetches full fundamentals for ~110 stocks from Yahoo. Admin/scheduler
  * only: any signed-in user could previously start it over and over. */
-export const refreshStockData = async (req, res) => {
+export const refreshStockData = async (req: Request<Record<string, string>>, res: Response) => {
     const secret = process.env.CRON_SECRET_TOKEN;
     if (!secret) return res.status(503).json({ error: "CRON_SECRET_TOKEN is not configured" });
     if (!sameToken(req.query.token || req.headers["x-cron-token"], secret)) {
@@ -377,12 +378,12 @@ export const refreshStockData = async (req, res) => {
 };
 
 /* GET /api/fundakamental/stocks/screener/presets */
-export const getScreeningPresets = async (_req, res) => {
+export const getScreeningPresets = async (_req: Request<Record<string, string>>, res: Response) => {
     return res.status(HTTP_STATUS.OK).json({ presets: getPresets() });
 };
 
 /* POST /api/fundakamental/stocks/screener/save */
-export const saveCustomScreen = async (req, res) => {
+export const saveCustomScreen = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateSaveScreen(req.body);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });
@@ -412,7 +413,7 @@ export const saveCustomScreen = async (req, res) => {
 };
 
 /* GET /api/fundakamental/stocks/screener/saved */
-export const getSavedScreens = async (req, res) => {
+export const getSavedScreens = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const { data, error } = await getSavedScreensRepo(req.user.authId);
         if (error) throw error;
@@ -424,6 +425,6 @@ export const getSavedScreens = async (req, res) => {
 };
 
 /* GET /api/fundakamental/market-data/status */
-export const getMarketDataStatus = async (_req, res) => {
+export const getMarketDataStatus = async (_req: Request<Record<string, string>>, res: Response) => {
     return res.status(HTTP_STATUS.OK).json(getMarketStreamerStats());
 };

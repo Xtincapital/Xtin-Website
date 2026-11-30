@@ -18,6 +18,7 @@
 // wallet/plan-tier lookups — unlike the Python source (which trusted a
 // client-supplied `user_id` field in the request body, since it had no auth
 // middleware of its own), request bodies here never carry a user id.
+import type { Request, Response } from "express";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { generateAIWithUsage } from "../ai/providers.js";
 import { ensureAiTokens, deductAiTokens, InsufficientAiTokensError, type JournalAiWallet } from "./aiWallet.repository.js";
@@ -74,7 +75,7 @@ async function callClaudeCoach(
 /* POST /journal/analyze — pure rule-based math (win rate, profit factor,
  * strategy breakdown, overtrading/strategy-sprawl heuristics). No AI call,
  * no wallet gating. Port of main.py's `analyze_trades`. */
-export const analyzeTrades = async (req, res) => {
+export const analyzeTrades = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateAnalyzeRequest(req.body);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });
@@ -234,7 +235,7 @@ export const analyzeTrades = async (req, res) => {
 /* GET /journal/behavioral-alerts — trivial stub, always empty. Port of
  * main.py's `get_behavioral_alerts` (its own docstring: "Real alerts are
  * computed from trades in the analyze endpoint"). */
-export const getBehavioralAlerts = async (req, res) => {
+export const getBehavioralAlerts = async (req: Request<Record<string, string>>, res: Response) => {
     return res.status(HTTP_STATUS.OK).json({
         user_id: req.user.authId,
         alert_count: 0,
@@ -247,7 +248,7 @@ export const getBehavioralAlerts = async (req, res) => {
  * Claude. Port of main.py's `pre_trade_check`. The ₹ symbol is hardcoded
  * here exactly as it was in the source (PreTradeRequest has no currency
  * field). */
-export const preTradeCheck = async (req, res) => {
+export const preTradeCheck = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validatePreTradeCheck(req.body);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });
@@ -296,7 +297,7 @@ Be direct and under 100 words total.`;
 
 /* POST /journal/weekly-review — computes weekly stats then calls Claude for
  * a structured review. Port of main.py's `weekly_review`. */
-export const weeklyReview = async (req, res) => {
+export const weeklyReview = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateWeeklyReview(req.body);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });
@@ -421,7 +422,7 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
  * prompt from trade stats, strategy breakdown, an emotion->P&L
  * "fingerprint", goals, and conversation history, then calls Claude. Port
  * of main.py's `chat_coach`, prompt-building logic kept word-for-word. */
-export const chatCoach = async (req, res) => {
+export const chatCoach = async (req: Request<Record<string, string>>, res: Response) => {
     const validation = validateChatRequest(req.body);
     if (validation.errors) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });

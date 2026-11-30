@@ -23,7 +23,7 @@ const trade = { date: "2026-10-05", asset: "INFY", market: "Equity", buy_sell: "
 
 const call = async (body: unknown) => {
     const res: any = { statusCode: 0, body: null, status(c: number) { this.statusCode = c; return this; }, json(b: unknown) { this.body = b; return this; } };
-    await createTrade({ body, user: { authId: "u1" } }, res);
+    await createTrade({ body, user: { authId: "u1" } as any } as any, res);
     return res;
 };
 

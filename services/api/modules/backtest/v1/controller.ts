@@ -4,6 +4,7 @@
 //
 // Everything a run produces is computed by the engine from a Strategy Spec v1;
 // no channel computes results. Errors are problem+json (http.ts).
+import type { Request, Response } from "express";
 import { clientIp, DISCLAIMER, applyDataLag, dataVersion, labelResult } from "../controller.js";
 import { BacktestInputError, ENGINE_VERSION, runSpec } from "../engine.js";
 import { getCandles, MarketDataError } from "../marketData.js";
@@ -65,13 +66,13 @@ const invalidSpec = (req, res, errors: string[]) =>
 // ── instruments, spec validation, templates ─────────────────────────────────
 
 /* GET /v1/instruments?q= */
-export const searchInstrumentsV1 = (req, res) => {
+export const searchInstrumentsV1 = (req: Request<Record<string, string>>, res: Response) => {
     const limit = Math.min(25, Math.max(1, Number(req.query.limit) || 10));
     return res.json({ data: searchInstruments(String(req.query.q ?? ""), limit) });
 };
 
 /* GET /v1/instruments/:id/coverage */
-export const getCoverageV1 = (req, res) => {
+export const getCoverageV1 = (req: Request<Record<string, string>>, res: Response) => {
     const id = String(req.params.id ?? "").toUpperCase();
     if (!INSTRUMENT_ID.test(id)) return problem(req, res, 400, "invalid_instrument", "Invalid instrument id", 'Use EXCHANGE:SYMBOL, e.g. "NSE:RELIANCE".');
     return res.json(coverage(id));
@@ -83,7 +84,7 @@ const estimateBars = (spec: Spec) => {
 };
 
 /* POST /v1/strategies/validate — spec in; normalised spec, summary, warnings and credit estimate out. Spends nothing. */
-export const validateStrategyV1 = (req, res) => {
+export const validateStrategyV1 = (req: Request<Record<string, string>>, res: Response) => {
     const input = req.body?.spec ?? req.body;
     const n = normaliseSpec(input);
     if ("errors" in n) return res.json({ valid: false, errors: n.errors });
@@ -94,7 +95,7 @@ export const validateStrategyV1 = (req, res) => {
 };
 
 /* GET /v1/strategies/templates */
-export const listTemplatesV1 = (_req, res) => {
+export const listTemplatesV1 = (_req: Request<Record<string, string>>, res: Response) => {
     res.set("Cache-Control", "public, max-age=3600");
     return res.json({ data: TEMPLATES });
 };
@@ -133,14 +134,14 @@ function strategyOut(row: StrategyRow, version: number | undefined) {
 }
 
 /* GET /v1/strategies */
-export const listStrategiesV1 = async (req, res) => {
+export const listStrategiesV1 = async (req: Request<Record<string, string>>, res: Response) => {
     const rows = await listStrategies(req.user.authId);
     const versions = await latestVersions(rows.map((r) => r.id));
     return res.json({ data: rows.map((r) => strategyOut(r, versions.get(r.id))) });
 };
 
 /* GET /v1/strategies/:id */
-export const getStrategyV1 = async (req, res) => {
+export const getStrategyV1 = async (req: Request<Record<string, string>>, res: Response) => {
     if (!UUID.test(req.params.id)) return notFound(req, res, "Strategy");
     const row = await getStrategy(req.user.authId, req.params.id);
     if (!row) return notFound(req, res, "Strategy");
@@ -152,7 +153,7 @@ export const getStrategyV1 = async (req, res) => {
 };
 
 /* GET /v1/strategies/:id/versions/:version */
-export const getStrategyVersionV1 = async (req, res) => {
+export const getStrategyVersionV1 = async (req: Request<Record<string, string>>, res: Response) => {
     if (!UUID.test(req.params.id)) return notFound(req, res, "Strategy");
     const row = await getStrategy(req.user.authId, req.params.id);
     if (!row) return notFound(req, res, "Strategy");
@@ -179,7 +180,7 @@ function specFromBody(body, name: string | undefined): { spec: Spec; hash: strin
 const nameOf = (body) => (typeof body?.name === "string" && body.name.trim() ? body.name.trim().slice(0, 160) : undefined);
 
 /* POST /v1/strategies — save a new strategy as version 1. */
-export const createStrategyV1 = async (req, res) => {
+export const createStrategyV1 = async (req: Request<Record<string, string>>, res: Response) => {
     const userId = req.user.authId;
     const parsed = specFromBody(req.body, nameOf(req.body));
     if ("errors" in parsed) return invalidSpec(req, res, parsed.errors);
@@ -192,7 +193,7 @@ export const createStrategyV1 = async (req, res) => {
 };
 
 /* POST /v1/strategies/:id/versions — save an edit as the next version (earlier versions are kept). */
-export const addStrategyVersionV1 = async (req, res) => {
+export const addStrategyVersionV1 = async (req: Request<Record<string, string>>, res: Response) => {
     if (!UUID.test(req.params.id)) return notFound(req, res, "Strategy");
     const userId = req.user.authId;
     const row = await getStrategy(userId, req.params.id);
@@ -213,7 +214,7 @@ export const addStrategyVersionV1 = async (req, res) => {
 };
 
 /* DELETE /v1/strategies/:id */
-export const deleteStrategyV1 = async (req, res) => {
+export const deleteStrategyV1 = async (req: Request<Record<string, string>>, res: Response) => {
     if (!UUID.test(req.params.id)) return notFound(req, res, "Strategy");
     if (!(await deleteStrategy(req.user.authId, req.params.id))) return notFound(req, res, "Strategy");
     return res.status(204).end();
@@ -312,7 +313,7 @@ async function resolveRunSpec(userId: string, body: RunBody): Promise<{ input: R
 const meter = (row: MeterRow) => void recordMeter(row).catch(() => undefined);
 
 /* POST /v1/backtests — run a spec. Identical inputs return the stored result (cached, no credit). */
-export const createBacktestV1 = async (req, res) => {
+export const createBacktestV1 = async (req: Request<Record<string, string>>, res: Response) => {
     const userId: string = req.user.authId;
     const channel = channelOf(req);
     const resolved = await resolveRunSpec(userId, req.body ?? {});
@@ -400,7 +401,7 @@ const loadRun = async (req, res): Promise<RunRow | null> => {
 };
 
 /* GET /v1/backtests — run history, newest first. */
-export const listBacktestsV1 = async (req, res) => {
+export const listBacktestsV1 = async (req: Request<Record<string, string>>, res: Response) => {
     const page = Math.max(1, Math.trunc(Number(req.query.page) || 1));
     const size = Math.min(100, Math.max(1, Math.trunc(Number(req.query.page_size) || 25)));
     const rows = await listRuns(req.user.authId, size + 1, (page - 1) * size);
@@ -423,7 +424,7 @@ export const listBacktestsV1 = async (req, res) => {
 };
 
 /* GET /v1/backtests/:id — headline, full metrics, assumptions and spec; `?include=result` adds trades, equity and candles. */
-export const getBacktestV1 = async (req, res) => {
+export const getBacktestV1 = async (req: Request<Record<string, string>>, res: Response) => {
     const row = await loadRun(req, res);
     if (!row) return;
     const r = row.result;
@@ -439,7 +440,7 @@ export const getBacktestV1 = async (req, res) => {
 };
 
 /* GET /v1/backtests/:id/trades?page= — 20 per page. */
-export const getBacktestTradesV1 = async (req, res) => {
+export const getBacktestTradesV1 = async (req: Request<Record<string, string>>, res: Response) => {
     const row = await loadRun(req, res);
     if (!row) return;
     const trades = row.result?.trades ?? [];
@@ -499,7 +500,7 @@ export function monthlyReturns(curve: { time: string; equity: number }[], starti
 }
 
 /* GET /v1/backtests/:id/series?kind=equity|drawdown|monthly&points= */
-export const getBacktestSeriesV1 = async (req, res) => {
+export const getBacktestSeriesV1 = async (req: Request<Record<string, string>>, res: Response) => {
     const kind = String(req.query.kind ?? "equity");
     if (kind !== "equity" && kind !== "drawdown" && kind !== "monthly") return problem(req, res, 400, "bad_request", "Unknown series", 'kind must be "equity", "drawdown" or "monthly".');
     const row = await loadRun(req, res);
@@ -524,7 +525,7 @@ export const getBacktestSeriesV1 = async (req, res) => {
 const COMPARED_ASSUMPTIONS = ["engine_version", "data_version", "fill", "product", "sizing", "cost_profile", "slippage_bps", "data_source"] as const;
 
 /* POST /v1/backtests/compare — side-by-side metrics for 2–5 runs, and which assumptions differ. */
-export const compareBacktestsV1 = async (req, res) => {
+export const compareBacktestsV1 = async (req: Request<Record<string, string>>, res: Response) => {
     const ids: unknown = req.body?.run_ids;
     if (!Array.isArray(ids) || ids.length < 2 || ids.length > 5 || !ids.every((x) => typeof x === "string" && UUID.test(x))) {
         return problem(req, res, 400, "bad_request", "Pick 2 to 5 runs", "Send run_ids: an array of 2 to 5 run ids.");
@@ -544,14 +545,14 @@ export const compareBacktestsV1 = async (req, res) => {
 };
 
 /* DELETE /v1/backtests/:id */
-export const deleteBacktestV1 = async (req, res) => {
+export const deleteBacktestV1 = async (req: Request<Record<string, string>>, res: Response) => {
     if (!UUID.test(req.params.id)) return notFound(req, res, "Backtest");
     if (!(await deleteRun(req.user.authId, req.params.id))) return notFound(req, res, "Backtest");
     return res.status(204).end();
 };
 
 /* GET /v1/usage — credits left this period and what the plan allows. */
-export const getUsageV1 = async (req, res) => {
+export const getUsageV1 = async (req: Request<Record<string, string>>, res: Response) => {
     const userId: string = req.user.authId;
     const [usage, plan] = await Promise.all([usageFor(userId, clientIp(req)), planStatus(userId, clientIp(req))]);
     return res.json({

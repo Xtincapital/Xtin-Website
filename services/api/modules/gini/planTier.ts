@@ -7,6 +7,7 @@
 // `client_tier`-in-dev override here: the `/gini/chat` request body
 // (`{ message, history }`) never carries a client-reported tier at all, so
 // this is unconditionally server-authoritative in every environment.
+import type { Request, Response, NextFunction } from "express";
 import supabase from "../../supabase/index.js";
 
 type PlanTier = "free" | "pro";
@@ -52,7 +53,7 @@ export function invalidateGiniPlanTierCache(userId: string): void {
 /** Express guard for Gini Pro-only endpoints (Advanced Family Planning's
  * elder-care, education-plan and tax-optimization data): 403 +
  * `code: "PRO_REQUIRED"` unless `gini_pro_plans.valid_until` is in the future. */
-export async function requireGiniPro(req, res, next) {
+export async function requireGiniPro(req: Request<Record<string, string>>, res: Response, next: NextFunction) {
     const tier = await getGiniPlanTier(req.user?.authId);
     if (tier !== "pro") {
         return res.status(403).json({ error: "This is a Gini Pro feature. Upgrade to Pro to use it.", code: "PRO_REQUIRED" });

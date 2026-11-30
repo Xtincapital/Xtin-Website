@@ -1,4 +1,5 @@
 // controllers/user.controllers.js
+import type { Request, Response } from "express";
 import supabase from "../../supabase/index.js";
 import {
 	validateUserSignup,
@@ -46,7 +47,7 @@ const logSanitized = (req, route: string, fields: string[]) => {
 };
 
 // Signup controller - uses Supabase Auth
-const signup = async (req, res) => {
+const signup = async (req: Request<Record<string, string>>, res: Response) => {
 	const validation = validateUserSignup(req.body);
 	if (!validation.ok) {
 		logValidationFailure(req, "signup", validation.issues);
@@ -170,7 +171,7 @@ const signup = async (req, res) => {
 };
 
 // Login controller
-const login = async (req, res) => {
+const login = async (req: Request<Record<string, string>>, res: Response) => {
 	const validation = validateUserLogin(req.body);
 	if (!validation.ok) {
 		logValidationFailure(req, "login", validation.issues);
@@ -235,7 +236,7 @@ const login = async (req, res) => {
 };
 
 // Sync user data after OAuth login
-const syncUser = async (req, res) => {
+const syncUser = async (req: Request<Record<string, string>>, res: Response) => {
 	try {
 		// Get the authenticated user from Supabase using the token
 		const token = req.headers.authorization?.split(" ")[1];
@@ -316,7 +317,7 @@ const syncUser = async (req, res) => {
 };
 
 // Get user profile endpoint
-const getUserProfile = async (req, res) => {
+const getUserProfile = async (req: Request<Record<string, string>>, res: Response) => {
 	try {
 		// Get user from JWT token
 		const userId = req.user?.userId;
@@ -361,9 +362,9 @@ const getUserProfile = async (req, res) => {
 };
 
 // Update user profile
-const updateUserProfile = async (req, res) => {
+const updateUserProfile = async (req: Request<Record<string, string>>, res: Response) => {
 	try {
-		const userId = req.user.userId || req.user.id; // Use userId from custom users table
+		const userId = req.user.userId; // users.id, or the auth id when no profile row exists
 		const authId = req.user.authId; // Get the auth ID from the authenticated user
 		const { first_name, last_name, phone_number } = req.body;
 
@@ -441,7 +442,7 @@ const updateUserProfile = async (req, res) => {
  * call, which already worked correctly for the same reason (real
  * persisted browser session, not a headless one).
  */
-const logout = async (req, res) => {
+const logout = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const token = req.headers.authorization?.split(" ")[1];
 
@@ -476,7 +477,7 @@ const logout = async (req, res) => {
 
 // Permanently delete the signed-in user's account and data.
 // Body must be { confirm: "DELETE" } so a stray request can't do it.
-const deleteAccount = async (req, res) => {
+const deleteAccount = async (req: Request<Record<string, string>>, res: Response) => {
 	if (req.body?.confirm !== "DELETE") {
 		return res.status(HTTP_STATUS.BAD_REQUEST).json({ message: 'Type DELETE to confirm account deletion.' });
 	}

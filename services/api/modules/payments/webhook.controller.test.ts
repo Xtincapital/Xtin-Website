@@ -57,7 +57,7 @@ afterAll(() => {
 describe("handleRazorpayWebhook", () => {
     it("rejects deliveries with a bad signature without fulfilling anything", async () => {
         const res = response();
-        await handleRazorpayWebhook(delivery(paid, { signed: false }), res);
+        await handleRazorpayWebhook((delivery(paid, { signed: false }) as any), res as any);
         expect(res.statusCode).toBe(400);
         expect(fulfill).not.toHaveBeenCalled();
     });
@@ -65,7 +65,7 @@ describe("handleRazorpayWebhook", () => {
     it("refuses everything when no webhook secret is configured", async () => {
         delete process.env.RAZORPAY_WEBHOOK_SECRET;
         const res = response();
-        await handleRazorpayWebhook(delivery(paid), res);
+        await handleRazorpayWebhook((delivery(paid) as any), res as any);
         expect(res.statusCode).toBe(503);
         expect(fulfill).not.toHaveBeenCalled();
     });
@@ -73,14 +73,14 @@ describe("handleRazorpayWebhook", () => {
     it("fulfils order.paid using the signed order and payment entities", async () => {
         fulfill.mockResolvedValue({ alreadyFulfilled: false, product: "journal_pro_plan", result: {} });
         const res = response();
-        await handleRazorpayWebhook(delivery(paid), res);
+        await handleRazorpayWebhook((delivery(paid) as any), res as any);
         expect(res.statusCode).toBe(200);
         expect(fulfill).toHaveBeenCalledWith(expect.objectContaining({ orderId: "order_1", paymentId: "pay_1", source: "webhook" }));
     });
 
     it("acknowledges other events without acting on them", async () => {
         const res = response();
-        await handleRazorpayWebhook(delivery({ event: "payment.failed", payload: {} }), res);
+        await handleRazorpayWebhook((delivery({ event: "payment.failed", payload: {} }) as any), res as any);
         expect(res.statusCode).toBe(200);
         expect(fulfill).not.toHaveBeenCalled();
     });
@@ -91,12 +91,12 @@ describe("handleRazorpayWebhook", () => {
             payload: { payment: { entity: { id: "pay_1", amount: 29900, amount_refunded: amountRefunded } } },
         });
         let res = response();
-        await handleRazorpayWebhook(delivery(refund(10000)), res);
+        await handleRazorpayWebhook((delivery(refund(10000)) as any), res as any);
         expect(res.statusCode).toBe(200);
         expect(markRefunded).not.toHaveBeenCalled();
 
         res = response();
-        await handleRazorpayWebhook(delivery(refund(29900)), res);
+        await handleRazorpayWebhook((delivery(refund(29900)) as any), res as any);
         expect(res.statusCode).toBe(200);
         expect(markRefunded).toHaveBeenCalledWith("pay_1");
         expect(fulfill).not.toHaveBeenCalled();
@@ -105,14 +105,14 @@ describe("handleRazorpayWebhook", () => {
     it("returns 500 on transient failures so Razorpay redelivers", async () => {
         fulfill.mockRejectedValue(new FulfillmentError("db down", "grant_failed", 500, true));
         const res = response();
-        await handleRazorpayWebhook(delivery(paid), res);
+        await handleRazorpayWebhook((delivery(paid) as any), res as any);
         expect(res.statusCode).toBe(500);
     });
 
     it("returns 200 on permanent failures so Razorpay stops redelivering (logged for manual review)", async () => {
         fulfill.mockRejectedValue(new FulfillmentError("wrong amount", "amount_mismatch"));
         const res = response();
-        await handleRazorpayWebhook(delivery(paid), res);
+        await handleRazorpayWebhook((delivery(paid) as any), res as any);
         expect(res.statusCode).toBe(200);
         expect(res.payload).toMatchObject({ ok: false, code: "amount_mismatch" });
     });

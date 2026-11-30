@@ -1,5 +1,6 @@
 // The Claude connector end to end: an Express server running /api/v1 and the
 // MCP endpoint, driven by the official MCP SDK client like Claude would be.
+import type { Request, Response, NextFunction } from "express";
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from "vitest";
 import express from "express";
 import type { AddressInfo } from "node:net";
@@ -17,11 +18,11 @@ const verify = vi.hoisted(
 );
 vi.mock("../../middlewares/auth.js", () => ({
     verifyAccessToken: verify,
-    authenticate: async (req, res, next) => {
+    authenticate: async (req: Request<Record<string, string>>, res: Response, next: NextFunction) => {
         const m = /^Bearer (\S+)$/.exec(req.headers.authorization ?? "");
         const v = m ? await verify(m[1]) : null;
         if (!v || "error" in v) return res.status(401).json({ error: "Not authenticated" });
-        req.user = { authId: v.sub };
+        (req as any).user = { authId: v.sub };
         next();
     },
 }));
