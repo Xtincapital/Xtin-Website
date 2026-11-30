@@ -100,7 +100,7 @@ export async function startNewsletterJobInBackground({ source, edition }: { sour
 	return { started: true, timestamp: new Date().toISOString() };
 }
 
-async function checkNotBlocked(source) {
+async function checkNotBlocked(source: string) {
 	const check = await shouldAllowExecution();
 	if (check.allowed) return null;
 	console.log(`[NewsletterRunner] (${source}) skipped: ${check.reason}`);

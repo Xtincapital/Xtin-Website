@@ -66,11 +66,11 @@ import type { BacktestResult, Candle, EngineResult, StrategyDefinition } from ".
 const MAX_CANDLES = 100_000; // the engine runs on the event loop; keep one request bounded
 const MAX_WINDOW_DAYS = 365 * 25;
 
-const bad = (res, validation: { message: string; errors?: string[] }) =>
+const bad = (res: any, validation: { message: string; errors?: string[] }) =>
     res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.message, details: validation.errors });
 
 /** Best-effort client address. Behind Render/Cloudflare `req.ip` is the proxy, not the visitor. */
-export const clientIp = (req): string => {
+export const clientIp = (req: any): string => {
     const cf = req.get?.("cf-connecting-ip");
     if (cf) return String(cf).trim();
     const xff = req.get?.("x-forwarded-for");
@@ -80,11 +80,11 @@ export const clientIp = (req): string => {
 
 // Ids are Postgres UUIDs; anything else would surface as a 500 from the database.
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const notFound = (res, what: string) => res.status(HTTP_STATUS.NOT_FOUND).json({ error: `${what} not found` });
+const notFound = (res: any, what: string) => res.status(HTTP_STATUS.NOT_FOUND).json({ error: `${what} not found` });
 
-const proRequired = (res, err: ProRequiredError) => res.status(403).json({ error: err.message, code: "PRO_REQUIRED", feature: err.feature });
+const proRequired = (res: any, err: ProRequiredError) => res.status(403).json({ error: err.message, code: "PRO_REQUIRED", feature: err.feature });
 
-const serverError = (res, tag: string, err: unknown) => {
+const serverError = (res: any, tag: string, err: unknown) => {
     if (err instanceof BacktestTablesMissingError) {
         console.error(`[Backtest] ${err.message}`);
         return res.status(503).json({ error: "Backtest is being set up — please try again shortly.", code: "not_migrated" });

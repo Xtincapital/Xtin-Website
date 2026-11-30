@@ -63,7 +63,7 @@ try {
 	console.log();
 
 	// Generate HTML email
-	const generateHTML = (newsletter) => {
+	const generateHTML = (newsletter: any) => {
 		let html = `
 <!DOCTYPE html>
 <html lang="en">

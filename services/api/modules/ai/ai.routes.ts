@@ -26,7 +26,7 @@ router.post('/ai/chat', async (req, res) => {
     let conversationContext = '';
     if (conversationHistory.length > 0) {
       conversationContext = '## Previous Conversation:\n' + 
-        conversationHistory.slice(-4).map(h => `User: ${h.user}\nXtinAI: ${h.assistant}`).join('\n\n') + 
+        conversationHistory.slice(-4).map((h: any) => `User: ${h.user}\nXtinAI: ${h.assistant}`).join('\n\n') + 
         '\n\n---\n';
     }
 

@@ -32,7 +32,13 @@ const CLAUDE_MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-4-6';
 
 export const MARKETS = ['IN', 'US', 'GLOBAL'];
 
-const MARKET_META = {
+type MarketMeta = { label: string; audience: string; indices: string; currencySymbol: string; feeds: string[] };
+type EditionMeta = { label: string; tagline: string; sections: string[]; framing: string };
+/** A stored newsletter row: title plus heading_N / heading_N_subheading_M(_content) fields. */
+type NewsletterContent = { title: string; [field: string]: string };
+type Subscriber = { email?: string | null };
+
+const MARKET_META: Record<string, MarketMeta> = {
   IN: {
     label: 'India',
     audience: 'Indian retail investors',
@@ -74,7 +80,7 @@ const MARKET_META = {
   },
 };
 
-const EDITION_META = {
+const EDITION_META: Record<string, EditionMeta> = {
   pre_market: {
     label: 'Pre-Market Brief',
     tagline: 'Know before the bell',
@@ -107,7 +113,7 @@ const EDITION_META = {
   },
 };
 
-export function editionForISTHour(hour) {
+export function editionForISTHour(hour: number) {
   return hour < 12 ? 'pre_market' : 'post_market';
 }
 
@@ -146,17 +152,17 @@ function getNewsletterDateString() {
   });
 }
 
-function newsletterTitle(edition, market) {
+function newsletterTitle(edition: string, market: string) {
   return `${EDITION_META[edition].label} — ${MARKET_META[market].label} | ${getNewsletterDateString()}`;
 }
 
 /* ---------------- AI API with retry ---------------- */
 
-async function sleep(ms) {
+async function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function fetchWithRetry(url, options, maxRetries = 3) {
+async function fetchWithRetry(url: string, options: any, maxRetries = 3) {
   let lastError;
 
   for (let attempt = 0; attempt < maxRetries; attempt++) {
@@ -198,13 +204,13 @@ async function fetchWithRetry(url, options, maxRetries = 3) {
 
 /* ---------------- prompt (the quality bar) ---------------- */
 
-function generateNewsletterPrompt({ edition, market, headlines }) {
+function generateNewsletterPrompt({ edition, market, headlines }: { edition: string; market: string; headlines: Headline[] }) {
   const currentDate = getNewsletterDateString();
   const ed = EDITION_META[edition];
   const mk = MARKET_META[market];
 
   const headlineBlock = headlines.length
-    ? headlines.map((h, idx) => `${idx + 1}. ${h.title}${h.description ? ` — ${h.description.slice(0, 160)}` : ''}`).join('\n')
+    ? headlines.map((h: any, idx: any) => `${idx + 1}. ${h.title}${h.description ? ` — ${h.description.slice(0, 160)}` : ''}`).join('\n')
     : 'No live headlines available';
 
   const requiredKeys = ['title'];
@@ -246,7 +252,7 @@ Output requirements:
 - Each heading_i_subheading_j_content is 55-90 words following the reader promise.`;
 }
 
-function parseNewsletterResponse(responseText) {
+function parseNewsletterResponse(responseText: any) {
   try {
     let jsonText = responseText;
     if (responseText.includes('```json')) {
@@ -272,9 +278,9 @@ function parseNewsletterResponse(responseText) {
   }
 }
 
-function normalizeNewsletterData(partial = {}, { edition, market, headlines }) {
+function normalizeNewsletterData(partial: Record<string, unknown> = {}, { edition, market, headlines }: { edition: string; market: string; headlines: Headline[] }) {
   const base = createRssBackedNewsletter({ edition, market, headlines });
-  const normalized = { ...base };
+  const normalized: NewsletterContent = { ...base };
 
   if (partial && typeof partial === 'object') {
     for (const [key, value] of Object.entries(partial)) {
@@ -352,7 +358,7 @@ function parseRssItems(xmlText = '') {
   return items;
 }
 
-async function fetchMarketHeadlines(market, limit = 25) {
+async function fetchMarketHeadlines(market: string, limit = 25) {
   const all: { title: string; description: string }[] = [];
   const feeds = MARKET_META[market]?.feeds || MARKET_META.IN.feeds;
 
@@ -402,7 +408,7 @@ function createRssBackedNewsletter({ edition, market, headlines = [] as Headline
       description: String(h.description || '').trim(),
     }));
 
-  const fallback = {
+  const fallback: NewsletterContent = {
     title: newsletterTitle(edition, market),
   };
 
@@ -429,7 +435,7 @@ function createRssBackedNewsletter({ edition, market, headlines = [] as Headline
   return fallback;
 }
 
-function isLowQualityFallbackContent(newsletter) {
+function isLowQualityFallbackContent(newsletter: any) {
   const probes = [
     newsletter?.heading_1_subheading_1_content,
     newsletter?.heading_2_subheading_1_content,
@@ -447,7 +453,7 @@ function isLowQualityFallbackContent(newsletter) {
 }
 
 function createFallbackNewsletter() {
-  const fallback = {
+  const fallback: NewsletterContent = {
     title: `Indian Finance Newsletter - ${getNewsletterDateString()}`,
   };
 
@@ -466,7 +472,7 @@ function createFallbackNewsletter() {
 
 /* ---------------- persistence ---------------- */
 
-async function saveNewsletterToSupabase(content, { edition, market }: { edition?: string; market?: string } = {}) {
+async function saveNewsletterToSupabase(content: any, { edition, market }: { edition?: string; market?: string } = {}) {
   const data: Record<string, any> = {
     created_at: new Date().toISOString(),
     title: content.title || 'Xtin Market Newsletter',
@@ -553,8 +559,8 @@ export async function generateNewsletter({ edition, market }: { edition?: string
     const data: any = await response.json();
     const content = Array.isArray(data?.content)
       ? data.content
-          .filter((item) => item?.type === 'text' && item?.text)
-          .map((item) => item.text)
+          .filter((item: any) => item?.type === 'text' && item?.text)
+          .map((item: any) => item.text)
           .join('\n')
       : null;
 
@@ -584,7 +590,7 @@ export async function generateNewsletter({ edition, market }: { edition?: string
 
 /* ---------------- email HTML ---------------- */
 
-export const generateNewsletterHTML = (newsletter) => {
+export const generateNewsletterHTML = (newsletter: any) => {
   const title = newsletter.title || 'Xtin Market Newsletter';
   const edition = newsletter.edition ? EDITION_META[newsletter.edition] : null;
   const market = newsletter.market ? MARKET_META[newsletter.market] : null;
@@ -715,7 +721,7 @@ export const generateNewsletterHTML = (newsletter) => {
 
 /* ---------------- subscriber targeting ---------------- */
 
-async function readProEmailSet() {
+async function readProEmailSet(): Promise<Set<string>> {
   try {
     const { data, error } = await supabase
       .from('newsletter_pro_plans')
@@ -739,7 +745,7 @@ async function readProEmailSet() {
  *  • Free  → IN post_market only (the free daily wrap).
  *  • Pro   → both editions of every market. There is no per-market choice.
  */
-function eligibleEmails({ subscribers, proSet, edition, market }) {
+function eligibleEmails({ subscribers, proSet, edition, market }: { subscribers: Subscriber[]; proSet: Set<string>; edition: string; market: string }) {
   const emails: string[] = [];
   for (const s of subscribers) {
     const email = String(s.email || '').trim();
@@ -767,7 +773,7 @@ export const generateAndSendNewsletter = async ({ edition: requested }: { editio
       readProEmailSet(),
     ]);
 
-    const summary = { edition, markets: {}, totalSent: 0, totalFailed: 0 };
+    const summary: { edition: string; markets: Record<string, Record<string, unknown>>; totalSent: number; totalFailed: number } = { edition, markets: {}, totalSent: 0, totalFailed: 0 };
 
     for (const market of MARKETS) {
       // Skip markets nobody would receive (saves AI calls until Pro users exist).

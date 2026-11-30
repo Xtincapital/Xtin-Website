@@ -1,14 +1,14 @@
 // Helper function to analyze trades
-export function analyzeTrades(trades) {
+export function analyzeTrades(trades: any) {
   const totalTrades = trades.length;
-  const winningTrades = trades.filter(t => t.pnl > 0);
-  const losingTrades = trades.filter(t => t.pnl < 0);
+  const winningTrades = trades.filter((t: any) => t.pnl > 0);
+  const losingTrades = trades.filter((t: any) => t.pnl < 0);
 
-  const totalPnL = trades.reduce((sum, t) => sum + t.pnl, 0);
+  const totalPnL = trades.reduce((sum: any, t: any) => sum + t.pnl, 0);
   const winRate = (winningTrades.length / totalTrades) * 100;
 
-  const avgWin = winningTrades.length > 0 ? winningTrades.reduce((sum, t) => sum + t.pnl, 0) / winningTrades.length : 0;
-  const avgLoss = losingTrades.length > 0 ? Math.abs(losingTrades.reduce((sum, t) => sum + t.pnl, 0) / losingTrades.length) : 0;
+  const avgWin = winningTrades.length > 0 ? winningTrades.reduce((sum: any, t: any) => sum + t.pnl, 0) / winningTrades.length : 0;
+  const avgLoss = losingTrades.length > 0 ? Math.abs(losingTrades.reduce((sum: any, t: any) => sum + t.pnl, 0) / losingTrades.length) : 0;
 
   const profitFactor = avgLoss > 0 ? (avgWin * winningTrades.length) / (avgLoss * losingTrades.length) : (winningTrades.length > 0 ? 999 : 0);
   const expectancy = (winRate/100 * avgWin) - ((100-winRate)/100 * avgLoss);
@@ -27,7 +27,7 @@ export function analyzeTrades(trades) {
 // Helper function to identify issues
 type TradeIssue = { issue: string; severity: string; metric: unknown; fix: string };
 
-export function identifyIssues(analysis) {
+export function identifyIssues(analysis: any) {
   const issues: TradeIssue[] = [];
 
   if (analysis.win_rate < 50) {

@@ -26,14 +26,14 @@ const cache: { list: { data: any[] | null; fetchedAt: number }; posts: Map<strin
 };
 
 // Strip the Substack origin and keep only the canonical slug.
-const slugFromCanonical = (url) => {
+const slugFromCanonical = (url: string) => {
 	if (!url) return null;
 	const match = url.match(/\/p\/([^/?#]+)/);
 	return match ? match[1] : null;
 };
 
 // Trim the normalized fields we expose to the client (archive list view).
-const normalizeListItem = (post) => ({
+const normalizeListItem = (post: any) => ({
 	id: post.id,
 	slug: post.slug || slugFromCanonical(post.canonical_url),
 	title: post.title,

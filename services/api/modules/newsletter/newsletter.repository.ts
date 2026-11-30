@@ -15,7 +15,7 @@ const getNewsletters = async () => {
 	}
 };
 
-const getNewsletterById = async (id) => {
+const getNewsletterById = async (id: string) => {
 	try {
 		const { data, error } = await supabase
 			.from('newsletters')
@@ -31,7 +31,7 @@ const getNewsletterById = async (id) => {
 	}
 };
 
-const createNewsletter = async (newsletter) => {
+const createNewsletter = async (newsletter: any) => {
 	try {
 		const { data, error } = await supabase
 			.from('newsletters')
@@ -62,7 +62,7 @@ const getIndianFinanceNewsletters = async () => {
 	}
 };
 
-const getIndianFinanceNewsletterById = async (id) => {
+const getIndianFinanceNewsletterById = async (id: string) => {
 	try {
 		const { data, error } = await supabase
 			.from('indian_finance_newsletter')
@@ -78,7 +78,7 @@ const getIndianFinanceNewsletterById = async (id) => {
 	}
 };
 
-const createIndianFinanceNewsletter = async (newsletter) => {
+const createIndianFinanceNewsletter = async (newsletter: any) => {
 	try {
 		const { data, error } = await supabase
 			.from('indian_finance_newsletter')

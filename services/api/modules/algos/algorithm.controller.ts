@@ -17,6 +17,7 @@ import { getAlgorithmSubscriptionsByUserId, upsertAlgorithmSubscription } from "
 import { upsertEntitlement } from "../auth/entitlement.repository.js";
 import { buyerNotes, fulfillRazorpayOrder, FulfillmentError, registerFulfiller, requireCatalogAmount, sendFulfillmentError, type Fulfiller } from "../payments/fulfillment.js";
 import { priceOrderOrRespond } from "../coupons/coupons.service.js";
+import { lookup } from "../../utils/lookup.js";
 
 // Server-authoritative pricing catalogue.
 // Current strategies first; the legacy entries below stay so that subscriptions
@@ -82,7 +83,7 @@ export const createAlgoOrder = async (req: Request<Record<string, string>>, res:
         }
 
         const { algo_name, plan_type, tradingview_username, phone_number } = validation.data;
-        const plan = ALGO_PLANS[algo_name];
+        const plan = lookup(ALGO_PLANS, algo_name);
         if (!plan) {
             return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: "Invalid algorithm" });
         }
@@ -163,7 +164,7 @@ export const createAlgoOrder = async (req: Request<Record<string, string>>, res:
  * from the order's notes, never from the request body. Called by
  * modules/payments/fulfillment.ts from the verify endpoint and the webhook. */
 export const fulfillAlgoSubscription: Fulfiller = async ({ order, payment, notes, user, extras }) => {
-    const plan = ALGO_PLANS[notes.algo_name];
+    const plan = lookup(ALGO_PLANS, notes.algo_name);
     if (!plan) throw new FulfillmentError(`Unknown algorithm "${notes.algo_name}"`, "invalid_order");
     if (order.currency !== plan.currency) throw new FulfillmentError(`Algo plans are ${plan.currency}-only`, "amount_mismatch");
     requireCatalogAmount(order, plan.amount);
@@ -241,7 +242,7 @@ export const devActivateAlgoPlan = async (req: Request<Record<string, string>>, 
     }
 
     const { algo_name, plan_type, tradingview_username, phone_number } = req.body || {};
-    const plan = ALGO_PLANS[algo_name];
+    const plan = lookup(ALGO_PLANS, algo_name);
     if (!plan) {
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: "Invalid algorithm" });
     }

@@ -51,16 +51,16 @@ const MAX_CANDLES = 100_000;
 export const TRADES_PAGE_SIZE = 20;
 const BARS_PER_DAY: Record<string, number> = { "1m": 375, "5m": 75, "15m": 25, "1h": 7, "1d": 1 };
 
-const channelOf = (req): MeterRow["channel"] => {
+const channelOf = (req: any): MeterRow["channel"] => {
     const c = String(req.get?.("x-xtin-channel") ?? "").toLowerCase();
     return c === "web" || c === "mcp" ? c : "api";
 };
 
 const isSpecObject = (d: unknown): d is Record<string, unknown> => Boolean(d && typeof d === "object" && "spec_version" in (d as object));
 
-const notFound = (req, res, what: string) => problem(req, res, 404, "not_found", `${what} not found`, `No ${what.toLowerCase()} with that id belongs to your account.`);
+const notFound = (req: any, res: any, what: string) => problem(req, res, 404, "not_found", `${what} not found`, `No ${what.toLowerCase()} with that id belongs to your account.`);
 
-const invalidSpec = (req, res, errors: string[]) =>
+const invalidSpec = (req: any, res: any, errors: string[]) =>
     problem(req, res, 422, "invalid_spec", "The strategy spec isn't valid", errors.length === 1 ? errors[0] : `${errors.length} problems — see errors.`, { errors });
 
 // ── instruments, spec validation, templates ─────────────────────────────────
@@ -163,7 +163,7 @@ export const getStrategyVersionV1 = async (req: Request<Record<string, string>>,
 };
 
 /** Body → normalised spec: `spec` (Spec v1), or `definition` (a chat/legacy definition, converted). */
-function specFromBody(body, name: string | undefined): { spec: Spec; hash: string; warnings: string[] } | { errors: string[] } {
+function specFromBody(body: any, name: string | undefined): { spec: Spec; hash: string; warnings: string[] } | { errors: string[] } {
     let input = body?.spec;
     if (!input && body?.definition) {
         try {
@@ -177,7 +177,7 @@ function specFromBody(body, name: string | undefined): { spec: Spec; hash: strin
     return "errors" in n ? { errors: n.errors } : { spec: n.spec, hash: n.hash, warnings: n.warnings };
 }
 
-const nameOf = (body) => (typeof body?.name === "string" && body.name.trim() ? body.name.trim().slice(0, 160) : undefined);
+const nameOf = (body: any) => (typeof body?.name === "string" && body.name.trim() ? body.name.trim().slice(0, 160) : undefined);
 
 /* POST /v1/strategies — save a new strategy as version 1. */
 export const createStrategyV1 = async (req: Request<Record<string, string>>, res: Response) => {
@@ -390,7 +390,7 @@ export const createBacktestV1 = async (req: Request<Record<string, string>>, res
     return res.status(201).json(runSummary(row));
 };
 
-const loadRun = async (req, res): Promise<RunRow | null> => {
+const loadRun = async (req: any, res: any): Promise<RunRow | null> => {
     if (!UUID.test(req.params.id)) {
         notFound(req, res, "Backtest");
         return null;

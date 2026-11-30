@@ -188,7 +188,7 @@ export async function previewCoupon(opts: { rawCode: unknown; product: string; a
 }
 
 /** Shared error response for coupon failures. Returns true when it handled `err`. */
-export const sendCouponError = (res, err: unknown) => {
+export const sendCouponError = (res: any, err: unknown) => {
     if (err instanceof CouponError) {
         res.status(err.status).json({ error: err.message, code: err.code, coupon_error: true });
         return true;
@@ -202,8 +202,8 @@ export const sendCouponError = (res, err: unknown) => {
  * the caller just returns. Otherwise returns the amount and notes to order with.
  */
 export async function priceOrderOrRespond(
-    req,
-    res,
+    req: any,
+    res: any,
     opts: { product: string; amount: number; currency: string; notes: Record<string, string> }
 ): Promise<{ amount: number; notes: Record<string, string> } | null> {
     try {

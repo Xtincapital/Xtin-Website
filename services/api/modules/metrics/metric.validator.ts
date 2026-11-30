@@ -24,7 +24,7 @@ const metricSchema = z.object({
 		.describe("Average latency in ms"),
 });
 
-const validateMetricSchema = (metric) => {
+const validateMetricSchema = (metric: any) => {
 	const trimmedMetric = trimStrings(metric);
 	const result = metricSchema.safeParse(trimmedMetric);
 	if (!result.success) {

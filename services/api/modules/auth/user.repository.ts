@@ -1,6 +1,6 @@
 import supabase from "../../supabase/index.js";
 
-const saveUser = async (userData) => {
+const saveUser = async (userData: any) => {
 	try {
 		console.log('Attempting to save user:', userData);
 		// First, try to find existing user by auth_id
@@ -58,7 +58,7 @@ const saveUser = async (userData) => {
 	}
 };
 
-const getUserById = async (id) => {
+const getUserById = async (id: string) => {
     try {
         const { data, error } = await supabase
             .from('users')
@@ -93,7 +93,7 @@ const getUserById = async (id) => {
     }
 };
 
-const getUserByAuthId = async (authId) => {
+const getUserByAuthId = async (authId: string) => {
     try {
         const { data, error } = await supabase
             .from('users')
@@ -114,7 +114,7 @@ const getUserByAuthId = async (authId) => {
     }
 };
 
-const getUserByEmail = async (email) => {
+const getUserByEmail = async (email: string) => {
     try {
         const { data, error } = await supabase
             .from('users')
@@ -135,7 +135,7 @@ const getUserByEmail = async (email) => {
     }
 };
 
-const checkUserExists = async (email) => {
+const checkUserExists = async (email: string) => {
     try {
         const user = await getUserByEmail(email);
         return user;
@@ -145,7 +145,7 @@ const checkUserExists = async (email) => {
     }
 };
 
-const signUpWithSupabaseAuth = ({ email, password, first_name, last_name, phone_number }) =>
+const signUpWithSupabaseAuth = ({ email, password, first_name, last_name, phone_number }: { email: string; password: string; first_name: string; last_name: string; phone_number?: string }) =>
     supabase.auth.signUp({
         email,
         password,
@@ -154,19 +154,19 @@ const signUpWithSupabaseAuth = ({ email, password, first_name, last_name, phone_
         },
     });
 
-const signInWithSupabaseAuth = ({ email, password }) =>
+const signInWithSupabaseAuth = ({ email, password }: { email: string; password: string }) =>
     supabase.auth.signInWithPassword({ email, password });
 
-const getSupabaseAuthUser = (token) => supabase.auth.getUser(token);
+const getSupabaseAuthUser = (token: string) => supabase.auth.getUser(token);
 
-const getUserProfileById = (userId) =>
+const getUserProfileById = (userId: string) =>
     supabase
         .from('users')
         .select('id, email, first_name, last_name, phone_number, created_at')
         .eq('id', userId)
         .single();
 
-const updateUserProfileById = (userId, updateData) =>
+const updateUserProfileById = (userId: string, updateData: any) =>
     supabase
         .from('users')
         .update(updateData)

@@ -1,6 +1,6 @@
 import supabase from "../supabase/index.js";
 
-const uploadBufferToSupabase = async ({ filename, buffer, contentType, bucket = 'uploads' }) => {
+const uploadBufferToSupabase = async ({ filename, buffer, contentType, bucket = 'uploads' }: { filename: string; buffer: Buffer | Uint8Array; contentType?: string; bucket?: string }) => {
 	try {
 		// Generate a unique filename to avoid conflicts
 		const fileExt = filename.split('.').pop();
@@ -30,7 +30,7 @@ const uploadBufferToSupabase = async ({ filename, buffer, contentType, bucket = 
 	}
 };
 
-const deleteFromSupabase = async (filePath, bucket = 'uploads') => {
+const deleteFromSupabase = async (filePath: any, bucket = 'uploads') => {
 	try {
 		const { error } = await supabase.storage
 			.from(bucket)
@@ -44,7 +44,7 @@ const deleteFromSupabase = async (filePath, bucket = 'uploads') => {
 	}
 };
 
-const getPublicUrl = (filePath, bucket = 'uploads') => {
+const getPublicUrl = (filePath: any, bucket = 'uploads') => {
 	const { data } = supabase.storage
 		.from(bucket)
 		.getPublicUrl(filePath);

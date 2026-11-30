@@ -5,8 +5,7 @@
     "moduleResolution": "NodeNext",
     "lib": ["ES2022"],
     "types": ["node"],
-    "strict": true,
-    "noImplicitAny": false
+    "strict": true
   },
   "include": ["**/*.ts"],
   "exclude": ["node_modules", "data"]

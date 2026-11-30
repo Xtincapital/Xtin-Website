@@ -34,7 +34,7 @@ const htmlToText = (html = '') =>
     .replace(/\s+/g, ' ')
     .trim();
 
-const buildUnsubscribeHeaders = (to) => {
+const buildUnsubscribeHeaders = (to: string) => {
   const supportEmail = process.env.EMAIL_REPLY_TO || process.env.EMAIL_USER || 'support@xtincapital.com';
   const backendUrl = process.env.BACKEND_URL || '';
   const unsubscribeMailto = `<mailto:${supportEmail}?subject=Unsubscribe%20${encodeURIComponent(to)}>`;
@@ -61,7 +61,7 @@ const buildUnsubscribeHeaders = (to) => {
 export const emailProvider = () =>
   process.env.RESEND_API_KEY ? 'resend' : process.env.BREVO_API_KEY ? 'brevo' : useSmtp && smtpTransporter ? 'smtp' : null;
 
-const postJson = async (url, headers, body) => {
+const postJson = async (url: string, headers: any, body: any) => {
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...headers },
@@ -78,7 +78,7 @@ const postJson = async (url, headers, body) => {
 /**
  * Send one email through the configured provider. Throws on failure.
  */
-export const sendEmail = async (to, subject, html) => {
+export const sendEmail = async (to: string, subject: string, html: string) => {
   const text = htmlToText(html);
   const fromAddress = process.env.EMAIL_FROM || process.env.EMAIL_USER || 'noreply@xtincapital.com';
   const fromName = process.env.EMAIL_FROM_NAME || 'Xtin Capital';
@@ -117,7 +117,7 @@ export const sendEmail = async (to, subject, html) => {
 /**
  * Send email to multiple recipients with rate limiting
  */
-export const sendEmailToAll = async (emails, subject, html) => {
+export const sendEmailToAll = async (emails: any, subject: string, html: string) => {
   console.log(`[Email Service] Starting to send ${emails.length} emails...`);
   let successCount = 0;
   let failCount = 0;

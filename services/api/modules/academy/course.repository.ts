@@ -15,7 +15,7 @@ const availableCourses = async () => {
 	}
 };
 
-const purchasedCourses = async (userId) => {
+const purchasedCourses = async (userId: string | undefined) => {
 	try {
 		// First get purchase IDs
 		const { data: purchases, error: purchaseError } = await supabase
@@ -53,7 +53,7 @@ const purchasedCourses = async (userId) => {
 	}
 };
 
-const purchasedCourseById = async (userId, courseId) => {
+const purchasedCourseById = async (userId: string | undefined, courseId: string) => {
 	try {
 		// Check if user has purchased this course
 		const { data: purchase, error: purchaseError } = await supabase
@@ -91,12 +91,12 @@ const purchasedCourseById = async (userId, courseId) => {
 };
 
 const purchaseCourseById = async (
-	userId,
-	courseId,
-	transactionId,
-	pricePaid,
-	paymentMethod,
-	purchasedAt
+	userId: string | undefined,
+	courseId: string,
+	transactionId: string,
+	pricePaid: any,
+	paymentMethod: any,
+	purchasedAt: any
 ) => {
 	try {
 		const { data, error } = await supabase

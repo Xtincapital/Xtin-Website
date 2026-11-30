@@ -19,7 +19,7 @@ const algoVerifySchema = z.object({
     phone_number: z.string().optional(),
 });
 
-export const validateAlgoOrder = (input) => {
+export const validateAlgoOrder = (input: any) => {
     const trimmed = trimStrings(input);
     const result = algoOrderSchema.safeParse(trimmed);
     if (!result.success) {
@@ -29,7 +29,7 @@ export const validateAlgoOrder = (input) => {
     return { data: result.data, message: "Validation successful" };
 };
 
-export const validateAlgoVerify = (input) => {
+export const validateAlgoVerify = (input: any) => {
     const trimmed = trimStrings(input);
     const result = algoVerifySchema.safeParse(trimmed);
     if (!result.success) {

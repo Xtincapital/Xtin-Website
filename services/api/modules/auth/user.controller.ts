@@ -23,12 +23,12 @@ import {
 // Client IP, for log lines only. Render sits behind a proxy and the app
 // doesn't set `trust proxy`, so req.ip would be the proxy's address. Never
 // use this for an access decision: the header can be set by the client.
-const clientIp = (req) =>
+const clientIp = (req: any) =>
 	(req.headers["x-forwarded-for"] as string | undefined)?.split(",")[0]?.trim() || req.ip;
 
 // Structured log line for monitoring. Records which fields failed and why,
 // never the submitted values (no passwords, emails or names in logs).
-const logValidationFailure = (req, route: string, issues: ValidationIssue[]) => {
+const logValidationFailure = (req: any, route: string, issues: ValidationIssue[]) => {
 	console.warn("[AuthValidation] rejected", JSON.stringify({
 		route,
 		ip: clientIp(req),
@@ -37,7 +37,7 @@ const logValidationFailure = (req, route: string, issues: ValidationIssue[]) => 
 	}));
 };
 
-const logSanitized = (req, route: string, fields: string[]) => {
+const logSanitized = (req: any, route: string, fields: string[]) => {
 	if (fields.length === 0) return;
 	console.warn("[AuthValidation] sanitized", JSON.stringify({
 		route,

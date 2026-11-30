@@ -24,7 +24,7 @@ function builder(table: string) {
 }
 
 vi.mock("../../supabase/index.js", () => ({ default: { rpc, from: (t: string) => builder(t) } }));
-vi.mock("../../middlewares/auth.js", () => ({ authenticate: (_req, _res, next) => next() }));
+vi.mock("../../middlewares/auth.js", () => ({ authenticate: (_req: any, _res: any, next: any) => next() }));
 
 const { describePurchase, issueReceipt, listMyReceipts, getMyReceiptByOrder } = await import("./receipts.js");
 

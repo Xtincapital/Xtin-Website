@@ -14,7 +14,7 @@ const fmtWait = (s: number) => (s < 90 ? `${s} second${s === 1 ? "" : "s"}` : `$
  * @param action  what the user is doing, for the message ("running backtests")
  * @param keyOf   who to count — defaults to the signed-in user, else `ipOf(req)`
  */
-export const rateLimit = (bucket: string, windows: Window[], action: string, ipOf: (req) => string = (req) => req.ip || "unknown") => {
+export const rateLimit = (bucket: string, windows: Window[], action: string, ipOf: (req: any) => string = (req) => req.ip || "unknown") => {
     const longest = Math.max(...windows.map((w) => w.seconds)) * 1000;
     return (req: Request<Record<string, string>>, res: Response, next: NextFunction) => {
         const now = Date.now();

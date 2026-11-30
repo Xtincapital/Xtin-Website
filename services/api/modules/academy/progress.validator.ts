@@ -6,7 +6,7 @@ const lessonProgressSchema = z.object({
 	lesson_slug: z.string().min(1, "Lesson slug is required"),
 });
 
-const validateLessonProgress = (input) => {
+const validateLessonProgress = (input: any) => {
 	const trimmed = trimStrings(input);
 	const result = lessonProgressSchema.safeParse(trimmed);
 	if (!result.success) {

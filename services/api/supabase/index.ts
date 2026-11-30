@@ -25,7 +25,7 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey, {
  * Replaces the inline `createClient` calls that used to be duplicated in
  * middlewares/auth.mjs and controllers/user.controller.mjs.
  */
-export function userClientFromToken(token) {
+export function userClientFromToken(token: string) {
   const supabaseAnonKey = process.env.SUPABASE_ANON_KEY
 
   if (!supabaseUrl || !supabaseAnonKey) {

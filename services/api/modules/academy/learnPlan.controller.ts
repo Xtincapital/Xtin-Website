@@ -16,6 +16,7 @@ import { getLearnPlanByUserId, upsertLearnPlan } from "./learnPlan.repository.js
 import { upsertEntitlement } from "../auth/entitlement.repository.js";
 import { buyerNotes, fulfillRazorpayOrder, FulfillmentError, registerFulfiller, requireCatalogAmount, sendFulfillmentError, type Fulfiller } from "../payments/fulfillment.js";
 import { priceOrderOrRespond } from "../coupons/coupons.service.js";
+import { lookup } from "../../utils/lookup.js";
 
 // Regional charm price points in the smallest unit (paise / cents).
 // Kept in sync with Client/src/lib/learnPlan.js LEARN_PRICING.
@@ -70,7 +71,7 @@ export const getLearnPlan = async (req: Request<Record<string, string>>, res: Re
 export const createLearnOrder = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const { plan_id: planId, currency: reqCurrency, region } = req.body || {};
-        const plan = LEARN_PLANS[planId];
+        const plan = lookup(LEARN_PLANS, planId);
         if (!plan) {
             return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: "Invalid plan" });
         }
@@ -84,7 +85,11 @@ export const createLearnOrder = async (req: Request<Record<string, string>>, res
 
         let currency = String(reqCurrency || "INR").toUpperCase();
         if (!SUPPORTED_CURRENCIES.includes(currency)) currency = "INR";
-        const amount = plan.amounts[currency];
+        const amount = lookup(plan.amounts, currency);
+        if (amount === undefined) {
+            console.error(`[LearnPlan] No ${currency} price for ${plan.id}`);
+            return res.status(500).json({ error: "This plan has no price in that currency" });
+        }
 
         const auth = Buffer.from(
             `${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`
@@ -141,10 +146,10 @@ export const createLearnOrder = async (req: Request<Record<string, string>>, res
  * from the verify endpoint and the webhook. */
 export const fulfillLearnPro: Fulfiller = async ({ order, payment, notes, user, extras }) => {
     const planId = notes.planId;
-    const plan = LEARN_PLANS[planId];
+    const plan = lookup(LEARN_PLANS, planId);
     if (!plan) throw new FulfillmentError(`Unknown Learn plan "${planId}"`, "invalid_order");
     const currency = String(order.currency || "INR").toUpperCase();
-    requireCatalogAmount(order, plan.amounts[currency]);
+    requireCatalogAmount(order, lookup(plan.amounts, currency));
 
     return persistLearnPlan({
         user,

@@ -9,7 +9,7 @@ const contactFormSchema = z.object({
 	message: z.string().min(10, "Message must be at least 10 characters"),
 });
 
-const validateContactForm = (input) => {
+const validateContactForm = (input: any) => {
 	const trimmed = trimStrings(input);
 	const result = contactFormSchema.safeParse(trimmed);
 	if (!result.success) {

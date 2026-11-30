@@ -9,7 +9,7 @@ const subscriptionSchema = z.object({
 	markets: z.string().max(40).optional(),
 });
 
-const validateSubscription = (input) => {
+const validateSubscription = (input: any) => {
 	const trimmed = trimStrings(input);
 	const result = subscriptionSchema.safeParse(trimmed);
 	if (!result.success) {

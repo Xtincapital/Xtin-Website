@@ -28,7 +28,7 @@ const checkMetricExists = async () => {
 	}
 };
 
-const createMetric = async (metric) => {
+const createMetric = async (metric: any) => {
 	try {
 		const { data, error } = await supabase
 			.from('home_page_metrics')
@@ -44,7 +44,7 @@ const createMetric = async (metric) => {
 	}
 };
 
-const updateMetric = async (metric) => {
+const updateMetric = async (metric: any) => {
 	try {
 		const { data, error } = await supabase
 			.from('home_page_metrics')

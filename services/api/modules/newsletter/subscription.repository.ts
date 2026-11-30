@@ -14,7 +14,7 @@ const readSubscribers = async () => {
 	}
 };
 
-const createSubscriber = async (subscriber) => {
+const createSubscriber = async (subscriber: any) => {
 	try {
 		let { data, error } = await supabase
 			.from('newsletter_subscribers')
@@ -41,7 +41,7 @@ const createSubscriber = async (subscriber) => {
 	}
 };
 
-const updateSubscriberMarkets = async (email, markets) => {
+const updateSubscriberMarkets = async (email: string, markets: any) => {
 	const { data, error } = await supabase
 		.from('newsletter_subscribers')
 		.update({ markets })
@@ -52,7 +52,7 @@ const updateSubscriberMarkets = async (email, markets) => {
 	return data;
 };
 
-const getSubscriberByEmail = async (email) => {
+const getSubscriberByEmail = async (email: string) => {
 	const { data, error } = await supabase
 		.from('newsletter_subscribers')
 		.select('*')
@@ -62,7 +62,7 @@ const getSubscriberByEmail = async (email) => {
 	return data;
 };
 
-const deleteSubscriber = async (email) => {
+const deleteSubscriber = async (email: string) => {
 	try {
 		const { data, error } = await supabase
 			.from('newsletter_subscribers')

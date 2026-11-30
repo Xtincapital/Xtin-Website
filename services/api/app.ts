@@ -101,7 +101,7 @@ const allowedOrigins = [
 ];
 
 app.use(cors({
-	origin: function(origin, callback) {
+	origin: function(origin: any, callback: any) {
 		// Allow requests with no origin (mobile apps, curl, etc.)
 		if (!origin || allowedOrigins.includes(origin)) {
 			callback(null, true);

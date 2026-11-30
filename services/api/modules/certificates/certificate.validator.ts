@@ -3,7 +3,7 @@ import { z } from 'zod';
 /**
  * Validate the generation of a new certificate (admin-only)
  */
-export const validateGenerateCertificate = (data) => {
+export const validateGenerateCertificate = (data: any) => {
   const schema = z.object({
     intern_name: z
       .string()
@@ -52,7 +52,7 @@ export const validateGenerateCertificate = (data) => {
 /**
  * Validate certificate ID parameter
  */
-export const validateCertificateId = (certificateId) => {
+export const validateCertificateId = (certificateId: string) => {
   const schema = z
     .string()
     .regex(/^XC-\d{4}-[A-Z0-9]{5}$/, 'Invalid certificate ID format (e.g., XC-2026-A8F9K)');

@@ -98,7 +98,7 @@ export function parseCouponPatch(body: Record<string, unknown>): Partial<CouponR
     return patch;
 }
 
-const fail = (res, status: number, error: string) => res.status(status).json({ error });
+const fail = (res: any, status: number, error: string) => res.status(status).json({ error });
 
 const router = Router();
 

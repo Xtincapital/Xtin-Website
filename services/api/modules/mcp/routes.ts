@@ -26,7 +26,7 @@ export type McpRouterOptions = {
     apiBase?: () => string;
     verify?: Verify;
     /** Public URL of the MCP endpoint (MCP_PUBLIC_URL), else derived from the request. */
-    mcpUrl?: (req) => string;
+    mcpUrl?: (req: any) => string;
     siteUrl?: () => string;
     authorizationServer?: () => string;
 };
@@ -37,19 +37,19 @@ const ALLOWED_ORIGINS = [/^https:\/\/(www\.)?claude\.(ai|com)$/, /^https:\/\/(ww
 const defaults = {
     apiBase: () => process.env.INTERNAL_API_URL || `http://127.0.0.1:${process.env.PORT || 5000}/api/v1`,
     // Behind Render's proxy req.protocol is "http"; set MCP_PUBLIC_URL in production.
-    mcpUrl: (req) => process.env.MCP_PUBLIC_URL || `${String(req.get("x-forwarded-proto") ?? req.protocol).split(",")[0]}://${req.get("host")}/mcp`,
+    mcpUrl: (req: any) => process.env.MCP_PUBLIC_URL || `${String(req.get("x-forwarded-proto") ?? req.protocol).split(",")[0]}://${req.get("host")}/mcp`,
     siteUrl: () => process.env.SITE_URL || "https://www.xtincapital.com",
     authorizationServer: () => process.env.MCP_AUTHORIZATION_SERVER || `${String(process.env.SUPABASE_URL ?? "").replace(/\/$/, "")}/auth/v1`,
 };
 
 type McpRequest = import("express").Request & { user?: { authId: string }; mcpToken?: string };
 
-const jsonRpcError = (res, status: number, code: number, message: string) => res.status(status).json({ jsonrpc: "2.0", error: { code, message }, id: null });
+const jsonRpcError = (res: any, status: number, code: number, message: string) => res.status(status).json({ jsonrpc: "2.0", error: { code, message }, id: null });
 
 export function mcpRouter(options: McpRouterOptions = {}) {
     const o = { ...defaults, verify: verifyAccessToken as Verify, ...options };
     const router = Router();
-    const metadataUrl = (req) => {
+    const metadataUrl = (req: any) => {
         const mcp = new URL(o.mcpUrl(req));
         return `${mcp.origin}/.well-known/oauth-protected-resource${mcp.pathname}`;
     };

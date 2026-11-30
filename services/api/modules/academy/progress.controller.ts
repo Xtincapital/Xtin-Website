@@ -19,7 +19,7 @@ const CERTIFICATE_MODULES = [
     { module_slug: "stock-market", total_lessons: 7 },
 ];
 
-const buildLearnCompletionSummary = async (userId) => {
+const buildLearnCompletionSummary = async (userId: string) => {
     const certificateModuleSlugs = CERTIFICATE_MODULES.map((module) => module.module_slug);
 
     const { data, error } = await getProgressForModules(userId, certificateModuleSlugs);
@@ -157,7 +157,7 @@ const getUserProgress = async (req: Request<Record<string, string>>, res: Respon
         }
 
         // Group by module
-        const progressByModule = data.reduce((acc, item) => {
+        const progressByModule = data.reduce((acc: Record<string, { lesson_slug: string; completed_at: string }[]>, item) => {
             if (!acc[item.module_slug]) {
                 acc[item.module_slug] = [];
             }

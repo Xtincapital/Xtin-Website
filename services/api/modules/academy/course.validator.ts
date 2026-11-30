@@ -10,7 +10,7 @@ const purchaseCourseSchema = z.object({
 	}),
 });
 
-const validatePurchaseCourse = (input) => {
+const validatePurchaseCourse = (input: any) => {
 	const trimmed = trimStrings(input);
 	const result = purchaseCourseSchema.safeParse(trimmed);
 	if (!result.success) {

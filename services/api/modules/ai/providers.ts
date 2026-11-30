@@ -87,8 +87,8 @@ export async function generateAITextWithMeta({ messages, maxTokens = 400, temper
 
     return {
       text: data.content
-        .filter((block) => block.type === 'text')
-        .map((block) => block.text)
+        .filter((block: any) => block.type === 'text')
+        .map((block: any) => block.text)
         .join('\n')
         .trim(),
       stopReason: data.stop_reason,

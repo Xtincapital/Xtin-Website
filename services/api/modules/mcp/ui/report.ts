@@ -195,7 +195,7 @@ app.ontoolresult = (params) => {
     const r = params.structuredContent as Run | undefined;
     if (!r?.run_id) {
         $("title").textContent = "This backtest didn't run";
-        const text = params.content?.find((c) => c.type === "text");
+        const text = params.content?.find((c: any) => c.type === "text");
         $("rules").textContent = text && "text" in text ? String(text.text) : "";
         return;
     }

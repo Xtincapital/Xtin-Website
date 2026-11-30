@@ -337,7 +337,7 @@ export async function grantWithoutPayment(opts: {
 }
 
 /** Shared error response for verify endpoints. Returns true when it handled `err`. */
-export const sendFulfillmentError = (res, err: unknown, tag: string) => {
+export const sendFulfillmentError = (res: any, err: unknown, tag: string) => {
     if (!(err instanceof FulfillmentError)) return false;
     console.error(`[${tag}] fulfilment failed (${err.code}):`, err.message);
     res.status(err.status).json({ error: err.message, code: err.code });

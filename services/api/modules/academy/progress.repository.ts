@@ -1,6 +1,6 @@
 import supabase from "../../supabase/index.js";
 
-const getProgressForModules = (userId, moduleSlugs) =>
+const getProgressForModules = (userId: string, moduleSlugs: any) =>
 	supabase
 		.from("user_lesson_progress")
 		.select("module_slug, lesson_slug, completed_at")
@@ -8,7 +8,7 @@ const getProgressForModules = (userId, moduleSlugs) =>
 		.in("module_slug", moduleSlugs)
 		.order("completed_at", { ascending: false });
 
-const upsertLessonProgress = (userId, moduleSlug, lessonSlug) =>
+const upsertLessonProgress = (userId: string, moduleSlug: string, lessonSlug: string) =>
 	supabase
 		.from("user_lesson_progress")
 		.upsert({
@@ -21,14 +21,14 @@ const upsertLessonProgress = (userId, moduleSlug, lessonSlug) =>
 		})
 		.select();
 
-const getAllProgressForUser = (userId) =>
+const getAllProgressForUser = (userId: string) =>
 	supabase
 		.from("user_lesson_progress")
 		.select("module_slug, lesson_slug, completed_at")
 		.eq("user_id", userId)
 		.order("completed_at", { ascending: false });
 
-const getProgressForModule = (userId, moduleSlug) =>
+const getProgressForModule = (userId: string, moduleSlug: string) =>
 	supabase
 		.from("user_lesson_progress")
 		.select("lesson_slug, completed_at")
@@ -36,7 +36,7 @@ const getProgressForModule = (userId, moduleSlug) =>
 		.eq("module_slug", moduleSlug)
 		.order("completed_at", { ascending: false });
 
-const getLessonProgress = (userId, moduleSlug, lessonSlug) =>
+const getLessonProgress = (userId: string, moduleSlug: string, lessonSlug: string) =>
 	supabase
 		.from("user_lesson_progress")
 		.select("completed_at")

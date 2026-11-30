@@ -1,7 +1,7 @@
 import { XTIN_KNOWLEDGE } from './knowledge.js';
 
 // Analyze user query to determine appropriate response style
-export function analyzeQueryIntent(query, history) {
+export function analyzeQueryIntent(query: string, history: any) {
   const q = query.toLowerCase().trim();
   const historyLength = history?.length || 0;
   
@@ -72,7 +72,7 @@ export function analyzeQueryIntent(query, history) {
 }
 
 // Build adaptive system prompt based on XtinAI identity
-export function buildXtinAISystemPrompt(queryIntent) {
+export function buildXtinAISystemPrompt(queryIntent: any) {
   const { depth, returning } = queryIntent;
   const K = XTIN_KNOWLEDGE; // Shorthand for deep product knowledge
   

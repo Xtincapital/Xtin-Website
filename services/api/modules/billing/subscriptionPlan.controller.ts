@@ -309,12 +309,12 @@ export const getUserSubscriptionPlans = async (req: Request<Record<string, strin
 
         // Compute aggregate subscription flags
         const isBundleActive = activeBundles.some(b => b.plan_id === 'ultimate-pass');
-        const hasAlgo = isBundleActive || activeAlgos.length > 0 || activeBundles.some(b => b.products?.some(p => String(p).toLowerCase().includes('algo')));
-        const hasGini = isBundleActive || hasProduct("gini") || activeBundles.some(b => b.products?.some(p => String(p).toLowerCase().includes('gini')));
-        const hasFunda = isBundleActive || hasProduct("fundakamental") || activeBundles.some(b => b.products?.some(p => String(p).toLowerCase().includes('funda')));
-        const hasJournal = isBundleActive || hasProduct("journal") || activeBundles.some(b => b.products?.some(p => String(p).toLowerCase().includes('journal')));
-        const hasLearn = isBundleActive || activeLearn.length > 0 || activeBundles.some(b => b.products?.some(p => String(p).toLowerCase().includes('learn')));
-        const hasNews = isBundleActive || activeNews.length > 0 || activeBundles.some(b => b.products?.some(p => String(p).toLowerCase().includes('news')));
+        const hasAlgo = isBundleActive || activeAlgos.length > 0 || activeBundles.some(b => b.products?.some((p: any) => String(p).toLowerCase().includes('algo')));
+        const hasGini = isBundleActive || hasProduct("gini") || activeBundles.some(b => b.products?.some((p: any) => String(p).toLowerCase().includes('gini')));
+        const hasFunda = isBundleActive || hasProduct("fundakamental") || activeBundles.some(b => b.products?.some((p: any) => String(p).toLowerCase().includes('funda')));
+        const hasJournal = isBundleActive || hasProduct("journal") || activeBundles.some(b => b.products?.some((p: any) => String(p).toLowerCase().includes('journal')));
+        const hasLearn = isBundleActive || activeLearn.length > 0 || activeBundles.some(b => b.products?.some((p: any) => String(p).toLowerCase().includes('learn')));
+        const hasNews = isBundleActive || activeNews.length > 0 || activeBundles.some(b => b.products?.some((p: any) => String(p).toLowerCase().includes('news')));
 
         const userSubscriptions = {
             algos: hasAlgo,

@@ -9,7 +9,7 @@ export const PROBLEM_BASE = "https://www.xtincapital.com/problems/";
 export type ProblemExtras = Record<string, unknown>;
 
 /** Send an RFC 9457 problem. `code` becomes the type URI and a machine-readable `code` member. */
-export function problem(req, res, status: number, code: string, title: string, detail?: string, extras: ProblemExtras = {}) {
+export function problem(req: any, res: any, status: number, code: string, title: string, detail?: string, extras: ProblemExtras = {}) {
     res.status(status);
     res.type("application/problem+json");
     return res.send(
@@ -59,7 +59,7 @@ const STATUS_TITLE: Record<number, string> = {
 };
 
 /** Wrap an async handler so a thrown error becomes a problem response, never an HTML 500. */
-export const handle = (fn) => async (req: Request<Record<string, string>>, res: Response, next: NextFunction) => {
+export const handle = (fn: any) => async (req: Request<Record<string, string>>, res: Response, next: NextFunction) => {
     try {
         await fn(req, res, next);
     } catch (err) {

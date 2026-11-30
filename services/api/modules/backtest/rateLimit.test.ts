@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { rateLimit, _resetRateLimits } from "./rateLimit.js";
 
-const call = (mw, req) => {
+const call = (mw: any, req: any) => {
     const res: any = { statusCode: 200, headers: {} as Record<string, string> };
     res.status = (c: number) => ((res.statusCode = c), res);
     res.json = (b: unknown) => ((res.body = b), res);

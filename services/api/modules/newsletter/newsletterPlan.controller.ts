@@ -26,6 +26,7 @@ import {
 import { upsertEntitlement } from "../auth/entitlement.repository.js";
 import { buyerNotes, fulfillRazorpayOrder, FulfillmentError, registerFulfiller, requireCatalogAmount, sendFulfillmentError, type Fulfiller } from "../payments/fulfillment.js";
 import { priceOrderOrRespond } from "../coupons/coupons.service.js";
+import { lookup } from "../../utils/lookup.js";
 
 // Regional charm price points in the smallest unit (paise / cents).
 // Kept in sync with Client/src/lib/newsletterPlan.js NEWSLETTER_PRICING.
@@ -51,7 +52,7 @@ const VALID_MARKETS = ["IN", "US", "GLOBAL"];
 const razorpayConfigured = () =>
     Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
 
-function sanitizeMarkets(raw) {
+function sanitizeMarkets(raw: any) {
     const parts = String(raw || "")
         .split(",")
         .map((p) => p.trim().toUpperCase())
@@ -88,7 +89,7 @@ export const getNewsletterPlan = async (req: Request<Record<string, string>>, re
 export const createNewsletterOrder = async (req: Request<Record<string, string>>, res: Response) => {
     try {
         const { plan_id: planId, currency: reqCurrency, region } = req.body || {};
-        const plan = NEWSLETTER_PLANS[planId];
+        const plan = lookup(NEWSLETTER_PLANS, planId);
         if (!plan) {
             return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: "Invalid plan" });
         }
@@ -102,7 +103,11 @@ export const createNewsletterOrder = async (req: Request<Record<string, string>>
 
         let currency = String(reqCurrency || "INR").toUpperCase();
         if (!SUPPORTED_CURRENCIES.includes(currency)) currency = "INR";
-        const amount = plan.amounts[currency];
+        const amount = lookup(plan.amounts, currency);
+        if (amount === undefined) {
+            console.error(`[NewsletterPlan] No ${currency} price for ${plan.id}`);
+            return res.status(500).json({ error: "This plan has no price in that currency" });
+        }
 
         const auth = Buffer.from(
             `${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`
@@ -160,10 +165,10 @@ export const createNewsletterOrder = async (req: Request<Record<string, string>>
  * modules/payments/fulfillment.ts from the verify endpoint and the webhook. */
 export const fulfillNewsletterPro: Fulfiller = async ({ order, payment, notes, user, extras }) => {
     const planId = notes.planId;
-    const plan = NEWSLETTER_PLANS[planId];
+    const plan = lookup(NEWSLETTER_PLANS, planId);
     if (!plan) throw new FulfillmentError(`Unknown Newsletter plan "${planId}"`, "invalid_order");
     const currency = String(order.currency || "INR").toUpperCase();
-    requireCatalogAmount(order, plan.amounts[currency]);
+    requireCatalogAmount(order, lookup(plan.amounts, currency));
 
     return persistNewsletterPlan({
         user,

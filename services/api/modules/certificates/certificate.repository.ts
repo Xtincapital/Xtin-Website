@@ -1,20 +1,20 @@
 import supabase from '../../supabase/index.js';
 
-const getCertificateStatusById = (certificateId) =>
+const getCertificateStatusById = (certificateId: string) =>
   supabase
     .from('intern_certificates')
     .select('certificate_id, intern_name, is_revoked')
     .eq('certificate_id', certificateId)
     .single();
 
-const getCertificateById = (certificateId) =>
+const getCertificateById = (certificateId: string) =>
   supabase
     .from('intern_certificates')
     .select('*')
     .eq('certificate_id', certificateId)
     .maybeSingle();
 
-const touchLastVerifiedAt = (certificateId) =>
+const touchLastVerifiedAt = (certificateId: string) =>
   supabase
     .from('intern_certificates')
     .update({ last_verified_at: new Date().toISOString() })
@@ -22,14 +22,14 @@ const touchLastVerifiedAt = (certificateId) =>
 
 const generateCertificateIdRpc = () => supabase.rpc('generate_certificate_id');
 
-const insertCertificate = (record) =>
+const insertCertificate = (record: any) =>
   supabase
     .from('intern_certificates')
     .insert([record])
     .select('*')
     .single();
 
-const listCertificates = ({ revoked, search, offset, limitNum }) => {
+const listCertificates = ({ revoked, search, offset, limitNum }: { revoked?: unknown; search?: unknown; offset: number; limitNum: number }) => {
   let query = supabase
     .from('intern_certificates')
     .select('*', { count: 'exact' });
@@ -49,7 +49,7 @@ const listCertificates = ({ revoked, search, offset, limitNum }) => {
     .range(offset, offset + limitNum - 1);
 };
 
-const revokeCertificateById = (certificateId) =>
+const revokeCertificateById = (certificateId: string) =>
   supabase
     .from('intern_certificates')
     .update({ is_revoked: true })
@@ -57,7 +57,7 @@ const revokeCertificateById = (certificateId) =>
     .select('*')
     .single();
 
-const findCertificateIdCandidate = (candidateId) =>
+const findCertificateIdCandidate = (candidateId: string) =>
   supabase
     .from('intern_certificates')
     .select('certificate_id')
