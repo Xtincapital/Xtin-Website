@@ -66,7 +66,7 @@ const SEO = ({
     document.title = fullTitle;
 
     // Helper function to update or create meta tags
-    const setMetaTag = (name, content, isProperty = false) => {
+    const setMetaTag = (name: string, content: any, isProperty = false) => {
       if (!content) return;
       
       const attribute = isProperty ? 'property' : 'name';
@@ -83,7 +83,7 @@ const SEO = ({
     };
 
     // Helper function to update or create link tags
-    const setLinkTag = (rel, href) => {
+    const setLinkTag = (rel: any, href: any) => {
       if (!href) return;
       
       let link = document.querySelector(`link[rel="${rel}"]`);
@@ -263,10 +263,10 @@ export const RouteMetaFallback = () => {
  * Generate BreadcrumbList structured data
  * @param {Array} items - Array of {name, url} objects
  */
-export const generateBreadcrumbData = (items) => ({
+export const generateBreadcrumbData = (items: any) => ({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
-  'itemListElement': items.map((item, index) => ({
+  'itemListElement': items.map((item: any, index: number) => ({
     '@type': 'ListItem',
     'position': index + 1,
     'name': item.name,
@@ -278,7 +278,7 @@ export const generateBreadcrumbData = (items) => ({
  * Generate Article structured data for blog/learn pages
  * @param {Object} article - Article details
  */
-export const generateArticleData = (article) => ({
+export const generateArticleData = (article: any) => ({
   '@context': 'https://schema.org',
   '@type': 'Article',
   'headline': article.title,
@@ -306,7 +306,7 @@ export const generateArticleData = (article) => ({
  * Generate SoftwareApplication structured data for tools
  * @param {Object} tool - Tool details
  */
-export const generateToolData = (tool) => ({
+export const generateToolData = (tool: any) => ({
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
   'name': tool.name,
@@ -328,10 +328,10 @@ export const generateToolData = (tool) => ({
  * Generate FAQPage structured data
  * @param {Array} faqs - Array of {question, answer} objects
  */
-export const generateFAQData = (faqs) => ({
+export const generateFAQData = (faqs: any) => ({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  'mainEntity': faqs.map(faq => ({
+  'mainEntity': faqs.map((faq: any) => ({
     '@type': 'Question',
     'name': faq.question,
     'acceptedAnswer': {
@@ -345,7 +345,7 @@ export const generateFAQData = (faqs) => ({
  * Generate Course structured data for learning content
  * @param {Object} course - Course details
  */
-export const generateCourseData = (course) => ({
+export const generateCourseData = (course: any) => ({
   '@context': 'https://schema.org',
   '@type': 'Course',
   'name': course.name,

@@ -67,7 +67,7 @@ const RealEstateCalculator = () => {
 
   // Advanced assumptions (kept as strings so fields can be cleared while typing).
   const [showAdvanced, setShowAdvanced] = useState(false);
-  const [adv, setAdv] = useState({
+  const [adv, setAdv] = useState<Record<string, string>>({
     years: String(DEFAULT_ASSUMPTIONS.years),
     growth: "", // blank = location benchmark + infrastructure
     rentIncrease: String(DEFAULT_ASSUMPTIONS.rentIncreasePct),
@@ -78,7 +78,7 @@ const RealEstateCalculator = () => {
     fdRate: String(DEFAULT_ASSUMPTIONS.fdRatePct),
     taxSlab: String(DEFAULT_ASSUMPTIONS.taxSlabPct),
   });
-  const setAdvField = (key: keyof typeof adv) => (e) => setAdv((prev) => ({ ...prev, [key]: e.target.value }));
+  const setAdvField = (key: keyof typeof adv) => (e: any) => setAdv((prev) => ({ ...prev, [key]: e.target.value }));
 
   // Calculated Results — a snapshot, so charts do not change until Calculate is pressed again.
   const [results, setResults] = useState<Snapshot | null>(null);
@@ -91,7 +91,7 @@ const RealEstateCalculator = () => {
   });
 
   // Parse number from formatted string
-  const parseNumber = (str) => {
+  const parseNumber = (str: any) => {
     if (!str) return 0;
     return parseFloat(str.toString().replace(/,/g, "")) || 0;
   };
@@ -102,12 +102,12 @@ const RealEstateCalculator = () => {
   };
 
   // Format number with Indian locale
-  const formatNumber = (num) => {
+  const formatNumber = (num: any) => {
     return num.toLocaleString(numLocale);
   };
 
   // Format currency
-  const formatCurrency = (num) => {
+  const formatCurrency = (num: any) => {
     const sign = num < 0 ? "-" : "";
     const n = Math.abs(num);
     if (sym === "₹") {
@@ -751,10 +751,10 @@ const RealEstateCalculator = () => {
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {[
-                    ['Gross rental yield (good / avoid)', (b) => `${b.yieldGood}%+ / <${b.yieldAvoid}%`],
-                    ['Price-to-rent (good / avoid)', (b) => `≤${b.ptrGood} / >${b.ptrAvoid}`],
-                    ['Typical price growth', (b) => `${b.growth}% a year`],
-                    ['Days to sell (good / avoid)', (b) => `<${b.daysGood} / >${b.daysAvoid}`],
+                    ['Gross rental yield (good / avoid)', (b: any) => `${b.yieldGood}%+ / <${b.yieldAvoid}%`],
+                    ['Price-to-rent (good / avoid)', (b: any) => `≤${b.ptrGood} / >${b.ptrAvoid}`],
+                    ['Typical price growth', (b: any) => `${b.growth}% a year`],
+                    ['Days to sell (good / avoid)', (b: any) => `<${b.daysGood} / >${b.daysAvoid}`],
                   ].map(([label, fmt], idx) => (
                     <tr key={label as string} className={idx % 2 ? 'bg-gray-50' : ''}>
                       <td className="px-4 py-3 font-medium">{label as string}</td>

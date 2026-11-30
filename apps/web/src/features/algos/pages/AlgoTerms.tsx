@@ -7,7 +7,7 @@ import { COMPANY } from '../../../constants/company';
 import { LegalHeader } from '../../marketing/components/PageArt';
 import { Scale } from 'lucide-react';
 
-const Section = ({ title, children }) => (
+const Section = ({ title, children }: any) => (
   <section className="space-y-4">
     <h3 className="text-xl font-semibold text-gray-900">{title}</h3>
     <div className="text-gray-700 leading-7 space-y-3">{children}</div>

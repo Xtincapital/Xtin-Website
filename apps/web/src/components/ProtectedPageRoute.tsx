@@ -8,7 +8,7 @@ import SignInModal from './SignInModal';
  * Shows a sign-in modal when accessing these pages while not logged in
  * After successful login, user is redirected to the intended page
  */
-const ProtectedPageRoute = ({ children }) => {
+const ProtectedPageRoute = ({ children }: any) => {
   const { user, loading } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();

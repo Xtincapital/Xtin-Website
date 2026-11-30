@@ -38,7 +38,7 @@ const SWPCalculator = () => {
   const [showInfo, setShowInfo] = useState(false);
   const [chartType, setChartType] = useState("line"); // 'line' or 'pie'
 
-  const formatNumber = (value) => {
+  const formatNumber = (value: any) => {
     const num = parseInt(value, 10);
     return isNaN(num) ? "0" : num.toLocaleString(numLocale);
   };

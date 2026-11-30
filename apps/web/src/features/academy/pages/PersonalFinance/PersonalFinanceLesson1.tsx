@@ -17,17 +17,17 @@ import {
 
 const PersonalFinanceLesson1 = () => {
   const navigate = useNavigate();
-  const [quizAnswers, setQuizAnswers] = useState({});
-  const [showResults, setShowResults] = useState({});
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, any>>({});
+  const [showResults, setShowResults] = useState<Record<string, any>>({});
 
   // Completion is recorded by LessonProgressTracker once the lesson is read to the end.
 
-  const handleAnswer = (questionId, selectedOption, _correctAnswer) => {
+  const handleAnswer = (questionId: string | number, selectedOption: any, _correctAnswer: any) => {
     setQuizAnswers(prev => ({ ...prev, [questionId]: selectedOption }));
     setShowResults(prev => ({ ...prev, [questionId]: true }));
   };
 
-  const QuizQuestion = ({ id, question, options, correctAnswer, explanation }) => {
+  const QuizQuestion = ({ id, question, options, correctAnswer, explanation }: any) => {
     const answered = showResults[id];
     const userAnswer = quizAnswers[id];
     const isCorrect = userAnswer === correctAnswer;
@@ -36,7 +36,7 @@ const PersonalFinanceLesson1 = () => {
       <div className="rounded-2xl p-6 border border-brand-line shadow-sm bg-brand-soft">
         <p className="font-semibold text-gray-900 mb-4 text-lg">{question}</p>
         <div className="space-y-3">
-          {options.map((option, index) => {
+          {options.map((option: any, index: number) => {
             const optionLetter = String.fromCharCode(65 + index);
             const isSelected = userAnswer === optionLetter;
             const isCorrectOption = correctAnswer === optionLetter;

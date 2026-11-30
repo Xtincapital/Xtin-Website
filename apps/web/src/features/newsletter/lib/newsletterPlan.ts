@@ -35,7 +35,7 @@ export const EDITIONS = [
 
 // Regional charm price points (whole units). In sync with the server catalogue
 // in backend/controllers/newsletterPlan.controller.mjs.
-export const NEWSLETTER_PRICING = {
+const NEWSLETTER_PRICING_DEF = {
   IN:     { currency: 'INR', symbol: '₹', monthly: 149,  yearly: 999,   upi: true,
             perDay: '₹2.7', anchor: 'A single market-research subscription in India runs ₹12,000–₹50,000 a year.' },
   US:     { currency: 'USD', symbol: '$', monthly: 3.99, yearly: 29.99,
@@ -51,6 +51,7 @@ export const NEWSLETTER_PRICING = {
   GLOBAL: { currency: 'USD', symbol: '$', monthly: 3.99, yearly: 29.99,
             perDay: '8¢', anchor: 'Most market newsletters charge $150–$500 a year for one market.' },
 };
+export const NEWSLETTER_PRICING: Record<string, (typeof NEWSLETTER_PRICING_DEF)[keyof typeof NEWSLETTER_PRICING_DEF]> = NEWSLETTER_PRICING_DEF;
 
 export function newsletterPricing() {
   const code = getRegion() || 'IN';
@@ -61,7 +62,7 @@ export function newsletterPricing() {
  * Format a price using Intl.NumberFormat for canonical locale-aware output.
  * Falls back to simple symbol+number if the formatter throws.
  */
-export function formatNewsletterPrice(amount, pricing = newsletterPricing()) {
+export function formatNewsletterPrice(amount: number, pricing = newsletterPricing()) {
   const n = Number(amount) || 0;
   try {
     const cfg = CURRENCY_LOCALE_MAP[pricing.currency] || { locale: 'en-US', currency: pricing.currency };
@@ -79,7 +80,7 @@ export function formatNewsletterPrice(amount, pricing = newsletterPricing()) {
 }
 
 /** Currency code → Intl locale mapping for proper formatting */
-const CURRENCY_LOCALE_MAP = {
+const CURRENCY_LOCALE_MAP_DEF = {
   INR: { locale: 'en-IN', currency: 'INR' },
   USD: { locale: 'en-US', currency: 'USD' },
   GBP: { locale: 'en-GB', currency: 'GBP' },
@@ -87,6 +88,7 @@ const CURRENCY_LOCALE_MAP = {
   AED: { locale: 'en-AE', currency: 'AED' },
   SGD: { locale: 'en-SG', currency: 'SGD' },
 };
+const CURRENCY_LOCALE_MAP: Record<string, (typeof CURRENCY_LOCALE_MAP_DEF)[keyof typeof CURRENCY_LOCALE_MAP_DEF]> = CURRENCY_LOCALE_MAP_DEF;
 
 /* ---------- plan state ---------- */
 
@@ -97,7 +99,7 @@ function readPlan() {
   catch { return null; }
 }
 
-function writePlan(plan) {
+function writePlan(plan: Record<string, unknown> | null) {
   try {
     if (plan) localStorage.setItem(PLAN_KEY, JSON.stringify(plan));
     else localStorage.removeItem(PLAN_KEY);
@@ -110,7 +112,7 @@ function notify() {
   try { window.dispatchEvent(new CustomEvent('xtin:newsletter-plan-changed')); } catch { /* ignore */ }
 }
 
-export function subscribeNewsletterPlan(cb) {
+export function subscribeNewsletterPlan(cb: any) {
   subscribers.add(cb);
   return () => subscribers.delete(cb);
 }
@@ -132,7 +134,7 @@ export function isNewsletterPro() {
 }
 
 /** Cache a server-verified plan locally (server stays authoritative). */
-export function setNewsletterPlanFromServer(record) {
+export function setNewsletterPlanFromServer(record: any) {
   if (!record || !record.plan_id) { writePlan(null); return; }
   writePlan({
     tier: 'pro',
@@ -142,7 +144,7 @@ export function setNewsletterPlanFromServer(record) {
     activatedAt: record.activated_at,
     markets: record.markets || 'IN',
   });
-  if (record.markets) saveMarketPref(record.markets.split(',').map((m) => m.trim()).filter(Boolean));
+  if (record.markets) saveMarketPref(record.markets.split(',').map((m: any) => m.trim()).filter(Boolean));
 }
 
 /* ---------- market preference (local mirror of the server value) ---------- */
@@ -153,12 +155,12 @@ export function getMarketPref() {
     if (raw) return JSON.parse(raw);
   } catch { /* ignore */ }
   const plan = readPlan();
-  if (plan?.markets) return plan.markets.split(',').map((m) => m.trim()).filter(Boolean);
+  if (plan?.markets) return plan.markets.split(',').map((m: any) => m.trim()).filter(Boolean);
   return ['IN'];
 }
 
-export function saveMarketPref(list) {
-  const valid = (list || []).filter((m) => MARKETS.some((x) => x.id === m));
+export function saveMarketPref(list: any) {
+  const valid = (list || []).filter((m: any) => MARKETS.some((x) => x.id === m));
   const final = valid.length ? Array.from(new Set(valid)) : ['IN'];
   try { localStorage.setItem(MARKETS_KEY, JSON.stringify(final)); } catch { /* ignore */ }
   notify();
@@ -168,7 +170,7 @@ export function saveMarketPref(list) {
 /* ---------- archive gating ---------- */
 
 /** Free users see the newest FREE_ARCHIVE_LIMIT editions; Pro sees all. */
-export function visibleArchiveCount(total) {
+export function visibleArchiveCount(total: any) {
   if (isNewsletterPro()) return total;
   return Math.min(total, FREE_ARCHIVE_LIMIT);
 }

@@ -26,7 +26,7 @@ class LearnPlanService {
   }
 
   /** Resolves to the order, or to { free: true, order_id, record } when a coupon made it free (already activated). */
-  async createOrder(planId, couponCode = null) {
+  async createOrder(planId: string, couponCode = null) {
     const res = await authService.makeAuthenticatedRequest(`${BACKEND_URL}/api/learn/order`, {
       method: 'POST',
       body: JSON.stringify({
@@ -46,7 +46,7 @@ class LearnPlanService {
     return data.data;
   }
 
-  async verifyPayment(payload) {
+  async verifyPayment(payload: any) {
     const res = await authService.makeAuthenticatedRequest(`${BACKEND_URL}/api/learn/verify`, {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -64,7 +64,7 @@ class LearnPlanService {
    * refuses in production / when Razorpay is configured). Keeps the full
    * server → Supabase → client loop testable without payment keys.
    */
-  async devActivate(planId) {
+  async devActivate(planId: string) {
     const res = await authService.makeAuthenticatedRequest(`${BACKEND_URL}/api/learn/dev-activate`, {
       method: 'POST',
       body: JSON.stringify({

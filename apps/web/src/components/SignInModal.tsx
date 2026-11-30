@@ -23,7 +23,7 @@ const SignInModal = ({ isOpen, onClose, onSuccess, targetToolPath, headline, des
 
   if (!isOpen) return null;
 
-  const handleChange = (e) => {
+  const handleChange = (e: any) => {
     const { name, value, type, checked } = e.target;
     setFormData(prev => ({
       ...prev,
@@ -31,7 +31,7 @@ const SignInModal = ({ isOpen, onClose, onSuccess, targetToolPath, headline, des
     }));
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: any) => {
     e.preventDefault();
     setIsLoading(true);
     setError('');
@@ -70,7 +70,7 @@ const SignInModal = ({ isOpen, onClose, onSuccess, targetToolPath, headline, des
     }
   };
 
-  const handleBackdropClick = (e) => {
+  const handleBackdropClick = (e: any) => {
     if (e.target === e.currentTarget) {
       onClose();
     }

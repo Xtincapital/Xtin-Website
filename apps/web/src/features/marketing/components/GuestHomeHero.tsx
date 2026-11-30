@@ -110,7 +110,7 @@ const modules: {
 
 const ORBIT_R = 39; // dashed orbit radius (cards are centered on this ring)
 
-const EcosystemDiagram = ({ hoveredNode, setHoveredNode, mounted }) => (
+const EcosystemDiagram = ({ hoveredNode, setHoveredNode, mounted }: any) => (
   <motion.div
     className="relative w-[330px] h-[330px] min-[420px]:w-[390px] min-[420px]:h-[390px] sm:w-[560px] sm:h-[560px] md:w-[640px] md:h-[640px] xl:w-[700px] xl:h-[700px] max-w-[94vw] max-h-[94vw]"
     initial={{ opacity: 0, scale: 0.92 }}

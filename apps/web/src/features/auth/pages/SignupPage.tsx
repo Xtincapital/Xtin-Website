@@ -27,7 +27,7 @@ const SignupPage = () => {
 	const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 	const [showVerifyModal, setShowVerifyModal] = useState(false);
 
-	const handleChange = (e) => {
+	const handleChange = (e: any) => {
 		const { name, value, type, checked } = e.target;
 		setFormData(prev => ({
 			...prev,
@@ -35,7 +35,7 @@ const SignupPage = () => {
 		}));
 	};
 
-	const validatePassword = (password) => {
+	const validatePassword = (password: any) => {
 		const errors: any[] = [];
 		if (password.length < 8) {
 			errors.push("at least 8 characters");
@@ -55,7 +55,7 @@ const SignupPage = () => {
 		return errors;
 	};
 
-	const handleSubmit = async (e) => {
+	const handleSubmit = async (e: any) => {
 		e.preventDefault();
 		setIsLoading(true);
 		setError("");

@@ -115,7 +115,7 @@ const Icons = {
 
 const PCLesson1 = () => {
   const navigate = useNavigate();
-  const [quizAnswers, setQuizAnswers] = useState({});
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, any>>({});
   const [showResults, setShowResults] = useState(false);
 
   const quizQuestions = [
@@ -169,7 +169,7 @@ const PCLesson1 = () => {
     }
   ];
 
-  const handleQuizAnswer = (qId, aIdx) => {
+  const handleQuizAnswer = (qId: string | number, aIdx: number) => {
     if (!showResults) {
       setQuizAnswers(prev => ({ ...prev, [qId]: aIdx }));
     }

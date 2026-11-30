@@ -7,7 +7,7 @@ import QRCodeGenerator from './QRCodeGenerator';
  *   certificateId  - The certificate ID to generate QR for
  *   onClose        - Callback when modal is closed
  */
-const CertificateQRModal = ({ certificateId, onClose }) => {
+const CertificateQRModal = ({ certificateId, onClose }: any) => {
   if (!certificateId) return null;
 
   return (

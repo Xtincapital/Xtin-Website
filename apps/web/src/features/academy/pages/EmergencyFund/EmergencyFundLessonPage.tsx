@@ -14,7 +14,7 @@ function CalculatorSafeIcon({ className = "w-6 h-6" }) {
 
 const icons = [ShieldIcon, LightbulbIcon, CalculatorSafeIcon, TargetIcon, WalletIcon, BankIcon, CoinsIcon, KeyIcon, WarningIcon, PiggyBankIcon, WalletIcon, BankIcon, TargetIcon, DocumentCheckIcon, CheckCircleIcon];
 
-const EmergencyFundLessonPage = ({ lessonNumber }) => (
+const EmergencyFundLessonPage = ({ lessonNumber }: any) => (
   <StudyLesson lessons={emergencyFundLessons} lessonNumber={lessonNumber} moduleId="emergency-fund" icons={icons} />
 );
 

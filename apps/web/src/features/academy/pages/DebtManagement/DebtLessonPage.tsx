@@ -5,7 +5,7 @@ import { debtLessons } from "./debtLessonData";
 
 const icons = [CoinsIcon, BalanceScaleIcon, ChartBarIcon, TargetIcon, CreditCardIcon, WarningIcon, BankIcon, PercentIcon, ReceiptIcon, KeyIcon, WarningIcon, TargetIcon, BookOpenIcon, BankIcon, CheckCircleIcon];
 
-const DebtLessonPage = ({ lessonNumber }) => (
+const DebtLessonPage = ({ lessonNumber }: any) => (
   <StudyLesson lessons={debtLessons} lessonNumber={lessonNumber} moduleId="debt-management" icons={icons} />
 );
 

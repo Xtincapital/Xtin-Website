@@ -62,7 +62,7 @@ const CourseDetail = () => {
                </div>
                <div className="flex items-center gap-2">
                  <FaPlayCircle className="text-brand" />
-                 <span>{course.chapters.reduce((acc, ch) => acc + ch.videos.length, 0)} Lessons</span>
+                 <span>{course.chapters.reduce((acc: any, ch: any) => acc + ch.videos.length, 0)} Lessons</span>
                </div>
             </div>
 
@@ -101,7 +101,7 @@ const CourseDetail = () => {
           <h2 className="text-2xl font-bold mb-8 text-gray-900 tracking-[-0.015em]">Course Curriculum</h2>
           
           <div className="border border-gray-200 rounded-xl overflow-hidden shadow-sm">
-            {course.chapters.map((chapter, index) => (
+            {course.chapters.map((chapter: any, index: number) => (
               <div key={chapter.id} className="border-b last:border-0 border-gray-100">
                 <div className="bg-gray-50 p-4 flex justify-between items-center">
                   <h3 className="font-semibold text-gray-800">
@@ -110,7 +110,7 @@ const CourseDetail = () => {
                   <span className="text-xs text-gray-500">{chapter.videos.length} videos</span>
                 </div>
                 <div className="bg-white">
-                  {chapter.videos.map((video, _vIndex) => (
+                  {chapter.videos.map((video: any, _vIndex: any) => (
                     <div key={video.id} className="p-4 flex items-center gap-4 hover:bg-gray-50 transition-colors border-b last:border-0 border-gray-100">
                       {isPurchased ? (
                          <div className="text-brand"><FaPlayCircle /></div>

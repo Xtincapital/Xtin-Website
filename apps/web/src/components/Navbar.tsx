@@ -5,10 +5,10 @@ import ThemeToggle from './ThemeToggle';
 import RegionSwitcher from './RegionSwitcher';
 import { MAINTENANCE_CONFIG } from '../config/maintenance';
 
-const navLinkClass = ({ isActive }) =>
+const navLinkClass = ({ isActive }: any) =>
   `hover:text-brand transition pb-1 whitespace-nowrap ${isActive ? 'border-b-2 border-brand text-brand' : ''}`;
 
-const mobileNavLinkClass = ({ isActive }) =>
+const mobileNavLinkClass = ({ isActive }: any) =>
   `block hover:text-brand transition pb-1 ${isActive ? 'border-b-2 border-brand text-brand' : ''}`;
 
 const Navbar = () => {

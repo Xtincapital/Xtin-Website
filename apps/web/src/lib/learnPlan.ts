@@ -22,7 +22,7 @@ export const FREE_PREVIEW_LESSONS = 2;
 
 // Regional charm price points (whole units). Kept in sync with the
 // server-side catalogue in backend/controllers/learnPlan.controller.mjs.
-export const LEARN_PRICING = {
+const LEARN_PRICING_DEF = {
   IN:     { currency: 'INR', symbol: '₹', monthly: 99,   yearly: 499,   upi: true,
             perDay: '₹1.4', anchor: 'A single finance course elsewhere costs ₹5,000–₹50,000.' },
   US:     { currency: 'USD', symbol: '$', monthly: 2.99, yearly: 14.99,
@@ -38,6 +38,7 @@ export const LEARN_PRICING = {
   GLOBAL: { currency: 'USD', symbol: '$', monthly: 2.99, yearly: 14.99,
             perDay: '4¢', anchor: 'A single finance course elsewhere costs $200–$2,000.' },
 };
+export const LEARN_PRICING: Record<string, (typeof LEARN_PRICING_DEF)[keyof typeof LEARN_PRICING_DEF]> = LEARN_PRICING_DEF;
 
 export function learnPricing() {
   const code = getRegion() || 'IN';
@@ -48,7 +49,7 @@ export function learnPricing() {
  * Format a price using Intl.NumberFormat for canonical locale-aware output.
  * Falls back to simple symbol+number if the formatter throws.
  */
-export function formatLearnPrice(amount, pricing = learnPricing()) {
+export function formatLearnPrice(amount: number, pricing = learnPricing()) {
   const n = Number(amount) || 0;
   try {
     const cfg = CURRENCY_LOCALE_MAP[pricing.currency] || { locale: 'en-US', currency: pricing.currency };
@@ -66,7 +67,7 @@ export function formatLearnPrice(amount, pricing = learnPricing()) {
 }
 
 /** Currency code → Intl locale mapping for proper formatting */
-const CURRENCY_LOCALE_MAP = {
+const CURRENCY_LOCALE_MAP_DEF = {
   INR: { locale: 'en-IN', currency: 'INR' },
   USD: { locale: 'en-US', currency: 'USD' },
   GBP: { locale: 'en-GB', currency: 'GBP' },
@@ -74,6 +75,7 @@ const CURRENCY_LOCALE_MAP = {
   AED: { locale: 'en-AE', currency: 'AED' },
   SGD: { locale: 'en-SG', currency: 'SGD' },
 };
+const CURRENCY_LOCALE_MAP: Record<string, (typeof CURRENCY_LOCALE_MAP_DEF)[keyof typeof CURRENCY_LOCALE_MAP_DEF]> = CURRENCY_LOCALE_MAP_DEF;
 
 /* ---------- plan state ---------- */
 
@@ -84,7 +86,7 @@ function readPlan() {
   catch { return null; }
 }
 
-function writePlan(plan) {
+function writePlan(plan: Record<string, unknown> | null) {
   try {
     if (plan) localStorage.setItem(PLAN_KEY, JSON.stringify(plan));
     else localStorage.removeItem(PLAN_KEY);
@@ -97,7 +99,7 @@ function notify() {
   try { window.dispatchEvent(new CustomEvent('xtin:learn-plan-changed')); } catch { /* ignore */ }
 }
 
-export function subscribeLearnPlan(cb) {
+export function subscribeLearnPlan(cb: any) {
   subscribers.add(cb);
   return () => subscribers.delete(cb);
 }
@@ -119,7 +121,7 @@ export function isLearnPro() {
 }
 
 /** Cache a server-verified plan locally (server stays authoritative). */
-export function setLearnPlanFromServer(record) {
+export function setLearnPlanFromServer(record: any) {
   if (!record || !record.plan_id) { writePlan(null); return; }
   writePlan({
     tier: 'pro',
@@ -134,12 +136,12 @@ export function setLearnPlanFromServer(record) {
 
 const moduleById = Object.fromEntries(MODULES_CONFIG.map((m) => [m.id, m]));
 
-export function getModuleConfig(moduleSlug) {
+export function getModuleConfig(moduleSlug: string) {
   return moduleById[moduleSlug] || null;
 }
 
 /** Beginner modules are free in full; everything else gets a free preview. */
-export function isModuleFree(moduleSlug) {
+export function isModuleFree(moduleSlug: string) {
   const mod = moduleById[moduleSlug];
   if (!mod) return true; // unknown module — never lock what we can't identify
   return mod.difficulty === DIFFICULTY_LEVELS.BEGINNER;
@@ -149,7 +151,7 @@ export function isModuleFree(moduleSlug) {
  * Is this specific lesson behind the Pro plan for the current user?
  * lessonSlug is "lesson-N".
  */
-export function isLessonLocked(moduleSlug, lessonSlug) {
+export function isLessonLocked(moduleSlug: string, lessonSlug: string) {
   if (isLearnPro()) return false;
   if (isModuleFree(moduleSlug)) return false;
   const n = parseInt(String(lessonSlug).replace('lesson-', ''), 10);

@@ -26,7 +26,7 @@ const LoginPage = () => {
 	const [error, setError] = useState("");
 	const [showPassword, setShowPassword] = useState(false);
 
-	const handleChange = (e) => {
+	const handleChange = (e: any) => {
 		const { name, value, type, checked } = e.target;
 		setFormData(prev => ({
 			...prev,
@@ -51,7 +51,7 @@ const LoginPage = () => {
 		}
 	};
 
-	const handleSubmit = async (e) => {
+	const handleSubmit = async (e: any) => {
 		e.preventDefault();
 		setIsLoading(true);
 		setError("");

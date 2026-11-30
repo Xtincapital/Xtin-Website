@@ -9,7 +9,7 @@ const CertificateModal = ({
   onDownload,
   isDownloading,
   errorMessage,
-}) => {
+}: any) => {
   if (!certificate) {
     return null;
   }

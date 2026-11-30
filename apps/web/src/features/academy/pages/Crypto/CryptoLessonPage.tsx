@@ -5,7 +5,7 @@ import { cryptoLessons } from "./cryptoLessonData";
 
 const icons = [ShieldIcon, ChartBarIcon, GrowthIcon, BankIcon, KeyIcon, LockIcon, BankIcon, ShieldIcon, ChartBarIcon, GrowthIcon, BookOpenIcon, WarningIcon, BankIcon, TargetIcon, CheckCircleIcon];
 
-const CryptoLessonPage = ({ lessonNumber }) => (
+const CryptoLessonPage = ({ lessonNumber }: any) => (
   <StudyLesson lessons={cryptoLessons} lessonNumber={lessonNumber} moduleId="crypto" icons={icons} />
 );
 

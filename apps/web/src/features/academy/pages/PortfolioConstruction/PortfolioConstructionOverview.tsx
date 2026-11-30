@@ -230,7 +230,7 @@ const PortfolioConstructionOverview = () => {
     },
   ];
 
-  const colorClasses = {
+  const colorClasses_DEF = {
     blue: { bg: "bg-brand-fill", light: "bg-blue-50 border-blue-200  ", text: "text-blue-600 ", badge: "bg-blue-100 text-blue-700  " },
     indigo: { bg: "bg-brand-fill", light: "bg-indigo-50 border-indigo-200  ", text: "text-indigo-600 ", badge: "bg-indigo-100 text-indigo-700  " },
     violet: { bg: "bg-brand-fill", light: "bg-violet-50 border-violet-200  ", text: "text-violet-600 ", badge: "bg-violet-100 text-violet-700  " },
@@ -244,6 +244,8 @@ const PortfolioConstructionOverview = () => {
     lime: { bg: "bg-brand-fill", light: "bg-brand-soft border-brand-line  ", text: "text-brand ", badge: "bg-brand-soft text-brand  " },
     emerald: { bg: "bg-brand-fill", light: "bg-brand-soft border-brand-line  ", text: "text-brand ", badge: "bg-brand-soft text-brand  " },
   };
+
+  const colorClasses: Record<string, (typeof colorClasses_DEF)[keyof typeof colorClasses_DEF]> = colorClasses_DEF;
 
   const totalDuration = lessons.reduce((acc, l) => acc + parseInt(l.duration), 0);
 

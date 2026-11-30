@@ -45,16 +45,16 @@ const Icons = {
 };
 
 // Quiz Component
-const QuizQuestion = ({ question, options, correctAnswer, explanation }) => {
+const QuizQuestion = ({ question, options, correctAnswer, explanation }: any) => {
   const [selected, setSelected] = useState<any>(null);
   const [showResult, setShowResult] = useState(false);
-  const handleClick = (idx) => { if (!showResult) { setSelected(String.fromCharCode(65+idx)); setShowResult(true); }};
+  const handleClick = (idx: number) => { if (!showResult) { setSelected(String.fromCharCode(65+idx)); setShowResult(true); }};
   const isCorrect = selected === correctAnswer;
   return (
     <div className="bg-white  rounded-2xl p-6 shadow-lg border border-gray-100  mb-6">
       <h4 className="text-lg font-semibold text-gray-900  mb-4">{question}</h4>
       <div className="space-y-3">
-        {options.map((opt, i) => {
+        {options.map((opt: any, i: number) => {
           const letter = String.fromCharCode(65+i);
           const isThis = selected === letter, isRight = correctAnswer === letter;
           let bg = "bg-gray-50  hover:bg-blue-50 ", border = "border-gray-200 ";
@@ -366,9 +366,10 @@ const AlgoTradingLesson4 = () => {
                 { name: "Profit Factor", target: "> 1.5", desc: "Gross profit ÷ Gross loss. Above 1 means profitable, above 1.5 is good.", color: "emerald" },
                 { name: "Number of Trades", target: "> 100", desc: "Statistical significance. More trades = more reliable results.", color: "violet" }
               ].map((metric) => {
-                const colors = { blue: "border-blue-500 bg-blue-50 ", rose: "border-rose-500 bg-rose-50 ",
+                const colors_DEF = { blue: "border-blue-500 bg-blue-50 ", rose: "border-rose-500 bg-rose-50 ",
                   amber: "border-amber-500 bg-amber-50 ", emerald: "border-brand bg-brand-soft ",
                   violet: "border-violet-500 bg-violet-50 " };
+                const colors: Record<string, (typeof colors_DEF)[keyof typeof colors_DEF]> = colors_DEF;
                 return (
                   <div key={metric.name} className={`rounded-xl p-4 border-l-4 ${colors[metric.color]}`}>
                     <div className="flex items-center justify-between mb-2">

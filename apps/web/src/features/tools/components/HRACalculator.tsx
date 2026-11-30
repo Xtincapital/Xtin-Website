@@ -26,7 +26,7 @@ const HRACalculator = () => {
     city: "metro",
   });
 
-  const formatNumber = (num) => {
+  const formatNumber = (num: any) => {
     if (typeof num !== "number") {
       return "0";
     }

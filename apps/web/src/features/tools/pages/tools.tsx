@@ -254,18 +254,18 @@ const sections = [
 
 // India-specific schemes (PPF, ELSS, tax slabs, …) only make sense for Indian
 // users; for other regions we hide them and rename India-idiom calculators.
-function localizeSections(rawSections, region, jargon) {
+function localizeSections(rawSections: any, region: string, jargon: any) {
 	const isIN = region === 'IN';
 	return rawSections
-		.map((section) => {
+		.map((section: any) => {
 			const items = section.items
-				.filter((item) => isIN || !item.indiaOnly)
-				.map((item) => (item.renameKey && jargon[item.renameKey]
+				.filter((item: any) => isIN || !item.indiaOnly)
+				.map((item: any) => (item.renameKey && jargon[item.renameKey]
 					? { ...item, label: jargon[item.renameKey] }
 					: item));
 			return { ...section, items };
 		})
-		.filter((section) => section.items.length > 0);
+		.filter((section: any) => section.items.length > 0);
 }
 
 const ToolsPage = () => {
@@ -281,8 +281,8 @@ const ToolsPage = () => {
 
 	// Get all calculators from the displayed sections for search
 	const allCalculators = useMemo(() => {
-		return displayedSections.flatMap(section =>
-			section.items.map(item => ({
+		return displayedSections.flatMap((section: any) =>
+			section.items.map((item: any) => ({
 				...item,
 				sectionTitle: section.title
 			}))
@@ -293,7 +293,7 @@ const ToolsPage = () => {
 	const filteredCalculators = useMemo(() => {
 		if (!searchQuery.trim()) return [];
 		const query = searchQuery.toLowerCase();
-		return allCalculators.filter(item => 
+		return allCalculators.filter((item: any) => 
 			item.label.toLowerCase().includes(query) ||
 			item.description.toLowerCase().includes(query) ||
 			item.path.toLowerCase().includes(query)
@@ -503,7 +503,7 @@ const ToolsPage = () => {
 											Found <span className="font-semibold text-brand">{filteredCalculators.length}</span> {filteredCalculators.length === 1 ? 'calculator' : 'calculators'}
 										</p>
 										<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-											{filteredCalculators.map((item) => (
+											{filteredCalculators.map((item: any) => (
 												<div 
 													key={item.path} 
 													className="group relative bg-white rounded-2xl border border-gray-200 overflow-hidden hover:border-brand-line hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
@@ -557,7 +557,7 @@ const ToolsPage = () => {
 					</div>
 
 					{/* Calculator Sections - Hidden when search is active */}
-					{!isSearchActive && displayedSections.map((section) => (
+					{!isSearchActive && displayedSections.map((section: any) => (
 						<div key={section.title}>
 							{/* Section Header */}
 							<div className="mb-10 text-center">
@@ -569,7 +569,7 @@ const ToolsPage = () => {
 							
 							{/* Calculator Cards Grid */}
 							<div className={`grid gap-6 ${section.title === "Featured Financial Planner" ? "grid-cols-1 max-w-2xl mx-auto" : "sm:grid-cols-2 lg:grid-cols-3"}`}>
-								{section.items.map((item) => (
+								{section.items.map((item: any) => (
 									<div 
 										key={item.path} 
 										className={`group relative bg-white rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-1 ${

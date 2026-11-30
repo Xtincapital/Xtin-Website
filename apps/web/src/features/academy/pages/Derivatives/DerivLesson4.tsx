@@ -454,8 +454,8 @@ const WarningBannerSVG = () => (
 );
 
 const DerivLesson4 = () => {
-  const [quizAnswers, setQuizAnswers] = useState({});
-  const [showResults, setShowResults] = useState({});
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, any>>({});
+  const [showResults, setShowResults] = useState<Record<string, any>>({});
 
   const quizQuestions = [
     {
@@ -484,7 +484,7 @@ const DerivLesson4 = () => {
     }
   ];
 
-  const handleAnswer = (questionId, answerIndex) => {
+  const handleAnswer = (questionId: string | number, answerIndex: number) => {
     setQuizAnswers({ ...quizAnswers, [questionId]: answerIndex });
     setShowResults({ ...showResults, [questionId]: true });
   };

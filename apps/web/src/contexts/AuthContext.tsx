@@ -365,7 +365,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  const syncUser = async (token) => {
+  const syncUser = async (token: string) => {
     try {
       const response = await fetch(`${BACKEND_URL}/api/auth/sync`, {
         method: 'POST',
@@ -387,7 +387,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  const updateUser = (userData) => {
+  const updateUser = (userData: any) => {
     // Update user metadata if needed
     setUser(prev => ({ ...prev, ...userData }));
   };

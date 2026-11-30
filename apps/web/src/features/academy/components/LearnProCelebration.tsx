@@ -8,7 +8,7 @@ import { FaCrown } from 'react-icons/fa';
  */
 const CONFETTI_COLORS = ['#16A34A', '#16A34A', '#B8923F', '#5A77AA', '#8F6FC4', '#8F6FC4'];
 
-const LearnProCelebration = ({ open, onDone }) => {
+const LearnProCelebration = ({ open, onDone }: any) => {
   const pieces = useMemo(
     () =>
       Array.from({ length: 60 }, (_, i) => ({

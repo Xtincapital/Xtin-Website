@@ -50,7 +50,7 @@ const NewsletterUpgradeModal = ({ open, onClose, onActivated, reason = null }: {
   const isLocalDev = ['localhost', '127.0.0.1'].includes(window.location.hostname);
   const savePct = Math.round((1 - pricing.yearly / (pricing.monthly * 12)) * 100);
 
-  const finish = async (record) => {
+  const finish = async (record: any) => {
     try { await newsletterPlanService.updateMarkets(markets); } catch { /* non-blocking */ }
     try {
       window.dispatchEvent(new Event('storage'));
@@ -103,7 +103,7 @@ const NewsletterUpgradeModal = ({ open, onClose, onActivated, reason = null }: {
         description: orderData.plan.label,
         theme: { color: '#16A34A' },
         prefill: { email: user?.email || '' },
-        handler: async (response) => {
+        handler: async (response: any) => {
           try {
             const record = await newsletterPlanService.verifyPayment({
               plan_id: planId,
@@ -322,7 +322,7 @@ const NewsletterUpgradeModal = ({ open, onClose, onActivated, reason = null }: {
               <FaShieldAlt className="text-brand" /> Secure via Razorpay
             </span>
             <span>·</span>
-            <span>{pricing.upi ? 'UPI, cards & netbanking' : 'Cards & international payments'}</span>
+            <span>{'upi' in pricing && pricing.upi ? 'UPI, cards & netbanking' : 'Cards & international payments'}</span>
             <span>·</span>
             <span>Cancel anytime</span>
           </div>

@@ -23,7 +23,7 @@ class AlgorithmService {
 
   /** Create a Razorpay order for an algorithm subscription */
   /** Resolves to the order — or to { free: true, order_id, record } when a coupon made it free (already activated). */
-  async createOrder(algoName, tradingviewUsername, phoneNumber, couponCode = null) {
+  async createOrder(algoName: string, tradingviewUsername: string, phoneNumber: any, couponCode = null) {
     const res = await authService.makeAuthenticatedRequest(`${BACKEND_URL}/api/algorithm/order`, {
       method: 'POST',
       body: JSON.stringify({
@@ -45,7 +45,7 @@ class AlgorithmService {
   }
 
   /** Verify payment and activate subscription */
-  async verifyPayment(payload) {
+  async verifyPayment(payload: any) {
     const res = await authService.makeAuthenticatedRequest(`${BACKEND_URL}/api/algorithm/verify`, {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -58,7 +58,7 @@ class AlgorithmService {
   }
 
   /** Local development only — activates via the backend's dev endpoint */
-  async devActivate(algoName) {
+  async devActivate(algoName: string) {
     const res = await authService.makeAuthenticatedRequest(`${BACKEND_URL}/api/algorithm/dev-activate`, {
       method: 'POST',
       body: JSON.stringify({
@@ -86,7 +86,7 @@ class AlgorithmService {
   }
 
   /** Open Razorpay checkout modal */
-  openRazorpayCheckout({ keyId, orderId, amount, currency, label, prefill, handler }) {
+  openRazorpayCheckout({ keyId, orderId, amount, currency, label, prefill, handler }: any) {
     const options = {
       key: keyId,
       amount: orderId ? undefined : amount,

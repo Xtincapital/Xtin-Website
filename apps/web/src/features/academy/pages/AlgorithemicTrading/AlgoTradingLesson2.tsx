@@ -53,16 +53,16 @@ const Icons = {
 };
 
 // Quiz Component
-const QuizQuestion = ({ question, options, correctAnswer, explanation }) => {
+const QuizQuestion = ({ question, options, correctAnswer, explanation }: any) => {
   const [selected, setSelected] = useState<any>(null);
   const [showResult, setShowResult] = useState(false);
-  const handleClick = (idx) => { if (!showResult) { setSelected(String.fromCharCode(65+idx)); setShowResult(true); }};
+  const handleClick = (idx: number) => { if (!showResult) { setSelected(String.fromCharCode(65+idx)); setShowResult(true); }};
   const isCorrect = selected === correctAnswer;
   return (
     <div className="bg-white  rounded-2xl p-6 shadow-lg border border-gray-100  mb-6">
       <h4 className="text-lg font-semibold text-gray-900  mb-4">{question}</h4>
       <div className="space-y-3">
-        {options.map((opt, i) => {
+        {options.map((opt: any, i: number) => {
           const letter = String.fromCharCode(65+i);
           const isThis = selected === letter, isRight = correctAnswer === letter;
           let bg = "bg-gray-50  hover:bg-indigo-50", border = "border-gray-200 ";
@@ -254,9 +254,11 @@ const AlgoTradingLesson2 = () => {
                   desc: "Converts approved signals into actual orders sent to exchanges.",
                   details: ["Chooses order types (market, limit, etc.)", "Implements execution algorithms (TWAP, VWAP)", "Manages order lifecycle", "Handles partial fills and rejections"]}
               ].map((comp) => {
-                const colors = { blue: "border-blue-500 bg-blue-50 ", violet: "border-violet-500 bg-violet-50 ",
+                const colors_DEF = { blue: "border-blue-500 bg-blue-50 ", violet: "border-violet-500 bg-violet-50 ",
                   rose: "border-rose-500 bg-rose-50 ", emerald: "border-brand bg-brand-soft " };
-                const iconColors = { blue: "bg-blue-600", violet: "bg-violet-600", rose: "bg-rose-600", emerald: "bg-brand-fill" };
+                const colors: Record<string, (typeof colors_DEF)[keyof typeof colors_DEF]> = colors_DEF;
+                const iconColors_DEF = { blue: "bg-blue-600", violet: "bg-violet-600", rose: "bg-rose-600", emerald: "bg-brand-fill" };
+                const iconColors: Record<string, (typeof iconColors_DEF)[keyof typeof iconColors_DEF]> = iconColors_DEF;
                 const IconComp = comp.icon;
                 return (
                   <div key={comp.num} className={`rounded-xl p-5 border-l-4 ${colors[comp.color]}`}>

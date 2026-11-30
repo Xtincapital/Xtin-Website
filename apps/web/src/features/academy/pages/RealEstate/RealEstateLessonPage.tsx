@@ -5,7 +5,7 @@ import { realEstateLessons } from "./realEstateLessonData";
 
 const icons = [HomeIcon, KeyIcon, BankIcon, CoinsIcon, ReceiptIcon, ClipboardIcon, BookOpenIcon, GrowthIcon, ChartBarIcon, CheckCircleIcon];
 
-const RealEstateLessonPage = ({ lessonNumber }) => (
+const RealEstateLessonPage = ({ lessonNumber }: any) => (
   <StudyLesson lessons={realEstateLessons} lessonNumber={lessonNumber} moduleId="real-estate" icons={icons} />
 );
 

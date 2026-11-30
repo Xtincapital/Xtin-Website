@@ -213,7 +213,7 @@ function ChatWidget() {
     }
   }
 
-  function onKey(e) {
+  function onKey(e: any) {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       sendMessage();

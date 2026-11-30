@@ -70,7 +70,7 @@ const EPFCalculator = () => {
     setSnap({ basicMonthlySalary, employeeContribution, employerContribution, numberOfYears, epfInterestRate });
   }, [basicMonthlySalary, employeeContribution, employerContribution, numberOfYears, epfInterestRate]);
 
-  const formatCurrency = (value) => {
+  const formatCurrency = (value: any) => {
     return new Intl.NumberFormat("en-IN", {
       style: "currency",
       currency: "INR",

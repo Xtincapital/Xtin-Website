@@ -40,7 +40,7 @@ const Footer = () => {
   const [newsletterMessage, setNewsletterMessage] = useState('');
   const [newsletterIsError, setNewsletterIsError] = useState(false);
 
-  const handleInputChange = (e) => {
+  const handleInputChange = (e: any) => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
@@ -48,7 +48,7 @@ const Footer = () => {
     }));
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: any) => {
     e.preventDefault();
     setIsSubmitting(true);
     setSubmitStatus(null);

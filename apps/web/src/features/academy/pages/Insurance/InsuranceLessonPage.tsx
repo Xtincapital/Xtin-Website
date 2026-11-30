@@ -5,7 +5,7 @@ import { insuranceLessons } from "./insuranceLessonData";
 
 const icons = [ShieldIcon, MedicalIcon, HeartIcon, WarningIcon, ClipboardIcon, CoinsIcon, CheckCircleIcon];
 
-const InsuranceLessonPage = ({ lessonNumber }) => (
+const InsuranceLessonPage = ({ lessonNumber }: any) => (
   <StudyLesson lessons={insuranceLessons} lessonNumber={lessonNumber} moduleId="insurance" icons={icons} />
 );
 

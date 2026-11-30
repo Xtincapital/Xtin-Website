@@ -26,14 +26,14 @@ const NPSCalculator = () => {
   const [showInfo, setShowInfo] = useState(false);
   const [error, setError] = useState("");
 
-  const formatNumber = (num) => {
+  const formatNumber = (num: any) => {
     if (num === null || isNaN(num)) return "0";
     return new Intl.NumberFormat("en-IN", {
       maximumFractionDigits: 0,
     }).format(num);
   };
 
-  const handleInputChange = (setter) => (e) => {
+  const handleInputChange = (setter: any) => (e: any) => {
     const value = e.target.value.replace(/,/g, "");
     setter(value);
   };

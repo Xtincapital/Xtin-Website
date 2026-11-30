@@ -230,7 +230,7 @@ const AlgorithmicTradingOverview = () => {
     },
   ];
 
-  const colorClasses = {
+  const colorClasses_DEF = {
     indigo: {
       bg: "bg-brand-fill",
       light: "bg-indigo-50 border-indigo-200  ",
@@ -286,6 +286,8 @@ const AlgorithmicTradingOverview = () => {
       badge: "bg-brand-soft text-brand  "
     }
   };
+
+  const colorClasses: Record<string, (typeof colorClasses_DEF)[keyof typeof colorClasses_DEF]> = colorClasses_DEF;
 
   return (
     <div className="bg-gradient-to-b from-white to-indigo-50/30   text-gray-900  min-h-screen flex flex-col font-sans">

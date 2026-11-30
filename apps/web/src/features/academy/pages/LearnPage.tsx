@@ -27,16 +27,17 @@ import newsletterService from "../../../services/newsletterService";
 
 
 // Route prefixes differ from module ids for a few modules (see App.jsx routes).
-const ROUTE_PREFIX_OVERRIDES = {
+const ROUTE_PREFIX_OVERRIDES_DEF = {
   'algorithmic-trading': 'algo-trading',
   'risk-management': 'risk',
   'long-term-investing': 'lti',
   'portfolio-construction': 'pc',
   'taxes': 'tax',
 };
+const ROUTE_PREFIX_OVERRIDES: Record<string, (typeof ROUTE_PREFIX_OVERRIDES_DEF)[keyof typeof ROUTE_PREFIX_OVERRIDES_DEF]> = ROUTE_PREFIX_OVERRIDES_DEF;
 
 /** Path of lesson N inside a module ("continue where you left off"). */
-const lessonPath = (moduleSlug, n) => {
+const lessonPath = (moduleSlug: string, n: number) => {
   if (moduleSlug === 'personal-finance' && n === 1) return '/learn/personal-finance-basics';
   // Derivatives' overview links the 12-lesson /learn/derivatives/lesson-N set
   // (the older /learn/deriv-lesson-N pages stop at 7).
@@ -62,7 +63,7 @@ const DIFFICULTY_BAR = {
 };
 
 // SVG Background Components
-const WalletSVG = ({ className }) => (
+const WalletSVG = ({ className }: any) => (
   <svg className={className} viewBox="0 0 64 64" fill="none">
     <rect x="8" y="16" width="48" height="36" rx="6" className="fill-brand/20 stroke-brand" strokeWidth="2" />
     <path d="M8 28H56" className="stroke-brand" strokeWidth="2" />
@@ -71,7 +72,7 @@ const WalletSVG = ({ className }) => (
   </svg>
 );
 
-const PiggyBankSVG = ({ className }) => (
+const PiggyBankSVG = ({ className }: any) => (
   <svg className={className} viewBox="0 0 64 64" fill="none">
     <ellipse cx="32" cy="36" rx="20" ry="16" className="fill-blue-500/20 stroke-blue-600" strokeWidth="2" />
     <circle cx="40" cy="32" r="2" className="fill-blue-600" />
@@ -83,7 +84,7 @@ const PiggyBankSVG = ({ className }) => (
   </svg>
 );
 
-const CertificateSVG = ({ className }) => (
+const CertificateSVG = ({ className }: any) => (
   <svg className={className} viewBox="0 0 64 64" fill="none">
     <rect x="8" y="8" width="48" height="36" rx="4" className="fill-amber-500/10 stroke-amber-600" strokeWidth="2" />
     <circle cx="32" cy="26" r="8" className="fill-amber-500/20 stroke-amber-600" strokeWidth="2" />
@@ -116,8 +117,8 @@ const MODULE_LESSONS = {
 };
 
 // Module Icon Components
-const ModuleIcons = {
-  wallet: ({ className }) => (
+const ModuleIcons_DEF = {
+  wallet: ({ className }: any) => (
     <svg className={className} viewBox="0 0 32 32" fill="none">
       <rect x="4" y="8" width="24" height="18" rx="3" className="fill-current opacity-20 stroke-current" strokeWidth="2" />
       <path d="M4 14H28" className="stroke-current" strokeWidth="2" />
@@ -125,14 +126,14 @@ const ModuleIcons = {
       <rect x="8" y="4" width="12" height="4" rx="1" className="fill-current opacity-30 stroke-current" strokeWidth="1.5" />
     </svg>
   ),
-  'chart-pie': ({ className }) => (
+  'chart-pie': ({ className }: any) => (
     <svg className={className} viewBox="0 0 32 32" fill="none">
       <circle cx="16" cy="16" r="10" className="fill-current opacity-20 stroke-current" strokeWidth="2" />
       <path d="M16 6V16L24 10" className="stroke-current" strokeWidth="2" strokeLinecap="round" />
       <circle cx="10" cy="10" r="4" className="fill-current opacity-30 stroke-current" strokeWidth="1.5" />
     </svg>
   ),
-  'chart-line': ({ className }) => (
+  'chart-line': ({ className }: any) => (
     <svg className={className} viewBox="0 0 32 32" fill="none">
       <rect x="4" y="6" width="24" height="20" rx="2" className="fill-current opacity-20 stroke-current" strokeWidth="2" />
       <path d="M8 20L12 14L16 17L20 10L24 13" className="stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -140,14 +141,14 @@ const ModuleIcons = {
       <circle cx="20" cy="10" r="2" className="fill-current" />
     </svg>
   ),
-  'trending-up': ({ className }) => (
+  'trending-up': ({ className }: any) => (
     <svg className={className} viewBox="0 0 32 32" fill="none">
       <rect x="4" y="6" width="24" height="20" rx="2" className="fill-current opacity-20 stroke-current" strokeWidth="2" />
       <path d="M8 18L12 14L16 16L24 10" className="stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M20 10H24V14" className="stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
-  chart: ({ className }) => (
+  chart: ({ className }: any) => (
     <svg className={className} viewBox="0 0 32 32" fill="none">
       <rect x="4" y="6" width="24" height="20" rx="2" className="fill-current opacity-20 stroke-current" strokeWidth="2" />
       <path d="M8 20L12 16L16 18L20 12L24 14" className="stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -155,26 +156,26 @@ const ModuleIcons = {
       <line x1="8" y1="22" x2="24" y2="22" className="stroke-current opacity-50" strokeWidth="1.5" />
     </svg>
   ),
-  shield: ({ className }) => (
+  shield: ({ className }: any) => (
     <svg className={className} viewBox="0 0 32 32" fill="none">
       <path d="M16 4L26 8V14C26 20 22 25 16 28C10 25 6 20 6 14V8L16 4Z" className="fill-current opacity-20 stroke-current" strokeWidth="2" />
       <text x="16" y="18" textAnchor="middle" className="fill-current" fontSize="10" fontWeight="bold">$</text>
     </svg>
   ),
-  growth: ({ className }) => (
+  growth: ({ className }: any) => (
     <svg className={className} viewBox="0 0 32 32" fill="none">
       <path d="M8 24V20L12 18L16 14L20 10L24 8" className="stroke-current" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
       <circle cx="24" cy="8" r="3" className="fill-current opacity-30 stroke-current" strokeWidth="1.5" />
       <path d="M6 28H26" className="stroke-current opacity-50" strokeWidth="1.5" />
     </svg>
   ),
-  document: ({ className }) => (
+  document: ({ className }: any) => (
     <svg className={className} viewBox="0 0 32 32" fill="none">
       <rect x="6" y="4" width="20" height="24" rx="2" className="fill-current opacity-20 stroke-current" strokeWidth="2" />
       <path d="M10 10H22M10 14H18M10 18H22M10 22H16" className="stroke-current" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   ),
-  'credit-card': ({ className }) => (
+  'credit-card': ({ className }: any) => (
     <svg className={className} viewBox="0 0 32 32" fill="none">
       <rect x="4" y="8" width="24" height="16" rx="3" className="fill-current opacity-20 stroke-current" strokeWidth="2" />
       <path d="M4 14H28" className="stroke-current" strokeWidth="2" />
@@ -182,7 +183,7 @@ const ModuleIcons = {
       <circle cx="22" cy="20" r="2" className="fill-current opacity-70" />
     </svg>
   ),
-  map: ({ className }) => (
+  map: ({ className }: any) => (
     <svg className={className} viewBox="0 0 32 32" fill="none">
       <path d="M5 8L12 5L20 8L27 5V24L20 27L12 24L5 27V8Z" className="fill-current opacity-20 stroke-current" strokeWidth="2" strokeLinejoin="round" />
       <path d="M12 5V24M20 8V27" className="stroke-current opacity-60" strokeWidth="1.7" strokeLinecap="round" />
@@ -190,7 +191,7 @@ const ModuleIcons = {
       <circle cx="23" cy="16" r="2" className="fill-current" />
     </svg>
   ),
-  code: ({ className }) => (
+  code: ({ className }: any) => (
     <svg className={className} viewBox="0 0 32 32" fill="none">
       <rect x="4" y="8" width="24" height="16" rx="2" className="fill-current opacity-20 stroke-current" strokeWidth="2" />
       <circle cx="10" cy="16" r="3" className="fill-current opacity-30 stroke-current" strokeWidth="1.5" />
@@ -199,7 +200,7 @@ const ModuleIcons = {
       <path d="M15 13L17 16L15 19" className="stroke-current" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
-  'pie-chart': ({ className }) => (
+  'pie-chart': ({ className }: any) => (
     <svg className={className} viewBox="0 0 32 32" fill="none">
       <circle cx="16" cy="16" r="12" className="fill-current opacity-20 stroke-current" strokeWidth="2" />
       <path d="M16 4 A12 12 0 0 1 28 16 L16 16 Z" className="fill-current" />
@@ -208,33 +209,33 @@ const ModuleIcons = {
       <circle cx="16" cy="16" r="4" className="fill-white" />
     </svg>
   ),
-  warning: ({ className }) => (
+  warning: ({ className }: any) => (
     <svg className={className} viewBox="0 0 32 32" fill="none">
       <path d="M16 4L28 26H4L16 4Z" className="fill-current opacity-20 stroke-current" strokeWidth="2" />
       <path d="M16 12V18" className="stroke-current" strokeWidth="2" strokeLinecap="round" />
       <circle cx="16" cy="22" r="1.5" className="fill-current" />
     </svg>
   ),
-  clock: ({ className }) => (
+  clock: ({ className }: any) => (
     <svg className={className} viewBox="0 0 32 32" fill="none">
       <circle cx="16" cy="14" r="8" className="fill-current opacity-20 stroke-current" strokeWidth="2" />
       <path d="M12 28H20L18 20H14L12 28Z" className="fill-current opacity-30 stroke-current" strokeWidth="1.5" />
       <path d="M16 10V14L18 16" className="stroke-current" strokeWidth="2" strokeLinecap="round" />
     </svg>
   ),
-  'shield-check': ({ className }) => (
+  'shield-check': ({ className }: any) => (
     <svg className={className} viewBox="0 0 32 32" fill="none">
       <path d="M16 4L26 8V14C26 20 22 25 16 28C10 25 6 20 6 14V8L16 4Z" className="fill-current opacity-20 stroke-current" strokeWidth="2" />
       <path d="M12 16L15 19L20 13" className="stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
-  heart: ({ className }) => (
+  heart: ({ className }: any) => (
     <svg className={className} viewBox="0 0 32 32" fill="none">
       <path d="M16 27C13 24 7 19 7 12.5C7 9.5 9.4 7 12.4 7C14 7 15.2 7.7 16 8.9C16.8 7.7 18 7 19.6 7C22.6 7 25 9.5 25 12.5C25 19 19 24 16 27Z" className="fill-current opacity-20 stroke-current" strokeWidth="2" />
       <path d="M12 16H14L15.5 12L17.5 20L19 16H21" className="stroke-current" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
-  home: ({ className }) => (
+  home: ({ className }: any) => (
     <svg className={className} viewBox="0 0 32 32" fill="none">
       <path d="M4 28V14L16 4L28 14V28H4Z" className="fill-current opacity-20 stroke-current" strokeWidth="2" />
       <rect x="12" y="18" width="8" height="10" className="fill-current opacity-30 stroke-current" strokeWidth="1.5" />
@@ -242,7 +243,7 @@ const ModuleIcons = {
       <rect x="20" y="12" width="4" height="4" rx="0.5" className="fill-current opacity-40 stroke-current" strokeWidth="1" />
     </svg>
   ),
-  bitcoin: ({ className }) => (
+  bitcoin: ({ className }: any) => (
     <svg className={className} viewBox="0 0 32 32" fill="none">
       <circle cx="16" cy="16" r="12" className="fill-current opacity-20 stroke-current" strokeWidth="2" />
       <path d="M12 12H18C19.5 12 21 13 21 14.5C21 16 19.5 17 18 17H12V12Z" className="fill-current opacity-40 stroke-current" strokeWidth="1.5" />
@@ -251,6 +252,7 @@ const ModuleIcons = {
     </svg>
   )
 };
+const ModuleIcons: Record<string, (typeof ModuleIcons_DEF)[keyof typeof ModuleIcons_DEF]> = ModuleIcons_DEF;
 
 const LearnPage = () => {
   const navigate = useNavigate();
@@ -290,7 +292,7 @@ const LearnPage = () => {
   }, []);
 
   /* ---- derived progress ---- */
-  const completedCount = (moduleId) => (progress?.[moduleId]?.length || 0);
+  const completedCount = (moduleId: string) => (progress?.[moduleId]?.length || 0);
 
   const levelProgress = useMemo(() => {
     return DIFFICULTY_ORDER.map((level) => {
@@ -355,8 +357,8 @@ const LearnPage = () => {
   );
 
   // Get color classes based on module color
-  const getColorClasses = (color) => {
-    const colors = {
+  const getColorClasses = (color: any) => {
+    const colors_DEF = {
       green: {
         gradient: 'bg-brand-fill',
         bg: 'bg-brand-soft',
@@ -430,11 +432,12 @@ const LearnPage = () => {
         tagBg: 'bg-yellow-50 text-yellow-600'
       }
     };
+    const colors: Record<string, (typeof colors_DEF)[keyof typeof colors_DEF]> = colors_DEF;
     return colors[color] || colors.green;
   };
 
   // Handle module click — sign-in first, then straight into the module.
-  const handleModuleAccess = (modulePath) => {
+  const handleModuleAccess = (modulePath: string) => {
     if (!user) {
       setPendingModulePath(modulePath);
       sessionStorage.setItem('returnUrl', modulePath);

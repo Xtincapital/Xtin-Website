@@ -37,7 +37,7 @@ const GiniApp = lazy(loadGiniApp);
 const FundakamentalIntro = lazy(() => import('./features/fundakamental/pages/FundakamentalIntro'));
 const Terms = lazy(() => import('./features/marketing/pages/Terms'));
 
-const ExternalRedirect = ({ url }) => {
+const ExternalRedirect = ({ url }: any) => {
   useEffect(() => {
     window.location.href = url;
   }, [url]);

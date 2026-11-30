@@ -389,10 +389,10 @@ const quizQuestions = [
 
 const FOLesson6 = () => {
   const navigate = useNavigate();
-  const [quizAnswers, setQuizAnswers] = useState({});
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, any>>({});
   const [showResults, setShowResults] = useState(false);
 
-  const handleAnswerSelect = (questionId, answerIndex) => {
+  const handleAnswerSelect = (questionId: string | number, answerIndex: number) => {
     if (showResults) return;
     setQuizAnswers(prev => ({ ...prev, [questionId]: answerIndex }));
   };

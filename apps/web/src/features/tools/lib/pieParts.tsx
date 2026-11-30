@@ -13,10 +13,10 @@ export const piePercentLabel = ({ percent }: { percent?: number }) => `${((perce
 /** `content` for a recharts <Legend> on a pie: dot, name, amount and share per slice. */
 // Typed loosely: recharts' Legend `content` passes its own props shape.
 const buildLegend = (fmt: (v: unknown) => string) => ({ payload }: any) => {
-  const total = (payload ?? []).reduce((sum, e) => sum + Number(e.payload?.value ?? 0), 0);
+  const total = (payload ?? []).reduce((sum: any, e: any) => sum + Number(e.payload?.value ?? 0), 0);
   return (
   <ul className="mt-2 flex flex-wrap justify-center gap-x-6 gap-y-1 text-sm text-gray-700">
-    {(payload ?? []).map((entry, i) => (
+    {(payload ?? []).map((entry: any, i: number) => (
       <li key={`${entry.value}-${i}`} className="flex items-center gap-2">
         <span className="inline-block h-3 w-3 rounded-full" style={{ background: entry.color }} />
         <span>{entry.value}:</span>

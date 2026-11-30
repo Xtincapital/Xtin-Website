@@ -18,14 +18,14 @@ const IncomeTaxCalculator = () => {
     const [oldRegimeTax, setOldRegimeTax] = useState(0);
     const [newRegimeTax, setNewRegimeTax] = useState(0);
 
-    const formatNumber = (num) => {
+    const formatNumber = (num: any) => {
         if (num === null || isNaN(num)) return "0";
         return new Intl.NumberFormat("en-IN", {
           maximumFractionDigits: 0,
         }).format(num);
       };
     
-      const handleInputChange = (setter) => (e) => {
+      const handleInputChange = (setter: any) => (e: any) => {
         const value = e.target.value.replace(/,/g, "");
         setter(Number(value.replace(/\D/g, "")));
       };

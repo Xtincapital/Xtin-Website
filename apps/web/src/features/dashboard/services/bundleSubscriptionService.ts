@@ -60,7 +60,7 @@ class BundleSubscriptionService {
   }
 
   /** Verify Razorpay HMAC signature & store subscription in PostgreSQL */
-  async verifyPayment(payload) {
+  async verifyPayment(payload: any) {
     const res = await authService.makeAuthenticatedRequest(`${BACKEND_URL}/api/subscriptions/verify`, {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -89,7 +89,7 @@ class BundleSubscriptionService {
   }
 
   /** Dev fallback activation */
-  async devActivate(payload) {
+  async devActivate(payload: any) {
     const res = await authService.makeAuthenticatedRequest(`${BACKEND_URL}/api/subscriptions/dev-activate`, {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -112,7 +112,7 @@ class BundleSubscriptionService {
   }
 
   /** Launch Razorpay checkout popup */
-  openRazorpayCheckout({ keyId, orderId, amount, currency = 'INR', label, prefill, handler }) {
+  openRazorpayCheckout({ keyId, orderId, amount, currency = 'INR', label, prefill, handler }: any) {
     const options = {
       key: keyId,
       amount: orderId ? undefined : amount * 100,

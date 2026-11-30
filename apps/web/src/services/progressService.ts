@@ -17,7 +17,7 @@ class ProgressService {
   }
 
   // Mark a lesson as completed
-  async markLessonCompleted(moduleSlug, lessonSlug) {
+  async markLessonCompleted(moduleSlug: string, lessonSlug: string) {
     if (!(await this.hasSession())) return null;
     try {
       const url = `${BACKEND_URL}/api/progress/complete`;
@@ -74,7 +74,7 @@ class ProgressService {
   }
 
   // Get progress for a specific module
-  async getModuleProgress(moduleSlug) {
+  async getModuleProgress(moduleSlug: string) {
     try {
       const url = `${BACKEND_URL}/api/progress/module/${moduleSlug}`;
 
@@ -96,7 +96,7 @@ class ProgressService {
   }
 
   // Check if a specific lesson is completed
-  async checkLessonCompleted(moduleSlug, lessonSlug) {
+  async checkLessonCompleted(moduleSlug: string, lessonSlug: string) {
     try {
       const url = `${BACKEND_URL}/api/progress/check/${moduleSlug}/${lessonSlug}`;
 
@@ -140,7 +140,7 @@ class ProgressService {
   }
 
   // Calculate progress percentage for a module
-  calculateModuleProgress(completedLessons, totalLessons) {
+  calculateModuleProgress(completedLessons: any, totalLessons: any) {
     if (totalLessons === 0) return 0;
     return Math.round((completedLessons / totalLessons) * 100);
   }

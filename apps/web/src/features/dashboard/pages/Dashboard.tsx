@@ -95,7 +95,7 @@ const BUNDLE_PRODUCTS = [
   { id: 'newsletter', name: 'Market Newsletter Pro', monthly: 149, annual: 999, icon: Mail, desc: 'Daily Morning & Closing Briefs' },
 ];
 
-const PRODUCT_PLAN_DETAILS = {
+const PRODUCT_PLAN_DETAILS_DEF = {
   algos: {
     badge: 'Quant Engine',
     features: [
@@ -159,6 +159,8 @@ const PRODUCT_PLAN_DETAILS = {
   },
 };
 
+const PRODUCT_PLAN_DETAILS: Record<string, (typeof PRODUCT_PLAN_DETAILS_DEF)[keyof typeof PRODUCT_PLAN_DETAILS_DEF]> = PRODUCT_PLAN_DETAILS_DEF;
+
 /* ═══════════════════════════════════════════════════════════
    Main Dashboard Component
    ═══════════════════════════════════════════════════════════ */
@@ -201,7 +203,7 @@ const Dashboard = () => {
   // Real-Time Product Subscription Statuses
   // Bumped after a purchase to re-read access from the server.
   const [accessRefreshKey, setAccessRefreshKey] = useState(0);
-  const [userSubscriptions, setUserSubscriptions] = useState({
+  const [userSubscriptions, setUserSubscriptions] = useState<Record<string, boolean>>({
     algos: false,
     gini: false,
     fundakamental: false,
@@ -237,13 +239,13 @@ const Dashboard = () => {
   };
 
   // Open Checkout Modal for any plan/bundle (Fixes 404 page)
-  const handleInitiatePurchase = (item) => {
+  const handleInitiatePurchase = (item: any) => {
     setCheckoutItem(item);
     setCheckoutSuccess(false);
     setShowCheckoutModal(true);
   };
 
-  const applySubscriptionSuccess = (verifiedData) => {
+  const applySubscriptionSuccess = (verifiedData: any) => {
     // The backend has recorded the purchase (including each bundled
     // product's own plan) — re-read access from the server rather than
     // granting it locally.
@@ -321,7 +323,7 @@ const Dashboard = () => {
           email: user?.email || '',
           contact: user?.phone_number || '',
         },
-        handler: async (response) => {
+        handler: async (response: any) => {
           try {
             // 4. Verify Razorpay HMAC signature & store in PostgreSQL database
             const verifiedData = await bundleSubscriptionService.verifyPayment({
@@ -353,7 +355,7 @@ const Dashboard = () => {
   };
 
 
-  const toggleCustomProduct = (productId) => {
+  const toggleCustomProduct = (productId: string) => {
     setSelectedCustomProducts((prev) => 
       prev.includes(productId)
         ? prev.filter(id => id !== productId)
@@ -449,7 +451,7 @@ const Dashboard = () => {
         // together rather than one after another (each is a round trip to
         // the backend, which is slow when it's waking up). The profile shown
         // here comes from AuthContext, which already fetched it.
-        const authed = (path) => authService.makeAuthenticatedRequest(`${backendUrl}${path}`);
+        const authed = (path: string) => authService.makeAuthenticatedRequest(`${backendUrl}${path}`);
         const [dbActivePlans, algoRes] = await Promise.all([
           bundleSubscriptionService.getUserActivePlans(),
           authed('/api/algorithm/subscriptions').catch((e) => {
@@ -491,11 +493,11 @@ const Dashboard = () => {
         // Build the plan list from real server records only (real expiry
         // dates, real included products) — nothing is invented client-side.
         const plans: any[] = [];
-        const toDate = (d) => new Date(d).toISOString().split('T')[0];
+        const toDate = (d: any) => new Date(d).toISOString().split('T')[0];
         const covered = new Set<string>();
-        (dbActivePlans?.activeBundles || []).forEach((b, i) => {
+        (dbActivePlans?.activeBundles || []).forEach((b: any, i: number) => {
           const products = Array.isArray(b.products) ? b.products : [];
-          products.forEach((p) => covered.add(String(p).toLowerCase()));
+          products.forEach((p: any) => covered.add(String(p).toLowerCase()));
           plans.push({
             id: `db-bundle-${b.id || i}`,
             planName: b.plan_name || "Xtin Subscription",
@@ -519,8 +521,9 @@ const Dashboard = () => {
         // Gini / Journal / FundaKaMental / Backtest Pro bought on the product's
         // own page or granted by a coupon (a bundle also writes these, so skip
         // the ones a listed bundle already covers).
-        const needles = { gini: 'gini', journal: 'journal', fundakamental: 'funda', backtest: 'backtest' };
-        (dbActivePlans?.activeProductPlans || []).forEach((p) => {
+        const needles_DEF = { gini: 'gini', journal: 'journal', fundakamental: 'funda', backtest: 'backtest' };
+        const needles: Record<string, (typeof needles_DEF)[keyof typeof needles_DEF]> = needles_DEF;
+        (dbActivePlans?.activeProductPlans || []).forEach((p: any) => {
           const needle = needles[p.product] || p.product;
           if (dbSubs.bundle || [...covered].some((c) => c.includes(needle))) return;
           plans.push({ id: `db-${p.product}`, planName: p.plan_name, products: [], isBundle: false, status: "Active", expiryDate: toDate(p.valid_until) });
@@ -542,7 +545,7 @@ const Dashboard = () => {
     return `${first}${last}`.toUpperCase();
   };
 
-  const calculateDaysRemaining = (expiryDate) => {
+  const calculateDaysRemaining = (expiryDate: any) => {
     const today = new Date();
     const expiry = new Date(expiryDate);
     const diffTime = Math.max(0, expiry.getTime() - today.getTime());
@@ -867,7 +870,7 @@ const Dashboard = () => {
                       </div>
 
                       <ul className="mt-6 space-y-2.5">
-                        {activeDetails.features.map((feat, idx) => (
+                        {activeDetails.features.map((feat: any, idx: number) => (
                           <li key={idx} className="flex items-start gap-2.5 text-sm text-slate-700 dark:text-slate-300">
                             <Check size={16} className="text-brand shrink-0 mt-0.5" /> {feat}
                           </li>
@@ -1109,7 +1112,7 @@ const Dashboard = () => {
 };
 
 /* ===== Helper Component ===== */
-const InfoRow = ({ label, value }) => (
+const InfoRow = ({ label, value }: any) => (
   <div className="flex flex-col min-w-0">
     <span className="text-xs text-slate-500 dark:text-slate-400 mb-1">{label}</span>
     <span className="text-sm font-medium truncate">{value}</span>

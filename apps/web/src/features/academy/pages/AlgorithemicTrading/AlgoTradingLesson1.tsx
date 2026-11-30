@@ -133,7 +133,7 @@ const QuizQuestion = ({ question, options, correctAnswer, explanation, onAnswer 
   const [selectedAnswer, setSelectedAnswer] = useState<any>(null);
   const [showResult, setShowResult] = useState(false);
 
-  const handleAnswerClick = (option, index) => {
+  const handleAnswerClick = (option: any, index: number) => {
     if (showResult) return;
     const letter = String.fromCharCode(65 + index);
     setSelectedAnswer(letter);
@@ -527,18 +527,20 @@ const AlgoTradingLesson1 = () => {
                   color: "amber"
                 }
               ].map((item, index) => {
-                const colorClasses = {
+                const colorClasses_DEF = {
                   blue: "from-blue-50 to-indigo-50   border-blue-200 ",
                   violet: "from-violet-50 to-purple-50   border-violet-200 ",
                   emerald: "border-brand-line bg-brand-soft",
                   amber: "from-amber-50 to-orange-50   border-amber-200 "
                 };
-                const iconColors = {
+                const colorClasses: Record<string, (typeof colorClasses_DEF)[keyof typeof colorClasses_DEF]> = colorClasses_DEF;
+                const iconColors_DEF = {
                   blue: "bg-blue-600",
                   violet: "bg-violet-600",
                   emerald: "bg-brand-fill",
                   amber: "bg-amber-600"
                 };
+                const iconColors: Record<string, (typeof iconColors_DEF)[keyof typeof iconColors_DEF]> = iconColors_DEF;
                 const IconComponent = item.icon;
                 return (
                   <div key={index} className={`bg-gradient-to-br ${colorClasses[item.color]} rounded-xl p-5 border`}>

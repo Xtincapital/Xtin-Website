@@ -136,7 +136,7 @@ const Icons = {
 };
 
 // Assessment Question Component
-const AssessmentQuestion = ({ number, question, yesText, noText, yesScore, noScore, onAnswer, answered, value }) => {
+const AssessmentQuestion = ({ number, question, yesText, noText, yesScore, noScore, onAnswer, answered, value }: any) => {
   return (
     <div className={`bg-white rounded-xl p-5 border-2 transition-all ${answered ? 'border-indigo-300' : 'border-gray-200'} mb-4`}>
       <div className="flex items-start gap-4">
@@ -176,7 +176,7 @@ const AssessmentQuestion = ({ number, question, yesText, noText, yesScore, noSco
 };
 
 // Alternative Option Card
-const AlternativeCard = ({ icon: Icon, title, description, returns, risk, effort, bestFor }) => {
+const AlternativeCard = ({ icon: Icon, title, description, returns, risk, effort, bestFor }: any) => {
   return (
     <div className="bg-white rounded-xl p-5 border border-gray-200 hover:shadow-md transition-shadow">
       <div className="flex items-center gap-3 mb-3">
@@ -294,7 +294,7 @@ const TradingBasicsLesson7 = () => {
     }
   ];
 
-  const handleAnswer = (id, score) => {
+  const handleAnswer = (id: string | number, score: any) => {
     setAnswers(prev => ({ ...prev, [id]: score }));
   };
 
@@ -452,7 +452,7 @@ const TradingBasicsLesson7 = () => {
                   noText={q.noText}
                   yesScore={q.yesScore}
                   noScore={q.noScore}
-                  onAnswer={(score) => handleAnswer(q.id, score)}
+                  onAnswer={(score: any) => handleAnswer(q.id, score)}
                   answered={answers[q.id] !== undefined}
                   value={answers[q.id]}
                 />

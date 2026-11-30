@@ -104,7 +104,7 @@ const AlgosPage = () => {
 
   // Listen for Razorpay payment success (for static buttons - GreenZone & Build Algo)
   useEffect(() => {
-    const handlePaymentSuccess = (event) => {
+    const handlePaymentSuccess = (event: any) => {
       if (event.data && (event.data.razorpay_payment_id || event.data === 'success')) {
         if (showGreenZonePaymentModal) {
           setShowGreenZonePaymentModal(false);
@@ -141,14 +141,14 @@ const AlgosPage = () => {
   const buildAlgoWebhookUrl = 'https://xtincapital.app.n8n.cloud/webhook-test/algo-form-submission';
 
   // Switching tabs also brings the chosen section into view (the hero fills the first screen).
-  const switchTab = (tabName) => {
+  const switchTab = (tabName: string) => {
     setActiveTab(tabName);
     setTimeout(() => {
       document.getElementById('algos-content')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 50);
   };
 
-  const subscribeToAlgo = async (algoName) => {
+  const subscribeToAlgo = async (algoName: string) => {
     setSelectedAlgoName(algoName);
     setPaymentError('');
     setTradingViewUsername('');
@@ -209,7 +209,7 @@ const AlgosPage = () => {
         prefill: {
           contact: phoneNumber.trim(),
         },
-        handler: async (response) => {
+        handler: async (response: any) => {
           try {
             // Verify payment on backend
             await algorithmService.verifyPayment({
@@ -250,7 +250,7 @@ const AlgosPage = () => {
     setShowConsultationModal(false);
   };
 
-  const handlePublisherSubmit = async (e) => {
+  const handlePublisherSubmit = async (e: any) => {
     e.preventDefault();
     const form = e.currentTarget;
     const fd = new FormData(form);
@@ -309,7 +309,7 @@ const AlgosPage = () => {
     setSidebarOpen(!sidebarOpen);
   };
 
-  const handleBuildAlgoSubmit = async (e) => {
+  const handleBuildAlgoSubmit = async (e: any) => {
     e.preventDefault();
     setBuildAlgoSubmitMessage('');
     setIsBuildAlgoSubmitting(true);

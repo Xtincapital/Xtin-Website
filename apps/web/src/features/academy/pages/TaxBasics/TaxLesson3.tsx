@@ -547,14 +547,14 @@ const DisclaimerBannerSVG = () => (
 
 const TaxLesson3 = () => {
   const navigate = useNavigate();
-  const [quizAnswers, setQuizAnswers] = useState({});
-  const [showResults, setShowResults] = useState({});
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, any>>({});
+  const [showResults, setShowResults] = useState<Record<string, any>>({});
 
-  const handleAnswerSelect = (questionId, answer) => {
+  const handleAnswerSelect = (questionId: string | number, answer: any) => {
     setQuizAnswers(prev => ({ ...prev, [questionId]: answer }));
   };
 
-  const checkAnswer = (questionId) => {
+  const checkAnswer = (questionId: string | number) => {
     setShowResults(prev => ({ ...prev, [questionId]: true }));
   };
 

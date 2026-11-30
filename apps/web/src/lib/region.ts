@@ -16,7 +16,7 @@ const FX_CACHE_KEY = 'xtin_fx_rates';
 const TOAST_KEY = 'xtin_region_toast_v1';
 const FX_CACHE_MS = 6 * 3600 * 1000; // the server refreshes daily; this just avoids refetching on every page load
 
-export const REGIONS = {
+const REGIONS_DEF = {
   IN: {
     code: 'IN', name: 'India', flag: '🇮🇳', currency: 'INR', symbol: '₹',
     locale: 'en-IN', timezone: 'Asia/Kolkata', numberSystem: 'lakh',
@@ -61,10 +61,13 @@ export const REGIONS = {
   },
 };
 
+export const REGIONS: Record<string, (typeof REGIONS_DEF)[keyof typeof REGIONS_DEF]> = REGIONS_DEF;
+
 export const REGION_ORDER = ['IN', 'US', 'GB', 'EU', 'AE', 'SG', 'GLOBAL'];
 
 // Used only until live rates arrive (and if every source is down). Kept near current values.
-const FALLBACK_RATES = { USD: 1, INR: 96.7, EUR: 0.89, GBP: 0.76, AED: 3.6725, SGD: 1.28 };
+const FALLBACK_RATES_DEF = { USD: 1, INR: 96.7, EUR: 0.89, GBP: 0.76, AED: 3.6725, SGD: 1.28 };
+const FALLBACK_RATES: Record<string, (typeof FALLBACK_RATES_DEF)[keyof typeof FALLBACK_RATES_DEF]> = FALLBACK_RATES_DEF;
 
 let _region = 'US';
 let _rates = { ...FALLBACK_RATES };
@@ -72,7 +75,7 @@ let _rates = { ...FALLBACK_RATES };
 let _ratesMeta: { asOf: string | null; live: boolean } = { asOf: null, live: false };
 const subscribers = new Set<(region: string) => void>();
 
-export function countryToRegion(country) {
+export function countryToRegion(country: any) {
   const c = (country || '').toUpperCase();
   if (c === 'IN') return 'IN';
   if (c === 'US') return 'US';
@@ -113,8 +116,8 @@ async function ipRegion() {
   } catch { /* ignore */ }
 
   const endpoints = [
-    { url: 'https://ipapi.co/json/', pick: (d) => d.country_code || d.country },
-    { url: 'https://ipwho.is/', pick: (d) => d.country_code },
+    { url: 'https://ipapi.co/json/', pick: (d: any) => d.country_code || d.country },
+    { url: 'https://ipwho.is/', pick: (d: any) => d.country_code },
   ];
   for (const ep of endpoints) {
     try {
@@ -163,14 +166,14 @@ export function getRegion() { return _region; }
 export function getRegionConfig(code?: string) { return REGIONS[code || _region]; }
 export function isIndia() { return _region === 'IN'; }
 
-export function setRegion(code) {
+export function setRegion(code: string) {
   if (!REGIONS[code]) return;
   _region = code;
   try { localStorage.setItem(STORAGE_KEY, code); } catch { /* ignore */ }
   notify();
 }
 
-export function subscribeRegion(cb) {
+export function subscribeRegion(cb: any) {
   subscribers.add(cb);
   return () => subscribers.delete(cb);
 }
@@ -230,14 +233,14 @@ export function getRatesSnapshot() {
   return { rates: { ..._rates }, ..._ratesMeta };
 }
 
-export function convert(amount, from, to) {
+export function convert(amount: number, from: any, to: any) {
   const rFrom = _rates[from] ?? FALLBACK_RATES[from] ?? 1;
   const rTo = _rates[to] ?? FALLBACK_RATES[to] ?? 1;
   if (!rFrom) return amount;
   return (amount / rFrom) * rTo;
 }
 
-export function formatMoney(amount, opts: { region?: string; compact?: boolean } = {}) {
+export function formatMoney(amount: number | null | undefined, opts: { region?: string; compact?: boolean } = {}) {
   const cfg = REGIONS[opts.region || _region];
   const sym = cfg.symbol;
   const n = Number(amount) || 0;

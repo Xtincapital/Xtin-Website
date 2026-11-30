@@ -62,7 +62,7 @@ const NewsletterDisplay = () => {
     );
   }
 
-  const renderHeading = (headingNum) => {
+  const renderHeading = (headingNum: any) => {
     const heading = newsletter[`heading_${headingNum}`];
     if (!heading) return null;
 

@@ -3,11 +3,11 @@ import StudyShell from "../../components/StudyShell";
 import { useNavigate } from 'react-router-dom';
 import { FaArrowLeft, FaCheckCircle, FaTimesCircle, FaLightbulb, FaTrophy } from 'react-icons/fa';
 
-const QuizQuestion = ({ question, options, correctAnswer, explanation }) => {
+const QuizQuestion = ({ question, options, correctAnswer, explanation }: any) => {
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [showResult, setShowResult] = useState(false);
 
-  const handleAnswerClick = (option) => {
+  const handleAnswerClick = (option: any) => {
     setSelectedAnswer(option);
     setShowResult(true);
   };
@@ -18,7 +18,7 @@ const QuizQuestion = ({ question, options, correctAnswer, explanation }) => {
     <div className="bg-white rounded-xl p-6 shadow-md mb-6 border border-gray-100">
       <h4 className="text-lg font-semibold text-gray-800 mb-4">{question}</h4>
       <div className="space-y-3">
-        {options.map((option, index) => (
+        {options.map((option: any, index: number) => (
           <button
             key={index}
             onClick={() => handleAnswerClick(option)}

@@ -156,11 +156,11 @@ const Icons = {
 };
 
 // Quiz Question Component
-const QuizQuestion = ({ question, options, correctAnswer, explanation }) => {
-  const [selected, setSelected] = useState(null);
+const QuizQuestion = ({ question, options, correctAnswer, explanation }: any) => {
+  const [selected, setSelected] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
 
-  const handleSelect = (index) => {
+  const handleSelect = (index: number) => {
     if (showResult) return;
     setSelected(index);
     setShowResult(true);
@@ -172,7 +172,7 @@ const QuizQuestion = ({ question, options, correctAnswer, explanation }) => {
     <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
       <h4 className="font-bold text-gray-900 mb-4">{question}</h4>
       <div className="space-y-3">
-        {options.map((option, index) => (
+        {options.map((option: any, index: number) => (
           <button
             key={index}
             onClick={() => handleSelect(index)}
@@ -212,12 +212,13 @@ const QuizQuestion = ({ question, options, correctAnswer, explanation }) => {
 };
 
 // Risk Type Card
-const RiskCard = ({ icon: Icon, title, description, examples, severity }) => {
-  const severityColors = {
+const RiskCard = ({ icon: Icon, title, description, examples, severity }: any) => {
+  const severityColors_DEF = {
     critical: "border-red-500 bg-red-50",
     high: "border-orange-500 bg-orange-50",
     medium: "border-yellow-500 bg-yellow-50"
   };
+  const severityColors: Record<string, (typeof severityColors_DEF)[keyof typeof severityColors_DEF]> = severityColors_DEF;
 
   return (
     <div className={`rounded-xl p-5 border-2 ${severityColors[severity]}`}>
@@ -233,7 +234,7 @@ const RiskCard = ({ icon: Icon, title, description, examples, severity }) => {
       <div className="bg-white rounded-lg p-3 text-sm text-gray-600">
         <p className="font-medium text-gray-800 mb-1">Examples:</p>
         <ul className="space-y-1">
-          {examples.map((ex, idx) => (
+          {examples.map((ex: any, idx: number) => (
             <li key={idx} className="flex items-start gap-2">
               <span className="text-red-500 mt-0.5">•</span>
               <span>{ex}</span>

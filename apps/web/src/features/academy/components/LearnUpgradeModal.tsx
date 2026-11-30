@@ -56,7 +56,7 @@ const LearnUpgradeModal = ({ open, onClose, onActivated, reason = null }: { open
       } catch (err: any) {
         // Dev convenience: no Razorpay keys locally → simulate through the
         // real backend + Supabase write. Never available in production.
-            const finishActivation = (record) => {
+            const finishActivation = (record: any) => {
               try {
                 window.dispatchEvent(new Event('storage'));
                 window.dispatchEvent(new Event('xtin_subscription_updated'));
@@ -104,7 +104,7 @@ const LearnUpgradeModal = ({ open, onClose, onActivated, reason = null }: { open
             description: orderData.plan.label,
             theme: { color: '#16A34A' },
             prefill: { email: user?.email || '' },
-            handler: async (response) => {
+            handler: async (response: any) => {
               try {
                 const record = await learnPlanService.verifyPayment({
                   plan_id: planId,
@@ -298,7 +298,7 @@ const LearnUpgradeModal = ({ open, onClose, onActivated, reason = null }: { open
               <FaShieldAlt className="text-brand" /> Secure via Razorpay
             </span>
             <span>·</span>
-            <span>{pricing.upi ? 'UPI, cards & netbanking' : 'Cards & international payments'}</span>
+            <span>{'upi' in pricing && pricing.upi ? 'UPI, cards & netbanking' : 'Cards & international payments'}</span>
             <span>·</span>
             <span>Cancel anytime</span>
           </div>

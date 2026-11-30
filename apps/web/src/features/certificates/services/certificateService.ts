@@ -12,7 +12,7 @@ class CertificateService {
    *   data: certificate object (only when verified)
    *   message: human-readable message
    */
-  async verifyCertificate(certificateId) {
+  async verifyCertificate(certificateId: string) {
     try {
       const response = await fetch(`${API_BASE}/verify/${certificateId}`, {
         method: 'GET',
@@ -67,7 +67,7 @@ class CertificateService {
   /**
    * Safely parse JSON response, returning a fallback message if body is empty
    */
-  async _parseJSON(response) {
+  async _parseJSON(response: any) {
     const text = await response.text();
     if (!text) {
       return { message: response.statusText || 'Empty response from server' };
@@ -90,7 +90,7 @@ class CertificateService {
    * @param {string} certificateId
    * @returns {Promise<object>} QR code data URL
    */
-  async generateQRCode(certificateId) {
+  async generateQRCode(certificateId: string) {
     try {
       const url = `${API_BASE}/qr/${certificateId}`;
       const response = await authService.makeAuthenticatedRequest(url, {
@@ -115,7 +115,7 @@ class CertificateService {
    * @param {object} certificateData
    * @returns {Promise<object>} Created certificate
    */
-  async generateCertificate(certificateData) {
+  async generateCertificate(certificateData: any) {
     try {
       const url = `${API_BASE}/generate`;
       const response = await authService.makeAuthenticatedRequest(url, {
@@ -172,7 +172,7 @@ class CertificateService {
    * @param {string} certificateId
    * @returns {Promise<object>} Revoked certificate info
    */
-  async revokeCertificate(certificateId) {
+  async revokeCertificate(certificateId: string) {
     try {
       const url = `${API_BASE}/revoke/${certificateId}`;
       const response = await authService.makeAuthenticatedRequest(url, {

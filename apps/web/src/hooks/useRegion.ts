@@ -25,7 +25,7 @@ export default function useRegion() {
     config: getRegionConfig(currencyCtx.region),
     symbol: currencyCtx.symbol,
     setRegion: currencyCtx.setRegion,
-    formatMoney: (amount, opts) =>
+    formatMoney: (amount: number, opts: any) =>
       formatMoney(amount, { ...opts, region: currencyCtx.region }),
   };
 }

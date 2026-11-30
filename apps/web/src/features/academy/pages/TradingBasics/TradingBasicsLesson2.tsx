@@ -171,11 +171,11 @@ const Icons = {
 };
 
 // Quiz Question Component
-const QuizQuestion = ({ question, options, correctAnswer, explanation }) => {
-  const [selected, setSelected] = useState(null);
+const QuizQuestion = ({ question, options, correctAnswer, explanation }: any) => {
+  const [selected, setSelected] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
 
-  const handleSelect = (index) => {
+  const handleSelect = (index: number) => {
     if (showResult) return;
     setSelected(index);
     setShowResult(true);
@@ -187,7 +187,7 @@ const QuizQuestion = ({ question, options, correctAnswer, explanation }) => {
     <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
       <h4 className="font-bold text-gray-900 mb-4">{question}</h4>
       <div className="space-y-3">
-        {options.map((option, index) => (
+        {options.map((option: any, index: number) => (
           <button
             key={index}
             onClick={() => handleSelect(index)}
@@ -227,7 +227,7 @@ const QuizQuestion = ({ question, options, correctAnswer, explanation }) => {
 };
 
 // Trading Type Card Component
-const TradingTypeCard = ({ icon: Icon, title, timeframe, description, risk, capital, suited, color, bgColor, borderColor }) => {
+const TradingTypeCard = ({ icon: Icon, title, timeframe, description, risk, capital, suited, color, bgColor, borderColor }: any) => {
   return (
     <div className={`${bgColor} rounded-2xl p-6 border-2 ${borderColor} mb-6`}>
       <div className="flex items-start gap-4 mb-4">

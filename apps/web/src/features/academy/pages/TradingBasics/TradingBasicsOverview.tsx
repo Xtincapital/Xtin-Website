@@ -200,7 +200,7 @@ const TradingBasicsOverview = () => {
     },
   ];
 
-  const colorClasses = {
+  const colorClasses_DEF = {
     amber: {
       bg: "bg-brand-fill",
       light: "bg-amber-50 border-amber-200",
@@ -237,6 +237,8 @@ const TradingBasicsOverview = () => {
       text: "text-indigo-600"
     }
   };
+
+  const colorClasses: Record<string, (typeof colorClasses_DEF)[keyof typeof colorClasses_DEF]> = colorClasses_DEF;
 
   const whatYoullLearn = [
     "What trading really means (without the hype)",

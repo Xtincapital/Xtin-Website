@@ -59,7 +59,7 @@ const VerifyCertificate = () => {
   }, [certificateId]);
 
   // Format date nicely
-  const formatDate = (dateStr) => {
+  const formatDate = (dateStr: any) => {
     if (!dateStr) return '—';
     try {
       return new Date(dateStr).toLocaleDateString('en-IN', {
@@ -405,7 +405,7 @@ const VerifyCertificate = () => {
 /**
  * DetailRow — Displays a label-value pair
  */
-const DetailRow = ({ label, value, mono = false }) => (
+const DetailRow = ({ label, value, mono = false }: any) => (
   <div className="flex items-center justify-between rounded-lg bg-gray-50 px-4 py-3 dark:bg-slate-700/50">
     <span className="text-sm font-medium text-gray-500 dark:text-slate-400">
       {label}

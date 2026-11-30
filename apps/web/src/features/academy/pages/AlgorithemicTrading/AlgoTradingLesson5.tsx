@@ -54,16 +54,16 @@ const Icons = {
 };
 
 // Quiz Component
-const QuizQuestion = ({ question, options, correctAnswer, explanation }) => {
+const QuizQuestion = ({ question, options, correctAnswer, explanation }: any) => {
   const [selected, setSelected] = useState<any>(null);
   const [showResult, setShowResult] = useState(false);
-  const handleClick = (idx) => { if (!showResult) { setSelected(String.fromCharCode(65+idx)); setShowResult(true); }};
+  const handleClick = (idx: number) => { if (!showResult) { setSelected(String.fromCharCode(65+idx)); setShowResult(true); }};
   const isCorrect = selected === correctAnswer;
   return (
     <div className="bg-white  rounded-2xl p-6 shadow-lg border border-gray-100  mb-6">
       <h4 className="text-lg font-semibold text-gray-900  mb-4">{question}</h4>
       <div className="space-y-3">
-        {options.map((opt, i) => {
+        {options.map((opt: any, i: number) => {
           const letter = String.fromCharCode(65+i);
           const isThis = selected === letter, isRight = correctAnswer === letter;
           let bg = "bg-gray-50  hover:bg-rose-50 ", border = "border-gray-200 ";

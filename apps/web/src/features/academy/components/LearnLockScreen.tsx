@@ -14,7 +14,7 @@ import { FREE_PREVIEW_LESSONS, formatLearnPrice, learnPricing } from '../../../l
  * exactly how much of THIS course is waiting (loss framing + Zeigarnik),
  * and makes the unlock feel tiny next to it.
  */
-const LearnLockScreen = ({ moduleConfig, lessonNumber }) => {
+const LearnLockScreen = ({ moduleConfig, lessonNumber }: any) => {
   const navigate = useNavigate();
   const [showUpgrade, setShowUpgrade] = useState(false);
   const [celebrating, setCelebrating] = useState(false);

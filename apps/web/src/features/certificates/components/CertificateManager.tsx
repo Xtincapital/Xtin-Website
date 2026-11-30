@@ -32,13 +32,13 @@ const LEVEL_ORDER = [
   DIFFICULTY_LEVELS.ADVANCED,
 ];
 
-const getCertificateStorageKey = (userId, level) => `xtin_certificate_${userId}_${level}`;
+const getCertificateStorageKey = (userId: string, level: any) => `xtin_certificate_${userId}_${level}`;
 
-const getLevelModules = (level) => MODULES_CONFIG.filter(
+const getLevelModules = (level: any) => MODULES_CONFIG.filter(
   (module) => module.difficulty === level && module.available && module.lessons > 0
 );
 
-const buildLevelStatus = (progressByModule, level) => {
+const buildLevelStatus = (progressByModule: any, level: any) => {
   const modules = getLevelModules(level);
   const completedModules = modules.filter((module) => {
     const completedLessons = progressByModule[module.id] || [];
@@ -67,7 +67,7 @@ const CertificateManager = () => {
     return [user.first_name, user.last_name].filter(Boolean).join(' ');
   }, [user]);
 
-  const enqueueCertificates = useCallback((certificates) => {
+  const enqueueCertificates = useCallback((certificates: any) => {
     if (!certificates.length) return;
     setPendingCertificates((prev) => [...prev, ...certificates]);
   }, []);

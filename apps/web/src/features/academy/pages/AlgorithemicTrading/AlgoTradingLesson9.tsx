@@ -53,16 +53,16 @@ const Icons = {
 };
 
 // Quiz Component
-const QuizQuestion = ({ question, options, correctAnswer, explanation }) => {
+const QuizQuestion = ({ question, options, correctAnswer, explanation }: any) => {
   const [selected, setSelected] = useState<any>(null);
   const [showResult, setShowResult] = useState(false);
-  const handleClick = (idx) => { if (!showResult) { setSelected(String.fromCharCode(65+idx)); setShowResult(true); }};
+  const handleClick = (idx: number) => { if (!showResult) { setSelected(String.fromCharCode(65+idx)); setShowResult(true); }};
   const isCorrect = selected === correctAnswer;
   return (
     <div className="bg-white  rounded-2xl p-6 shadow-lg border border-gray-100  mb-6">
       <h4 className="text-lg font-semibold text-gray-900  mb-4">{question}</h4>
       <div className="space-y-3">
-        {options.map((opt, i) => {
+        {options.map((opt: any, i: number) => {
           const letter = String.fromCharCode(65+i);
           const isThis = selected === letter, isRight = correctAnswer === letter;
           let bg = "bg-gray-50  hover:bg-brand-soft ", border = "border-gray-200 ";
@@ -252,11 +252,12 @@ const AlgoTradingLesson9 = () => {
                     { broker: "Angel One", cost: "Free (SmartAPI)", data: "Limited historical", best: "Easy to start", color: "amber" },
                     { broker: "5Paisa", cost: "Free tier available", data: "Basic access", best: "Budget traders", color: "gray" },
                   ].map((row, i) => {
-                    const colors = { emerald: "bg-brand-soft text-brand  ",
+                    const colors_DEF = { emerald: "bg-brand-soft text-brand  ",
                       blue: "bg-blue-100 text-blue-700  ",
                       violet: "bg-violet-100 text-violet-700  ",
                       amber: "bg-amber-100 text-amber-700  ",
                       gray: "bg-gray-100 text-gray-700  " };
+                    const colors: Record<string, (typeof colors_DEF)[keyof typeof colors_DEF]> = colors_DEF;
                     return (
                       <tr key={i} className="border-b border-gray-100 ">
                         <td className="py-3"><span className={`px-2 py-1 rounded-md font-medium ${colors[row.color]}`}>{row.broker}</span></td>
@@ -323,12 +324,14 @@ const AlgoTradingLesson9 = () => {
                 { category: "Historical", items: ["Daily candles", "Intraday candles", "Tick data (some)"] },
               ].map((cat, i) => {
                 const colors = ["emerald", "blue", "violet", "amber"];
-                const bgColors = { emerald: "bg-brand-soft  border-brand-line ",
+                const bgColors_DEF = { emerald: "bg-brand-soft  border-brand-line ",
                   blue: "bg-blue-50  border-blue-200 ",
                   violet: "bg-violet-50  border-violet-200 ",
                   amber: "bg-amber-50  border-amber-200 " };
-                const textColors = { emerald: "text-brand ", blue: "text-blue-700 ",
+                const bgColors: Record<string, (typeof bgColors_DEF)[keyof typeof bgColors_DEF]> = bgColors_DEF;
+                const textColors_DEF = { emerald: "text-brand ", blue: "text-blue-700 ",
                   violet: "text-violet-700 ", amber: "text-amber-700 " };
+                const textColors: Record<string, (typeof textColors_DEF)[keyof typeof textColors_DEF]> = textColors_DEF;
                 return (
                   <div key={i} className={`rounded-xl p-4 border ${bgColors[colors[i]]}`}>
                     <h4 className={`font-bold mb-3 ${textColors[colors[i]]}`}>{cat.category}</h4>

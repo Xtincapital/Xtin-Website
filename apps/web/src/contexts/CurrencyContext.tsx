@@ -79,7 +79,7 @@ export const CurrencyProvider = ({ children }: { children: React.ReactNode }) =>
 
   // Subscribe to region changes (manual toggle in RegionSwitcher)
   useEffect(() => {
-    const unsub = subscribeRegion((r) => {
+    const unsub = subscribeRegion((r: any) => {
       const cfg = getRegionConfig(r);
       setState((prev) => ({
         ...prev,
@@ -193,7 +193,7 @@ export const CurrencyProvider = ({ children }: { children: React.ReactNode }) =>
   /**
    * setRegion — change the active region (persisted, triggers re-render).
    */
-  const setRegion = useCallback((code) => {
+  const setRegion = useCallback((code: string) => {
     setRegionService(code);
   }, []);
 
@@ -236,7 +236,7 @@ export const useCurrency = () => {
 
 /* ─── helpers ─── */
 
-function compactFormat(n, currency, locale, config) {
+function compactFormat(n: number, currency: string, locale: any, config: any) {
   const abs = Math.abs(n);
   const sym = config?.symbol || currency;
 

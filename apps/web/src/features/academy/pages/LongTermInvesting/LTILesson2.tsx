@@ -464,8 +464,8 @@ const KeyTakeawaySVG = () => (
 
 const LTILesson2 = () => {
   const navigate = useNavigate();
-  const [quizAnswers, setQuizAnswers] = useState({});
-  const [showResults, setShowResults] = useState({});
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, any>>({});
+  const [showResults, setShowResults] = useState<Record<string, any>>({});
 
   const quizQuestions = [
     {
@@ -494,7 +494,7 @@ const LTILesson2 = () => {
     }
   ];
 
-  const handleAnswer = (questionId, answerIndex) => {
+  const handleAnswer = (questionId: string | number, answerIndex: number) => {
     setQuizAnswers({ ...quizAnswers, [questionId]: answerIndex });
     setShowResults({ ...showResults, [questionId]: true });
   };

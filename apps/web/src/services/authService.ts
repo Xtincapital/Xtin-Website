@@ -18,7 +18,7 @@ class AuthService {
   }
 
   // Forgot password
-  async forgotPassword(email) {
+  async forgotPassword(email: string) {
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/reset-password`,
@@ -33,7 +33,7 @@ class AuthService {
   }
 
   // Make authenticated API requests
-  async makeAuthenticatedRequest(url, options: RequestInit = {}) {
+  async makeAuthenticatedRequest(url: string, options: RequestInit = {}) {
     let token: any = null;
 
     // 1) Try Supabase session first (OAuth login)

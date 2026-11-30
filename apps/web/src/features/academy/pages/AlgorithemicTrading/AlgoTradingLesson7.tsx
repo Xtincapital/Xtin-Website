@@ -56,16 +56,16 @@ const Icons = {
 };
 
 // Quiz Component
-const QuizQuestion = ({ question, options, correctAnswer, explanation }) => {
+const QuizQuestion = ({ question, options, correctAnswer, explanation }: any) => {
   const [selected, setSelected] = useState<any>(null);
   const [showResult, setShowResult] = useState(false);
-  const handleClick = (idx) => { if (!showResult) { setSelected(String.fromCharCode(65+idx)); setShowResult(true); }};
+  const handleClick = (idx: number) => { if (!showResult) { setSelected(String.fromCharCode(65+idx)); setShowResult(true); }};
   const isCorrect = selected === correctAnswer;
   return (
     <div className="bg-white  rounded-2xl p-6 shadow-lg border border-gray-100  mb-6">
       <h4 className="text-lg font-semibold text-gray-900  mb-4">{question}</h4>
       <div className="space-y-3">
-        {options.map((opt, i) => {
+        {options.map((opt: any, i: number) => {
           const letter = String.fromCharCode(65+i);
           const isThis = selected === letter, isRight = correctAnswer === letter;
           let bg = "bg-gray-50  hover:bg-brand-soft ", border = "border-gray-200 ";
@@ -323,9 +323,10 @@ const AlgoTradingLesson7 = () => {
                 { metric: "Latency", why: "Order execution speed", category: "System" },
                 { metric: "Connection Status", why: "Are all systems online?", category: "System" }
               ].map((item, i) => {
-                const catColors = { Performance: "bg-brand-soft  text-brand ",
+                const catColors_DEF = { Performance: "bg-brand-soft  text-brand ",
                   Risk: "bg-red-100  text-red-700 ",
                   System: "bg-blue-100  text-blue-700 " };
+                const catColors: Record<string, (typeof catColors_DEF)[keyof typeof catColors_DEF]> = catColors_DEF;
                 return (
                   <div key={i} className="bg-white  rounded-xl p-4 border border-gray-200 ">
                     <div className="flex items-center justify-between mb-2">

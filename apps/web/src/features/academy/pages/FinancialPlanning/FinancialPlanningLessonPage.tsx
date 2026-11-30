@@ -5,7 +5,7 @@ import { financialPlanningLessons } from "./financialPlanningLessonData";
 
 const icons = [TargetIcon, WalletIcon, BalanceScaleIcon, KeyIcon, ShieldIcon, BankIcon, ShieldIcon, ClockIcon, PiggyBankIcon, CalculatorIcon, DocumentCheckIcon, LightbulbIcon, WarningIcon, TargetIcon, CheckCircleIcon];
 
-const FinancialPlanningLessonPage = ({ lessonNumber }) => (
+const FinancialPlanningLessonPage = ({ lessonNumber }: any) => (
   <StudyLesson lessons={financialPlanningLessons} lessonNumber={lessonNumber} moduleId="financial-planning" icons={icons} />
 );
 

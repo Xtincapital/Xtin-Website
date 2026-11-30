@@ -24,7 +24,7 @@ const getInitialTheme = () => {
   return getSystemTheme();
 };
 
-export const ThemeProvider = ({ children }) => {
+export const ThemeProvider = ({ children }: any) => {
   const [theme, setTheme] = useState(getInitialTheme);
 
   useEffect(() => {
@@ -36,7 +36,7 @@ export const ThemeProvider = ({ children }) => {
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleChange = (event) => {
+    const handleChange = (event: any) => {
       const storedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
       if (!storedTheme) {
         setTheme(event.matches ? 'dark' : 'light');

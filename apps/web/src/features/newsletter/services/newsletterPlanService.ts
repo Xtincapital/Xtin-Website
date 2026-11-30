@@ -24,7 +24,7 @@ class NewsletterPlanService {
   }
 
   /** Resolves to the order, or to { free: true, order_id, record } when a coupon made it free (already activated). */
-  async createOrder(planId, couponCode = null) {
+  async createOrder(planId: string, couponCode = null) {
     const res = await authService.makeAuthenticatedRequest(`${BACKEND_URL}/api/newsletter/order`, {
       method: 'POST',
       body: JSON.stringify({
@@ -44,7 +44,7 @@ class NewsletterPlanService {
     return data.data;
   }
 
-  async verifyPayment(payload) {
+  async verifyPayment(payload: any) {
     const res = await authService.makeAuthenticatedRequest(`${BACKEND_URL}/api/newsletter/verify`, {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -58,7 +58,7 @@ class NewsletterPlanService {
   }
 
   /** Update which markets the subscriber receives (Pro-entitled at send time). */
-  async updateMarkets(markets) {
+  async updateMarkets(markets: any) {
     const res = await authService.makeAuthenticatedRequest(`${BACKEND_URL}/api/newsletter/markets`, {
       method: 'PUT',
       body: JSON.stringify({ markets: (markets || []).join(',') }),
@@ -69,7 +69,7 @@ class NewsletterPlanService {
   }
 
   /** Local development only — activates via the dev endpoint (refuses in prod). */
-  async devActivate(planId, markets) {
+  async devActivate(planId: string, markets: any) {
     const res = await authService.makeAuthenticatedRequest(`${BACKEND_URL}/api/newsletter/dev-activate`, {
       method: 'POST',
       body: JSON.stringify({

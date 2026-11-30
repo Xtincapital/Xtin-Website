@@ -8,7 +8,7 @@ import useRegion from '../../../hooks/useRegion';
 
 // Region-natural showcase figures (not FX-converted — each region gets clean,
 // believable demo numbers in its own currency).
-const BACKTEST_SHOWCASE = {
+const BACKTEST_SHOWCASE_DEF = {
   IN:     { capital: '₹1,00,000', ret: '+18.4%', symbol: 'NIFTY' },
   US:     { capital: '$10,000',   ret: '+18.4%', symbol: 'SPY' },
   GB:     { capital: '£10,000',   ret: '+18.4%', symbol: 'FTSE' },
@@ -17,6 +17,7 @@ const BACKTEST_SHOWCASE = {
   SG:     { capital: 'S$10,000',  ret: '+18.4%', symbol: 'STI' },
   GLOBAL: { capital: '$10,000',   ret: '+18.4%', symbol: 'SPY' },
 };
+const BACKTEST_SHOWCASE: Record<string, (typeof BACKTEST_SHOWCASE_DEF)[keyof typeof BACKTEST_SHOWCASE_DEF]> = BACKTEST_SHOWCASE_DEF;
 
 const FEATURES = [
   {
@@ -68,7 +69,7 @@ const BacktestLanding = () => {
   ];
 
   // Gate the external launch behind sign-in, matching the other sub-apps.
-  const handleLaunch = (e) => {
+  const handleLaunch = (e: any) => {
     if (!user) {
       e.preventDefault();
       setShowSignInModal(true);

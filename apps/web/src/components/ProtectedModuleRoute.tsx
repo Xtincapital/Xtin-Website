@@ -15,7 +15,7 @@ import learnPlanService from '../features/academy/services/learnPlanService';
  *    module stay free).
  * After successful login, user is redirected to the intended module.
  */
-const ProtectedModuleRoute = ({ children }) => {
+const ProtectedModuleRoute = ({ children }: any) => {
   const { user, loading } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();

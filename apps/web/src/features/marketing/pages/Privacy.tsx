@@ -6,7 +6,7 @@ import Footer from '../../../components/Footer';
 import SEO from '../../../components/SEO';
 import { COMPANY } from '../../../constants/company';
 
-const Section = ({ title, children }) => (
+const Section = ({ title, children }: any) => (
   <section className="space-y-3">
     <h3 className="text-xl font-semibold text-gray-900">{title}</h3>
     <div className="text-gray-700 leading-7 space-y-2">{children}</div>

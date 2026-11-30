@@ -429,7 +429,7 @@ const ShopkeeperScene = () => (
    ═══════════════════════════════════════════════════════════ */
 const AboutPage = () => {
   const [showContactModal, setShowContactModal] = React.useState(false);
-  const [formData, setFormData] = React.useState({ name: '', email: '', subject: '', message: '' });
+  const [formData, setFormData] = React.useState<Record<string, string>>({ name: '', email: '', subject: '', message: '' });
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [submitStatus, setSubmitStatus] = React.useState<any>(null);
   const [errorMessage, setErrorMessage] = React.useState('');
@@ -451,12 +451,12 @@ const AboutPage = () => {
     }
   };
 
-  const handleInputChange = (e) => {
+  const handleInputChange = (e: any) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: any) => {
     e.preventDefault();
     setIsSubmitting(true);
     setSubmitStatus(null);

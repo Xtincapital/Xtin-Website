@@ -87,7 +87,7 @@ const AdminCertificates = () => {
     return Object.keys(errors).length === 0;
   };
 
-  const handleInputChange = (e) => {
+  const handleInputChange = (e: any) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     // Clear error for this field
@@ -96,7 +96,7 @@ const AdminCertificates = () => {
     }
   };
 
-  const handleGenerateCertificate = async (e) => {
+  const handleGenerateCertificate = async (e: any) => {
     e.preventDefault();
     if (!validateForm()) return;
 
@@ -134,7 +134,7 @@ const AdminCertificates = () => {
   };
 
   // --- Revoke ---
-  const handleRevoke = async (certificateId) => {
+  const handleRevoke = async (certificateId: string) => {
     if (!window.confirm(`Are you sure you want to revoke certificate ${certificateId}?`)) return;
 
     setRevokingId(certificateId);
@@ -150,13 +150,13 @@ const AdminCertificates = () => {
   };
 
   // --- Pagination ---
-  const handlePageChange = (newPage) => {
+  const handlePageChange = (newPage: any) => {
     if (newPage < 1 || newPage > pagination.totalPages) return;
     fetchCertificates(newPage);
   };
 
   // --- Format date ---
-  const formatDate = (dateStr) => {
+  const formatDate = (dateStr: any) => {
     if (!dateStr) return '—';
     try {
       return new Date(dateStr).toLocaleDateString('en-IN', {
@@ -169,7 +169,7 @@ const AdminCertificates = () => {
     }
   };
 
-  const formatDateTime = (dateStr) => {
+  const formatDateTime = (dateStr: any) => {
     if (!dateStr) return '—';
     try {
       return new Date(dateStr).toLocaleDateString('en-IN', {

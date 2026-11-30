@@ -25,7 +25,7 @@ class NewsletterService {
   }
 
   // Get specific newsletter by ID
-  async getNewsletterById(id) {
+  async getNewsletterById(id: string) {
     try {
       const response = await fetch(`${BACKEND_URL}/api/newsletters/${id}`, {
         method: 'GET',
@@ -51,7 +51,8 @@ class NewsletterService {
   async getAllIndianFinanceNewsletters() {
     try {
       const token = localStorage.getItem('auth_token');
-      const headers = { 'Content-Type': 'application/json' };
+      const headers_DEF = { 'Content-Type': 'application/json' };
+      const headers: Record<string, (typeof headers_DEF)[keyof typeof headers_DEF]> = headers_DEF;
       if (token) headers['Authorization'] = `Bearer ${token}`;
 
       const response = await fetch(`${BACKEND_URL}/api/indian-finance-newsletters`, {
@@ -73,7 +74,7 @@ class NewsletterService {
   }
 
   // Get specific Indian Finance newsletter by ID
-  async getIndianFinanceNewsletterById(id) {
+  async getIndianFinanceNewsletterById(id: string | undefined) {
     try {
       const response = await fetch(`${BACKEND_URL}/api/indian-finance-newsletters/${id}`, {
         method: 'GET',
@@ -119,9 +120,9 @@ class NewsletterService {
   }
 
   // Get a single Substack article (full body) by slug
-  async getSubstackArticleBySlug(slug) {
+  async getSubstackArticleBySlug(slug: string | undefined) {
     try {
-      const response = await fetch(`${BACKEND_URL}/api/substack/articles/${encodeURIComponent(slug)}`, {
+      const response = await fetch(`${BACKEND_URL}/api/substack/articles/${encodeURIComponent(slug ?? "")}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -142,7 +143,7 @@ class NewsletterService {
   }
 
   // Subscribe to newsletter (optionally with market preferences: ['IN','US'])
-  async subscribeToNewsletter(email, markets?) {
+  async subscribeToNewsletter(email: string, markets?: any) {
     try {
       const body: { email: string; markets?: string } = { email };
       if (Array.isArray(markets) && markets.length) body.markets = markets.join(',');

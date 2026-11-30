@@ -1,4 +1,4 @@
-const LESSON_ROUTE_ALIASES = {
+const LESSON_ROUTE_ALIASES_DEF = {
   'algo-trading': 'algorithmic-trading',
   'risk': 'risk-management',
   'lti': 'long-term-investing',
@@ -6,17 +6,20 @@ const LESSON_ROUTE_ALIASES = {
   'deriv': 'derivatives',
   'tax': 'taxes',
 };
+const LESSON_ROUTE_ALIASES: Record<string, (typeof LESSON_ROUTE_ALIASES_DEF)[keyof typeof LESSON_ROUTE_ALIASES_DEF]> = LESSON_ROUTE_ALIASES_DEF;
 
-const PATH_ALIASES = {
+const PATH_ALIASES_DEF = {
   '/learn/personal-finance-basics': { moduleSlug: 'personal-finance', lessonSlug: 'lesson-1' },
 };
+
+const PATH_ALIASES: Record<string, (typeof PATH_ALIASES_DEF)[keyof typeof PATH_ALIASES_DEF]> = PATH_ALIASES_DEF;
 
 const normalizePathname = (pathname = '') => {
   const trimmed = pathname.split('?')[0].split('#')[0];
   return trimmed.length > 1 ? trimmed.replace(/\/$/, '') : trimmed;
 };
 
-export const getLessonInfoFromPath = (pathname) => {
+export const getLessonInfoFromPath = (pathname: string) => {
   const normalized = normalizePathname(pathname);
 
   if (PATH_ALIASES[normalized]) {

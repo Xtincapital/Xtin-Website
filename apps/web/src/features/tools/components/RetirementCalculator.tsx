@@ -31,7 +31,7 @@ const RetirementCalculator = () => {
   const [showInfo, setShowInfo] = useState(false);
   const [error, setError] = useState("");
 
-  const handleInputChange = (setter) => (e) => {
+  const handleInputChange = (setter: any) => (e: any) => {
     const value = e.target.value.replace(/,/g, "");
     setter(value);
   };
@@ -116,7 +116,7 @@ const RetirementCalculator = () => {
     }
   };
 
-  const formatNumber = (num) => {
+  const formatNumber = (num: any) => {
     if (!num) return "0";
     return new Intl.NumberFormat(numLocale).format(num);
   };

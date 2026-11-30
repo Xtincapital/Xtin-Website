@@ -199,7 +199,7 @@ const StockMarketOverview = () => {
     },
   ];
 
-  const colorClasses = {
+  const colorClasses_DEF = {
     indigo: {
       bg: "bg-brand-fill",
       light: "bg-indigo-50 border-indigo-200",
@@ -236,6 +236,8 @@ const StockMarketOverview = () => {
       text: "text-rose-600"
     }
   };
+
+  const colorClasses: Record<string, (typeof colorClasses_DEF)[keyof typeof colorClasses_DEF]> = colorClasses_DEF;
 
   const learningOutcomes = [
     "Understand what the stock market is and how it functions",

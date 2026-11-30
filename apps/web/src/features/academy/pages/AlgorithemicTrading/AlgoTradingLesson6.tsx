@@ -48,16 +48,16 @@ const Icons = {
 };
 
 // Quiz Component
-const QuizQuestion = ({ question, options, correctAnswer, explanation }) => {
+const QuizQuestion = ({ question, options, correctAnswer, explanation }: any) => {
   const [selected, setSelected] = useState<any>(null);
   const [showResult, setShowResult] = useState(false);
-  const handleClick = (idx) => { if (!showResult) { setSelected(String.fromCharCode(65+idx)); setShowResult(true); }};
+  const handleClick = (idx: number) => { if (!showResult) { setSelected(String.fromCharCode(65+idx)); setShowResult(true); }};
   const isCorrect = selected === correctAnswer;
   return (
     <div className="bg-white  rounded-2xl p-6 shadow-lg border border-gray-100  mb-6">
       <h4 className="text-lg font-semibold text-gray-900  mb-4">{question}</h4>
       <div className="space-y-3">
-        {options.map((opt, i) => {
+        {options.map((opt: any, i: number) => {
           const letter = String.fromCharCode(65+i);
           const isThis = selected === letter, isRight = correctAnswer === letter;
           let bg = "bg-gray-50  hover:bg-amber-50 ", border = "border-gray-200 ";
@@ -227,8 +227,9 @@ const AlgoTradingLesson6 = () => {
                 { type: "Stop Order", when: "Automated stop losses, breakout entries", color: "amber" },
                 { type: "Stop-Limit", when: "Important exits where you need price control", color: "violet" }
               ].map((item) => {
-                const colors = { emerald: "border-brand bg-brand-soft ", blue: "border-blue-500 bg-blue-50 ",
+                const colors_DEF = { emerald: "border-brand bg-brand-soft ", blue: "border-blue-500 bg-blue-50 ",
                   amber: "border-amber-500 bg-amber-50 ", violet: "border-violet-500 bg-violet-50 " };
+                const colors: Record<string, (typeof colors_DEF)[keyof typeof colors_DEF]> = colors_DEF;
                 return (
                   <div key={item.type} className={`rounded-xl p-4 border-l-4 ${colors[item.color]}`}>
                     <h4 className="font-bold text-gray-900 ">{item.type}</h4>

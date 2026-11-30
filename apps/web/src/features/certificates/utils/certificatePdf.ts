@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf';
 
-const formatDate = (isoDate) => {
+const formatDate = (isoDate: any) => {
   if (!isoDate) return '';
   const date = new Date(isoDate);
   if (Number.isNaN(date.getTime())) return '';
@@ -11,14 +11,14 @@ const formatDate = (isoDate) => {
   });
 };
 
-const sanitizeFilename = (value) => value.replace(/[^a-zA-Z0-9-_]+/g, '-').replace(/^-+|-+$/g, '');
+const sanitizeFilename = (value: any) => value.replace(/[^a-zA-Z0-9-_]+/g, '-').replace(/^-+|-+$/g, '');
 
 export const generateCertificatePdf = ({
   recipientName,
   levelLabel,
   issuedAt,
   certificateId,
-}) => {
+}: any) => {
   const doc = new jsPDF({
     orientation: 'landscape',
     unit: 'pt',
