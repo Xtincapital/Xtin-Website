@@ -6,16 +6,24 @@
 //
 // The server marks rows already in the journal or repeated in the file; they
 // are shown and skipped unless the user ticks "Import them anyway".
+//
+// The Angel One tab gets the rows from today's Angel One trade book instead of
+// a file (POST /journal/angelone/today) and previews them the same way. Only
+// the client code and SmartAPI key are remembered (in this browser); the PIN
+// and authenticator code are typed each time and never kept.
 import { useRef, useState } from "react";
-import { Upload, FileSpreadsheet, Download, Loader2, CopyCheck } from "lucide-react";
+import { Upload, FileSpreadsheet, Download, Loader2, CopyCheck, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { downloadTextFile, importFileType } from "@/lib/uploadFile";
 import { api } from "../lib/api";
-import type { ImportedTrade } from "../lib/api";
+import type { AngelOneSyncResult, ImportedTrade } from "../lib/api";
 import { journalSampleMode } from "../lib/sampleData";
 
 const TEMPLATE_CSV = [
@@ -23,6 +31,19 @@ const TEMPLATE_CSV = [
   "2025-01-15,RELIANCE,Buy,50,2450.5,2478.25,40,Breakout,Equity,INR,Sample row - replace me",
   "2025-01-16,NIFTY 22500 CE,Sell,75,120,95,60,Iron Condor,Options,INR,",
 ].join("\n");
+
+const ANGEL_ONE_SAVED = "journal.angelOne.connection";
+
+function savedConnection(): { client_code: string; api_key: string } {
+  try {
+    const v = JSON.parse(localStorage.getItem(ANGEL_ONE_SAVED) || "{}");
+    return { client_code: String(v.client_code || ""), api_key: String(v.api_key || "") };
+  } catch {
+    return { client_code: "", api_key: "" };
+  }
+}
+
+type Source = "file" | "angelone";
 
 interface Props {
   open: boolean;
@@ -39,6 +60,11 @@ export default function ImportTradesDialog({ open, onOpenChange, onImported }: P
   const [parsing, setParsing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [source, setSource] = useState<Source>("file");
+  const [conn, setConn] = useState(savedConnection);
+  const [pin, setPin] = useState("");
+  const [totp, setTotp] = useState("");
+  const [openPositions, setOpenPositions] = useState<AngelOneSyncResult["open_positions"]>([]);
 
   function reset() {
     setFileName("");
@@ -46,7 +72,51 @@ export default function ImportTradesDialog({ open, onOpenChange, onImported }: P
     setSkipped(0);
     setProgress(0);
     setIncludeDuplicates(false);
+    setPin("");
+    setTotp("");
+    setOpenPositions([]);
     if (inputRef.current) inputRef.current.value = "";
+  }
+
+  function showRows(trades: ImportedTrade[]) {
+    // In sample mode the server compared against the real journal, not the
+    // sample trades on screen, so "already in your journal" doesn't apply.
+    setRows(trades.map((t) => (journalSampleMode.isActive() && t.duplicate === "journal" ? { ...t, duplicate: undefined } : t)));
+    setIncludeDuplicates(false);
+  }
+
+  function switchSource(next: Source) {
+    if (parsing || saving) return;
+    reset();
+    setSource(next);
+  }
+
+  async function syncAngelOne() {
+    const creds = { client_code: conn.client_code.trim(), api_key: conn.api_key.trim(), pin: pin.trim(), totp: totp.trim() };
+    if (!creds.client_code || !creds.api_key || !creds.pin || !/^\d{6}$/.test(creds.totp)) {
+      toast.error("Fill in your client code, SmartAPI key, PIN and the 6-digit authenticator code");
+      return;
+    }
+    setParsing(true);
+    setRows([]);
+    setOpenPositions([]);
+    try {
+      const res = await api.angelOne.today(creds);
+      localStorage.setItem(ANGEL_ONE_SAVED, JSON.stringify({ client_code: creds.client_code, api_key: creds.api_key }));
+      showRows(res.trades || []);
+      setOpenPositions(res.open_positions || []);
+      setSkipped(0);
+      if (!res.trades?.length) {
+        toast.info(res.fills ? "No completed round trips in today's trades yet." : "Angel One shows no trades for today.");
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Couldn't sync with Angel One");
+    } finally {
+      // The code is single-use and the PIN shouldn't linger on screen.
+      setPin("");
+      setTotp("");
+      setParsing(false);
+    }
   }
 
   async function handleFile(file: File | undefined) {
@@ -61,11 +131,7 @@ export default function ImportTradesDialog({ open, onOpenChange, onImported }: P
     setFileName(file.name);
     try {
       const res = await api.bulkImport.parse(file, type);
-      // In sample mode the server compared against the real journal, not the
-      // sample trades on screen, so "already in your journal" doesn't apply.
-      const parsed = (res.trades || []).map((t) => (journalSampleMode.isActive() && t.duplicate === "journal" ? { ...t, duplicate: undefined } : t));
-      setRows(parsed);
-      setIncludeDuplicates(false);
+      showRows(res.trades || []);
       setSkipped(res.skipped ?? 0);
       if (!res.trades?.length) {
         toast.error("No trades found. Make sure the file has Date, Asset, Quantity and Entry/Exit price columns.");
@@ -126,12 +192,74 @@ export default function ImportTradesDialog({ open, onOpenChange, onImported }: P
         <DialogHeader>
           <DialogTitle>Import trades</DialogTitle>
           <DialogDescription>
-            Upload a CSV, Excel or PDF statement. We read the trades out of it and show a preview before anything is saved.
+            {source === "file"
+              ? "Upload a CSV, Excel or PDF statement. We read the trades out of it and show a preview before anything is saved."
+              : "Fetch today's trades from your Angel One account. We pair each buy with its sell and show a preview before anything is saved."}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-3">
+          <Tabs value={source} onValueChange={(v) => switchSource(v as Source)}>
+            <TabsList>
+              <TabsTrigger value="file" disabled={parsing || saving}>
+                From a file
+              </TabsTrigger>
+              <TabsTrigger value="angelone" disabled={parsing || saving}>
+                Angel One (today)
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="angelone" className="space-y-3">
+              <form
+                className="grid gap-3 sm:grid-cols-2"
+                autoComplete="off"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  syncAngelOne();
+                }}
+              >
+                <div className="space-y-1.5">
+                  <Label htmlFor="ao-client">Client code</Label>
+                  <Input id="ao-client" value={conn.client_code} onChange={(e) => setConn({ ...conn, client_code: e.target.value })} placeholder="e.g. A1234567" />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="ao-key">SmartAPI key</Label>
+                  <Input id="ao-key" value={conn.api_key} onChange={(e) => setConn({ ...conn, api_key: e.target.value })} placeholder="From smartapi.angelone.in" />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="ao-pin">PIN</Label>
+                  <Input id="ao-pin" type="password" inputMode="numeric" autoComplete="off" value={pin} onChange={(e) => setPin(e.target.value)} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="ao-totp">Authenticator code</Label>
+                  <Input
+                    id="ao-totp"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    value={totp}
+                    onChange={(e) => setTotp(e.target.value.replace(/\D/g, ""))}
+                    placeholder="6 digits"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+                  <Button type="submit" variant="outline" disabled={parsing || saving}>
+                    {parsing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+                    Fetch today&apos;s trades
+                  </Button>
+                  <span className="text-xs text-muted-foreground">
+                    Your PIN and code are used once to read your trade book and are never saved. Angel One only shares the current day&apos;s trades.
+                  </span>
+                </div>
+              </form>
+              {openPositions.length > 0 && (
+                <p className="text-sm text-muted-foreground">
+                  Left out (not opened and closed today): {openPositions.map((p) => `${p.asset} ${p.side} ${p.quantity}`).join(", ")}.
+                </p>
+              )}
+            </TabsContent>
+          </Tabs>
+          {source === "file" && (
+            <div className="flex flex-wrap items-center gap-3">
             <input
               ref={inputRef}
               type="file"
@@ -153,7 +281,8 @@ export default function ImportTradesDialog({ open, onOpenChange, onImported }: P
                 {fileName}
               </span>
             )}
-          </div>
+            </div>
+          )}
 
           {rows.length > 0 && (
             <>

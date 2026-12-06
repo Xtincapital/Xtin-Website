@@ -10,6 +10,7 @@
     CONFLICT: 409,
     GONE: 410,
     INTERNAL_SERVER_ERROR: 500,
+    BAD_GATEWAY: 502,
   };
   
   const MESSAGES = {

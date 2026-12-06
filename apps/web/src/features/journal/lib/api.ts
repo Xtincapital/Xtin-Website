@@ -358,6 +358,33 @@ export const bulkImport = {
     uploadForParse(`${API_PREFIX}/import-trades`, file, { file_type: fileType }),
 };
 
+// ─────────────────────────────────────────────────────────────────────────
+// Angel One live sync (angelOne.routes.ts) — today's trade book, paired into
+// round-trip trades, returned for the same preview-then-save flow as a file
+// import. The PIN and authenticator code are sent for this one call only.
+// ─────────────────────────────────────────────────────────────────────────
+export interface AngelOneCredentials {
+  api_key: string;
+  client_code: string;
+  pin: string;
+  totp: string;
+}
+
+export interface AngelOneSyncResult {
+  trades: ImportedTrade[];
+  count: number;
+  /** Fills in today's trade book, before pairing. */
+  fills: number;
+  /** Positions not back to flat today (still held, or opened on another day). */
+  open_positions: Array<{ asset: string; side: 'long' | 'short'; quantity: number }>;
+  duplicates: { journal: number; file: number };
+}
+
+export const angelOne = {
+  today: (creds: AngelOneCredentials): Promise<AngelOneSyncResult> =>
+    request('/angelone/today', { method: 'POST', body: JSON.stringify(creds) }),
+};
+
 // Export all implemented APIs
 export const api = {
   trades,
@@ -365,4 +392,5 @@ export const api = {
   goals,
   strategies,
   bulkImport,
+  angelOne,
 };
