@@ -12,10 +12,10 @@
 // the client code and SmartAPI key are remembered (in this browser); the PIN
 // and authenticator code are typed each time and never kept.
 //
-// The Zerodha tab sends the user to Zerodha's own login page. Zerodha sends
-// them back to /journal/trades with a one-time `request_token`; the Trades page
-// reopens this dialog with it (`zerodhaRequestToken`), and the trades are
-// fetched and previewed straight away (POST /journal/zerodha/today).
+// The Zerodha and Upstox tabs send the user to the broker's own login page.
+// The broker sends them back to /journal/trades with a one-time token; the
+// Trades page reopens this dialog with it (`brokerLogin`), and the trades are
+// fetched and previewed straight away (POST /journal/<broker>/today).
 import { useEffect, useRef, useState } from "react";
 import { Upload, FileSpreadsheet, Download, Loader2, CopyCheck, RefreshCw, LogIn } from "lucide-react";
 import { toast } from "sonner";
@@ -28,7 +28,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { downloadTextFile, importFileType } from "@/lib/uploadFile";
 import { api } from "../lib/api";
-import type { BrokerSyncResult, ImportedTrade } from "../lib/api";
+import type { BrokerLoginConfig, BrokerSyncResult, ImportedTrade } from "../lib/api";
 import { journalSampleMode } from "../lib/sampleData";
 
 const TEMPLATE_CSV = [
@@ -48,19 +48,31 @@ function savedConnection(): { client_code: string; api_key: string } {
   }
 }
 
-type Source = "file" | "angelone" | "zerodha";
+/** Brokers whose login happens on their own page and comes back with a one-time token. */
+export type LoginBroker = "zerodha" | "upstox";
+
+const LOGIN_BROKERS: Record<LoginBroker, { name: string; envHint: string; config: () => Promise<BrokerLoginConfig>; today: (token: string) => Promise<BrokerSyncResult> }> = {
+  zerodha: { name: "Zerodha", envHint: "ZERODHA_API_KEY and ZERODHA_API_SECRET", config: () => api.zerodha.config(), today: (t) => api.zerodha.today(t) },
+  upstox: { name: "Upstox", envHint: "UPSTOX_API_KEY, UPSTOX_API_SECRET and UPSTOX_REDIRECT_URI", config: () => api.upstox.config(), today: (t) => api.upstox.today(t) },
+};
+
+const BROKER_NAMES: Record<Source, string> = { file: "", angelone: "Angel One", zerodha: "Zerodha", upstox: "Upstox" };
+
+type Source = "file" | "angelone" | LoginBroker;
+
+const isLoginBroker = (s: Source): s is LoginBroker => s in LOGIN_BROKERS;
 
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onImported: () => void;
-  /** One-time token from Zerodha's login redirect: opens the Zerodha tab and fetches today's trades. */
-  zerodhaRequestToken?: string | null;
-  /** Called once the token has been sent, so it isn't used twice (Zerodha accepts it only once). */
-  onZerodhaTokenUsed?: () => void;
+  /** One-time token from a broker's login redirect: opens that broker's tab and fetches today's trades. */
+  brokerLogin?: { broker: LoginBroker; token: string } | null;
+  /** Called once the token has been sent, so it isn't used twice (brokers accept it only once). */
+  onBrokerLoginUsed?: () => void;
 }
 
-export default function ImportTradesDialog({ open, onOpenChange, onImported, zerodhaRequestToken, onZerodhaTokenUsed }: Props) {
+export default function ImportTradesDialog({ open, onOpenChange, onImported, brokerLogin, onBrokerLoginUsed }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState("");
   const [rows, setRows] = useState<ImportedTrade[]>([]);
@@ -74,8 +86,8 @@ export default function ImportTradesDialog({ open, onOpenChange, onImported, zer
   const [pin, setPin] = useState("");
   const [totp, setTotp] = useState("");
   const [openPositions, setOpenPositions] = useState<BrokerSyncResult["open_positions"]>([]);
-  const [zerodhaConfig, setZerodhaConfig] = useState<{ configured: boolean; login_url?: string } | null>(null);
-  const usedZerodhaToken = useRef<string | null>(null);
+  const [loginConfigs, setLoginConfigs] = useState<Partial<Record<LoginBroker, BrokerLoginConfig>>>({});
+  const usedLoginToken = useRef<string | null>(null);
 
   function reset() {
     setFileName("");
@@ -111,36 +123,38 @@ export default function ImportTradesDialog({ open, onOpenChange, onImported, zer
     }
   }
 
-  async function syncZerodha(requestToken: string) {
+  async function syncLoginBroker(broker: LoginBroker, token: string) {
+    const { name, today } = LOGIN_BROKERS[broker];
     setParsing(true);
     setRows([]);
     setOpenPositions([]);
     try {
-      showSyncResult(await api.zerodha.today(requestToken), "Zerodha");
+      showSyncResult(await today(token), name);
     } catch (err: any) {
-      toast.error(err?.message || "Couldn't sync with Zerodha");
+      toast.error(err?.message || `Couldn't sync with ${name}`);
     } finally {
       setParsing(false);
     }
   }
 
-  // Back from Zerodha's login page: fetch with the token exactly once.
+  // Back from a broker's login page: fetch with the token exactly once.
   useEffect(() => {
-    if (!open || !zerodhaRequestToken || usedZerodhaToken.current === zerodhaRequestToken) return;
-    usedZerodhaToken.current = zerodhaRequestToken;
-    setSource("zerodha");
-    onZerodhaTokenUsed?.();
-    syncZerodha(zerodhaRequestToken);
+    if (!open || !brokerLogin || usedLoginToken.current === brokerLogin.token) return;
+    usedLoginToken.current = brokerLogin.token;
+    setSource(brokerLogin.broker);
+    onBrokerLoginUsed?.();
+    syncLoginBroker(brokerLogin.broker, brokerLogin.token);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, zerodhaRequestToken]);
+  }, [open, brokerLogin]);
 
   useEffect(() => {
-    if (source !== "zerodha" || zerodhaConfig) return;
-    api.zerodha
+    if (!isLoginBroker(source) || loginConfigs[source]) return;
+    const broker = source;
+    LOGIN_BROKERS[broker]
       .config()
-      .then(setZerodhaConfig)
-      .catch(() => setZerodhaConfig({ configured: false }));
-  }, [source, zerodhaConfig]);
+      .catch(() => ({ configured: false }))
+      .then((config) => setLoginConfigs((prev) => ({ ...prev, [broker]: config })));
+  }, [source, loginConfigs]);
 
   async function syncAngelOne() {
     const creds = { client_code: conn.client_code.trim(), api_key: conn.api_key.trim(), pin: pin.trim(), totp: totp.trim() };
@@ -240,7 +254,7 @@ export default function ImportTradesDialog({ open, onOpenChange, onImported, zer
           <DialogDescription>
             {source === "file"
               ? "Upload a CSV, Excel or PDF statement. We read the trades out of it and show a preview before anything is saved."
-              : `Fetch today's trades from your ${source === "zerodha" ? "Zerodha" : "Angel One"} account. We pair each buy with its sell and show a preview before anything is saved.`}
+              : `Fetch today's trades from your ${BROKER_NAMES[source]} account. We pair each buy with its sell and show a preview before anything is saved.`}
           </DialogDescription>
         </DialogHeader>
 
@@ -256,37 +270,45 @@ export default function ImportTradesDialog({ open, onOpenChange, onImported, zer
               <TabsTrigger value="zerodha" disabled={parsing || saving}>
                 Zerodha (today)
               </TabsTrigger>
+              <TabsTrigger value="upstox" disabled={parsing || saving}>
+                Upstox (today)
+              </TabsTrigger>
             </TabsList>
-            <TabsContent value="zerodha" className="space-y-3">
-              {zerodhaConfig === null ? (
-                <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Loader2 className="h-4 w-4 animate-spin" /> Checking Zerodha setup…
-                </p>
-              ) : !zerodhaConfig.configured ? (
-                <p className="text-sm text-muted-foreground">
-                  Zerodha sync isn&apos;t set up on this server yet. Add the Kite Connect app&apos;s ZERODHA_API_KEY and ZERODHA_API_SECRET to the API&apos;s
-                  environment.
-                </p>
-              ) : (
-                <div className="flex flex-wrap items-center gap-3">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={parsing || saving}
-                    onClick={() => {
-                      if (zerodhaConfig.login_url) window.location.href = zerodhaConfig.login_url;
-                    }}
-                  >
-                    {parsing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <LogIn className="mr-2 h-4 w-4" />}
-                    {parsing ? "Fetching today's trades…" : "Log in to Zerodha and fetch today's trades"}
-                  </Button>
-                  <span className="text-xs text-muted-foreground">
-                    You sign in on Zerodha&apos;s own page and come back here. XTIN never sees your Zerodha password and keeps no access. Zerodha only shares
-                    the current day&apos;s trades.
-                  </span>
-                </div>
-              )}
-            </TabsContent>
+            {(Object.keys(LOGIN_BROKERS) as LoginBroker[]).map((broker) => {
+              const { name, envHint } = LOGIN_BROKERS[broker];
+              const config = loginConfigs[broker];
+              return (
+                <TabsContent key={broker} value={broker} className="space-y-3">
+                  {!config ? (
+                    <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <Loader2 className="h-4 w-4 animate-spin" /> Checking {name} setup…
+                    </p>
+                  ) : !config.configured ? (
+                    <p className="text-sm text-muted-foreground">
+                      {name} sync isn&apos;t set up on this server yet. Add {envHint} to the API&apos;s environment.
+                    </p>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-3">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={parsing || saving}
+                        onClick={() => {
+                          if (config.login_url) window.location.href = config.login_url;
+                        }}
+                      >
+                        {parsing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <LogIn className="mr-2 h-4 w-4" />}
+                        {parsing ? "Fetching today's trades…" : `Log in to ${name} and fetch today's trades`}
+                      </Button>
+                      <span className="text-xs text-muted-foreground">
+                        You sign in on {name}&apos;s own page and come back here. XTIN never sees your {name} password and keeps no access. {name} only
+                        shares the current day&apos;s trades here.
+                      </span>
+                    </div>
+                  )}
+                </TabsContent>
+              );
+            })}
             <TabsContent value="angelone" className="space-y-3">
               <form
                 className="grid gap-3 sm:grid-cols-2"

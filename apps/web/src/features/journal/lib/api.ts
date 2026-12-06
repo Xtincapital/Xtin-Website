@@ -393,10 +393,22 @@ export const angelOne = {
 // ─────────────────────────────────────────────────────────────────────────
 export type BrokerSyncResult = AngelOneSyncResult;
 
+export interface BrokerLoginConfig {
+  configured: boolean;
+  login_url?: string;
+}
+
 export const zerodha = {
-  config: (): Promise<{ configured: boolean; login_url?: string }> => request('/zerodha/config'),
+  config: (): Promise<BrokerLoginConfig> => request('/zerodha/config'),
   today: (requestToken: string): Promise<BrokerSyncResult> =>
     request('/zerodha/today', { method: 'POST', body: JSON.stringify({ request_token: requestToken }) }),
+};
+
+// Upstox live sync (upstox.routes.ts) — same flow as Zerodha: Upstox's login
+// sends the trader back to /journal/trades with ?code=…&state=upstox.
+export const upstox = {
+  config: (): Promise<BrokerLoginConfig> => request('/upstox/config'),
+  today: (code: string): Promise<BrokerSyncResult> => request('/upstox/today', { method: 'POST', body: JSON.stringify({ code }) }),
 };
 
 // Export all implemented APIs
@@ -408,4 +420,5 @@ export const api = {
   bulkImport,
   angelOne,
   zerodha,
+  upstox,
 };

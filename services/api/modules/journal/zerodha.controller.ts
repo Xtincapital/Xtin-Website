@@ -8,8 +8,8 @@ import type { Request, Response } from "express";
 import * as z from "zod/v4";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { istDate } from "./brokerFills.js";
-import { existingTradeKeys, markDuplicates } from "./tradeDuplicates.js";
-import { ZerodhaError, fetchTodaysZerodhaFills, pairZerodhaFills, zerodhaApp, zerodhaLoginUrl } from "./zerodha.js";
+import { sendBrokerError, sendBrokerPreview } from "./brokerSync.js";
+import { fetchTodaysZerodhaFills, pairZerodhaFills, zerodhaApp, zerodhaLoginUrl } from "./zerodha.js";
 
 const NOT_SET_UP = "Zerodha sync isn't set up on this server yet (ZERODHA_API_KEY and ZERODHA_API_SECRET).";
 
@@ -39,20 +39,8 @@ export const syncZerodhaToday = async (req: Request<Record<string, string>>, res
 
     try {
         const fills = await fetchTodaysZerodhaFills(app, validation.data.request_token);
-        const { trades, open } = pairZerodhaFills(fills, istDate());
-        const marked = markDuplicates(trades, await existingTradeKeys(req.user.authId, trades));
-        const duplicates = {
-            journal: marked.filter((t) => t.duplicate === "journal").length,
-            file: marked.filter((t) => t.duplicate === "file").length,
-        };
-        return res.status(HTTP_STATUS.OK).json({ trades: marked, count: marked.length, fills: fills.length, open_positions: open, duplicates });
+        return await sendBrokerPreview(res, req.user.authId, fills.length, pairZerodhaFills(fills, istDate()));
     } catch (err) {
-        if (err instanceof ZerodhaError) {
-            console.error("[Journal] Zerodha sync failed:", err.code || "", err.message);
-            const status = err.loginFailed ? HTTP_STATUS.BAD_REQUEST : HTTP_STATUS.BAD_GATEWAY;
-            return res.status(status).json({ error: err.message, code: err.code });
-        }
-        console.error("[Journal] Zerodha sync failed:", (err as Error)?.message || err);
-        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({ error: "Couldn't sync with Zerodha" });
+        return sendBrokerError(res, "Zerodha", err);
     }
 };

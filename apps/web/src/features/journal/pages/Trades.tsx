@@ -49,7 +49,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2, Search, Upload, Download, FileText, X, Copy, ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
 import { csvCell, downloadTextFile } from "@/lib/uploadFile";
-import ImportTradesDialog from "../components/ImportTradesDialog";
+import ImportTradesDialog, { type LoginBroker } from "../components/ImportTradesDialog";
 import TradeDetailsDialog from "../components/TradeDetailsDialog";
 import InfoTip from "@/components/ui/info-tip";
 import { api } from "../lib/api";
@@ -147,19 +147,24 @@ const EXPORT_COLUMNS: (keyof Trade)[] = [
 
 export default function Trades() {
   const [importOpen, setImportOpen] = useState(false);
-  // Zerodha's login sends the user back here with ?status=success&request_token=…;
-  // the Import dialog swaps that one-time token for today's trades.
-  const [zerodhaToken] = useState(() => {
+  // A broker's login sends the user back here with a one-time token: Zerodha as
+  // ?status=success&request_token=…, Upstox as ?code=…&state=upstox. The Import
+  // dialog swaps it for today's trades.
+  const [brokerLogin] = useState<{ broker: LoginBroker; token: string } | null>(() => {
     const params = new URLSearchParams(window.location.search);
-    return params.get("status") === "success" ? params.get("request_token") : null;
+    const zerodhaToken = params.get("status") === "success" ? params.get("request_token") : null;
+    if (zerodhaToken) return { broker: "zerodha", token: zerodhaToken };
+    const upstoxCode = params.get("state") === "upstox" ? params.get("code") : null;
+    if (upstoxCode) return { broker: "upstox", token: upstoxCode };
+    return null;
   });
   useEffect(() => {
-    if (zerodhaToken) setImportOpen(true);
-  }, [zerodhaToken]);
-  const clearZerodhaToken = useCallback(() => {
+    if (brokerLogin) setImportOpen(true);
+  }, [brokerLogin]);
+  const clearBrokerLogin = useCallback(() => {
     // Drop the token from the address bar so a reload doesn't reuse it.
     const url = new URL(window.location.href);
-    for (const key of ["request_token", "status", "action", "type"]) url.searchParams.delete(key);
+    for (const key of ["request_token", "status", "action", "type", "code", "state"]) url.searchParams.delete(key);
     window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
   }, []);
   const [exporting, setExporting] = useState(false);
@@ -436,8 +441,8 @@ export default function Trades() {
           open={importOpen}
           onOpenChange={setImportOpen}
           onImported={() => loadTrades(0)}
-          zerodhaRequestToken={zerodhaToken}
-          onZerodhaTokenUsed={clearZerodhaToken}
+          brokerLogin={brokerLogin}
+          onBrokerLoginUsed={clearBrokerLogin}
         />
 
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">

@@ -1,0 +1,188 @@
+// Upstox live sync (API v2). XTIN's Upstox app lives in the API's environment
+// (UPSTOX_API_KEY, UPSTOX_API_SECRET, UPSTOX_REDIRECT_URI). The trader signs in
+// on Upstox's own login page; Upstox sends them back to the journal with a
+// one-time `code`, which this module exchanges for an access token, uses to
+// read today's trades, and logs out straight away. No Upstox password, PIN or
+// token is ever stored by XTIN.
+//
+// Upstox's get-trades-for-day only covers the current day. Fills are paired
+// into round-trip trades by brokerFills.ts.
+import { marketFor, pairFills, type BrokerFill, type BrokerTrade, type OpenPosition } from "./brokerFills.js";
+
+const DEFAULT_API_URL = "https://api.upstox.com";
+const TIMEOUT_MS = 15_000;
+/** Sent as OAuth `state` so the Trades page knows the login came back from Upstox. */
+export const UPSTOX_STATE = "upstox";
+
+/** UPSTOX_BASE_URL points the sync (and its login page) at a local stand-in for testing; ignored in production. */
+function apiUrl(): string {
+    const override = process.env.UPSTOX_BASE_URL;
+    return override && process.env.NODE_ENV !== "production" ? override.replace(/\/+$/, "") : DEFAULT_API_URL;
+}
+
+export interface UpstoxApp {
+    apiKey: string;
+    apiSecret: string;
+    /** Must match the redirect URL registered on the Upstox app exactly. */
+    redirectUri: string;
+}
+
+/** XTIN's Upstox app from the environment, or null when it isn't set up. */
+export function upstoxApp(env: NodeJS.ProcessEnv = process.env): UpstoxApp | null {
+    const apiKey = env.UPSTOX_API_KEY?.trim();
+    const apiSecret = env.UPSTOX_API_SECRET?.trim();
+    const redirectUri = env.UPSTOX_REDIRECT_URI?.trim();
+    return apiKey && apiSecret && redirectUri ? { apiKey, apiSecret, redirectUri } : null;
+}
+
+/** Upstox's login page for the app. */
+export function upstoxLoginUrl(app: UpstoxApp): string {
+    const qs = new URLSearchParams({ response_type: "code", client_id: app.apiKey, redirect_uri: app.redirectUri, state: UPSTOX_STATE });
+    return `${apiUrl()}/v2/login/authorization/dialog?${qs.toString()}`;
+}
+
+/** One row of GET /v2/order/trades/get-trades-for-day. */
+export interface UpstoxFill {
+    trade_id: string;
+    order_id?: string;
+    exchange: string;
+    /** e.g. "NSE_EQ|INE002A01018" or "NSE_FO|43919": the part before | is the segment. */
+    instrument_token?: string;
+    trading_symbol?: string;
+    tradingsymbol?: string;
+    product: string;
+    transaction_type: string;
+    quantity: number;
+    average_price: number;
+    exchange_timestamp?: string | null;
+    order_timestamp?: string | null;
+}
+
+export class UpstoxError extends Error {
+    code?: string;
+    loginFailed: boolean;
+    constructor(message: string, opts: { code?: string; loginFailed?: boolean } = {}) {
+        super(message);
+        this.code = opts.code;
+        this.loginFailed = opts.loginFailed ?? false;
+    }
+}
+
+type FetchLike = typeof fetch;
+type UpstoxReply = {
+    status?: string;
+    access_token?: string;
+    data?: unknown;
+    errors?: Array<{ errorCode?: string; error_code?: string; message?: string }>;
+};
+
+async function call(fetchImpl: FetchLike, path: string, init: RequestInit): Promise<UpstoxReply> {
+    let res: Response;
+    try {
+        res = await fetchImpl(`${apiUrl()}${path}`, {
+            ...init,
+            headers: { Accept: "application/json", ...(init.headers as Record<string, string>) },
+            signal: AbortSignal.timeout(TIMEOUT_MS),
+        });
+    } catch {
+        throw new UpstoxError("Couldn't reach Upstox. Try again in a minute.");
+    }
+    const body = (await res.json().catch(() => null)) as UpstoxReply | null;
+    if (!body) throw new UpstoxError(`Upstox sent an unexpected reply (HTTP ${res.status}).`);
+    return body;
+}
+
+const firstError = (reply: UpstoxReply) => reply.errors?.[0];
+
+/** Exchanges the login's code for an access token, reads today's trades, then logs out. */
+export async function fetchTodaysUpstoxFills(app: UpstoxApp, code: string, fetchImpl: FetchLike = fetch): Promise<UpstoxFill[]> {
+    const token = await call(fetchImpl, "/v2/login/authorization/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+            code,
+            client_id: app.apiKey,
+            client_secret: app.apiSecret,
+            redirect_uri: app.redirectUri,
+            grant_type: "authorization_code",
+        }).toString(),
+    });
+    if (!token.access_token) {
+        const e = firstError(token);
+        throw new UpstoxError(e?.message || "Upstox refused the login. Log in again.", { code: e?.errorCode || e?.error_code, loginFailed: true });
+    }
+
+    const auth = { Authorization: `Bearer ${token.access_token}` };
+    try {
+        const book = await call(fetchImpl, "/v2/order/trades/get-trades-for-day", { method: "GET", headers: auth });
+        if (book.status !== "success") {
+            const e = firstError(book);
+            throw new UpstoxError(e?.message || "Upstox couldn't return your trades.", { code: e?.errorCode || e?.error_code });
+        }
+        return Array.isArray(book.data) ? (book.data as UpstoxFill[]) : [];
+    } finally {
+        await call(fetchImpl, "/v2/logout", { method: "DELETE", headers: auth }).catch(() => undefined);
+    }
+}
+
+const toSeconds = (hms: string) => {
+    const [h, m, s] = hms.split(":").map(Number);
+    return h * 3600 + m * 60 + s;
+};
+const toHms = (secs: number) => [Math.floor(secs / 3600), Math.floor((secs % 3600) / 60), secs % 60].map((n) => String(n).padStart(2, "0")).join(":");
+const IST_OFFSET = 5.5 * 3600;
+
+/**
+ * Fill time, HH:MM:SS India time. Upstox has been seen sending exchange_timestamp
+ * 5½ hours late (UTC read as IST); a fill time that far past its order time is
+ * taken to be that and corrected.
+ */
+export function upstoxFillTime(fill: Pick<UpstoxFill, "exchange_timestamp" | "order_timestamp">): string {
+    const hms = (v?: string | null) => v?.match(/\d{2}:\d{2}:\d{2}/)?.[0] ?? "";
+    const exchange = hms(fill.exchange_timestamp);
+    const order = hms(fill.order_timestamp);
+    if (!exchange) return order;
+    if (order && toSeconds(exchange) - toSeconds(order) >= IST_OFFSET) return toHms(toSeconds(exchange) - IST_OFFSET);
+    return exchange;
+}
+
+// Compact: NIFTY26DEC24500CE or NIFTY2612824500CE. Spaced: "NIFTY 24500 CE 31 DEC 26".
+const COMPACT_OPTION = /^(.+?)(\d{2})([A-Z]{3}|[1-9OND]\d{2})(\d+(?:\.\d+)?)(CE|PE)$/;
+const SPACED_OPTION = /^\S+ (\d+(?:\.\d+)?) (CE|PE)\b/;
+
+/** One Upstox trade as a broker-neutral fill. */
+export function toBrokerFill(fill: UpstoxFill): BrokerFill {
+    const symbol = (fill.trading_symbol || fill.tradingsymbol || "").trim();
+    const segment = (fill.instrument_token || "").split("|")[0].toUpperCase();
+    const exchange = (fill.exchange || segment.split("_")[0]).toUpperCase();
+    const derivative = /_(FO|COM|CD)$/.test(segment) || ["NFO", "BFO", "MCX", "CDS", "BCD"].includes(exchange);
+    const compact = derivative ? symbol.match(COMPACT_OPTION) : null;
+    const spaced = derivative ? symbol.match(SPACED_OPTION) : null;
+    const strike = compact ? Number(compact[4]) : spaced ? Number(spaced[1]) : null;
+    const right = compact?.[5] ?? spaced?.[2] ?? null;
+    const kind = right ? "option" : derivative && /\bFUT\b|FUT$/.test(symbol) ? "future" : "cash";
+    // The segment says commodity or currency even when `exchange` is just NSE/BSE.
+    const venue = segment.startsWith("MCX") || segment.endsWith("_COM") ? "MCX" : segment.endsWith("_CD") ? "CDS" : exchange;
+    const market = marketFor(venue, kind);
+    return {
+        positionKey: `${segment || exchange}|${symbol}|${fill.product}`,
+        // "RELIANCE-EQ" style suffixes are dropped for cash equity.
+        asset: kind === "cash" ? symbol.replace(/-(EQ|BE)$/i, "") : symbol,
+        market,
+        contract: kind === "cash" ? null : symbol,
+        // Upstox products: I = intraday, D = delivery, MTF, CO.
+        type: /^I$/i.test(fill.product) ? "Intraday" : null,
+        side: /^b/i.test(fill.transaction_type) ? "buy" : "sell",
+        price: Number(fill.average_price) || 0,
+        quantity: Number(fill.quantity) || 0,
+        time: upstoxFillTime(fill),
+        seq: String(fill.trade_id ?? ""),
+        strike_price: strike,
+        option_type: right === "CE" ? "call" : right === "PE" ? "put" : null,
+    };
+}
+
+/** Pairs Upstox's trades into round-trip journal trades. */
+export function pairUpstoxFills(fills: UpstoxFill[], date: string): { trades: BrokerTrade[]; open: OpenPosition[] } {
+    return pairFills(fills.filter((f) => f && (f.trading_symbol || f.tradingsymbol)).map(toBrokerFill), date, "upstox");
+}

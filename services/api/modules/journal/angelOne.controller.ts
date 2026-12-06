@@ -9,8 +9,8 @@
 import type { Request, Response } from "express";
 import * as z from "zod/v4";
 import { HTTP_STATUS } from "../../constants/constants.js";
-import { AngelOneError, fetchTodaysFills, istDate, pairFills } from "./angelOne.js";
-import { existingTradeKeys, markDuplicates } from "./tradeDuplicates.js";
+import { fetchTodaysFills, istDate, pairFills } from "./angelOne.js";
+import { sendBrokerError, sendBrokerPreview } from "./brokerSync.js";
 
 const syncSchema = z.object({
     api_key: z.string().trim().min(1, "SmartAPI key is required").max(200),
@@ -33,20 +33,8 @@ export const syncAngelOneToday = async (req: Request<Record<string, string>>, re
 
     try {
         const fills = await fetchTodaysFills(validation.data);
-        const { trades, open } = pairFills(fills, istDate());
-        const marked = markDuplicates(trades, await existingTradeKeys(req.user.authId, trades));
-        const duplicates = {
-            journal: marked.filter((t) => t.duplicate === "journal").length,
-            file: marked.filter((t) => t.duplicate === "file").length,
-        };
-        return res.status(HTTP_STATUS.OK).json({ trades: marked, count: marked.length, fills: fills.length, open_positions: open, duplicates });
+        return await sendBrokerPreview(res, req.user.authId, fills.length, pairFills(fills, istDate()));
     } catch (err) {
-        if (err instanceof AngelOneError) {
-            console.error("[Journal] Angel One sync failed:", err.code || "", err.message);
-            const status = err.loginFailed ? HTTP_STATUS.BAD_REQUEST : HTTP_STATUS.BAD_GATEWAY;
-            return res.status(status).json({ error: err.message, code: err.code });
-        }
-        console.error("[Journal] Angel One sync failed:", (err as Error)?.message || err);
-        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({ error: "Couldn't sync with Angel One" });
+        return sendBrokerError(res, "Angel One", err);
     }
 };
