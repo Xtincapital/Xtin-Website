@@ -49,14 +49,32 @@ function savedConnection(): { client_code: string; api_key: string } {
 }
 
 /** Brokers whose login happens on their own page and comes back with a one-time token. */
-export type LoginBroker = "zerodha" | "upstox";
+export type LoginBroker = "zerodha" | "upstox" | "dhan";
 
-const LOGIN_BROKERS: Record<LoginBroker, { name: string; envHint: string; config: () => Promise<BrokerLoginConfig>; today: (token: string) => Promise<BrokerSyncResult> }> = {
+interface LoginBrokerSetup {
+  name: string;
+  envHint: string;
+  config: () => Promise<BrokerLoginConfig>;
+  today: (token: string) => Promise<BrokerSyncResult>;
+  /** Brokers whose login page depends on the trader's account (Dhan) start it from their client ID. */
+  startLogin?: (clientId: string) => Promise<{ login_url: string }>;
+}
+
+const LOGIN_BROKERS: Record<LoginBroker, LoginBrokerSetup> = {
   zerodha: { name: "Zerodha", envHint: "ZERODHA_API_KEY and ZERODHA_API_SECRET", config: () => api.zerodha.config(), today: (t) => api.zerodha.today(t) },
   upstox: { name: "Upstox", envHint: "UPSTOX_API_KEY, UPSTOX_API_SECRET and UPSTOX_REDIRECT_URI", config: () => api.upstox.config(), today: (t) => api.upstox.today(t) },
+  dhan: {
+    name: "Dhan",
+    envHint: "DHAN_API_KEY and DHAN_API_SECRET",
+    config: () => api.dhan.config(),
+    today: (t) => api.dhan.today(t),
+    startLogin: (clientId) => api.dhan.login(clientId),
+  },
 };
 
-const BROKER_NAMES: Record<Source, string> = { file: "", angelone: "Angel One", zerodha: "Zerodha", upstox: "Upstox" };
+const DHAN_CLIENT_ID_SAVED = "journal.dhan.clientId";
+
+const BROKER_NAMES: Record<Source, string> = { file: "", angelone: "Angel One", zerodha: "Zerodha", upstox: "Upstox", dhan: "Dhan" };
 
 type Source = "file" | "angelone" | LoginBroker;
 
@@ -88,6 +106,8 @@ export default function ImportTradesDialog({ open, onOpenChange, onImported, bro
   const [openPositions, setOpenPositions] = useState<BrokerSyncResult["open_positions"]>([]);
   const [loginConfigs, setLoginConfigs] = useState<Partial<Record<LoginBroker, BrokerLoginConfig>>>({});
   const usedLoginToken = useRef<string | null>(null);
+  const [clientIds, setClientIds] = useState<Partial<Record<LoginBroker, string>>>(() => ({ dhan: localStorage.getItem(DHAN_CLIENT_ID_SAVED) || "" }));
+  const [startingLogin, setStartingLogin] = useState(false);
 
   function reset() {
     setFileName("");
@@ -155,6 +175,28 @@ export default function ImportTradesDialog({ open, onOpenChange, onImported, bro
       .catch(() => ({ configured: false }))
       .then((config) => setLoginConfigs((prev) => ({ ...prev, [broker]: config })));
   }, [source, loginConfigs]);
+
+  async function logInToBroker(broker: LoginBroker, config: BrokerLoginConfig) {
+    const { name, startLogin } = LOGIN_BROKERS[broker];
+    if (!startLogin) {
+      if (config.login_url) window.location.href = config.login_url;
+      return;
+    }
+    const clientId = (clientIds[broker] || "").trim();
+    if (!/^\d{4,20}$/.test(clientId)) {
+      toast.error(`Enter your ${name} Client ID (digits only)`);
+      return;
+    }
+    setStartingLogin(true);
+    try {
+      const { login_url } = await startLogin(clientId);
+      if (broker === "dhan") localStorage.setItem(DHAN_CLIENT_ID_SAVED, clientId);
+      window.location.href = login_url;
+    } catch (err: any) {
+      toast.error(err?.message || `Couldn't start the ${name} login`);
+      setStartingLogin(false);
+    }
+  }
 
   async function syncAngelOne() {
     const creds = { client_code: conn.client_code.trim(), api_key: conn.api_key.trim(), pin: pin.trim(), totp: totp.trim() };
@@ -273,9 +315,12 @@ export default function ImportTradesDialog({ open, onOpenChange, onImported, bro
               <TabsTrigger value="upstox" disabled={parsing || saving}>
                 Upstox (today)
               </TabsTrigger>
+              <TabsTrigger value="dhan" disabled={parsing || saving}>
+                Dhan (today)
+              </TabsTrigger>
             </TabsList>
             {(Object.keys(LOGIN_BROKERS) as LoginBroker[]).map((broker) => {
-              const { name, envHint } = LOGIN_BROKERS[broker];
+              const { name, envHint, startLogin } = LOGIN_BROKERS[broker];
               const config = loginConfigs[broker];
               return (
                 <TabsContent key={broker} value={broker} className="space-y-3">
@@ -288,16 +333,29 @@ export default function ImportTradesDialog({ open, onOpenChange, onImported, bro
                       {name} sync isn&apos;t set up on this server yet. Add {envHint} to the API&apos;s environment.
                     </p>
                   ) : (
-                    <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex flex-wrap items-end gap-3">
+                      {startLogin && (
+                        <div className="space-y-1">
+                          <Label htmlFor={`${broker}-client-id`}>{name} Client ID</Label>
+                          <Input
+                            id={`${broker}-client-id`}
+                            inputMode="numeric"
+                            autoComplete="off"
+                            className="w-44"
+                            placeholder="e.g. 1100012345"
+                            value={clientIds[broker] || ""}
+                            onChange={(e) => setClientIds((prev) => ({ ...prev, [broker]: e.target.value }))}
+                            disabled={parsing || saving || startingLogin}
+                          />
+                        </div>
+                      )}
                       <Button
                         type="button"
                         variant="outline"
-                        disabled={parsing || saving}
-                        onClick={() => {
-                          if (config.login_url) window.location.href = config.login_url;
-                        }}
+                        disabled={parsing || saving || startingLogin}
+                        onClick={() => logInToBroker(broker, config)}
                       >
-                        {parsing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <LogIn className="mr-2 h-4 w-4" />}
+                        {parsing || startingLogin ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <LogIn className="mr-2 h-4 w-4" />}
                         {parsing ? "Fetching today's trades…" : `Log in to ${name} and fetch today's trades`}
                       </Button>
                       <span className="text-xs text-muted-foreground">

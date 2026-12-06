@@ -148,7 +148,7 @@ const EXPORT_COLUMNS: (keyof Trade)[] = [
 export default function Trades() {
   const [importOpen, setImportOpen] = useState(false);
   // A broker's login sends the user back here with a one-time token: Zerodha as
-  // ?status=success&request_token=…, Upstox as ?code=…&state=upstox. The Import
+  // ?status=success&request_token=…, Upstox as ?code=…&state=upstox, Dhan as ?tokenId=…. The Import
   // dialog swaps it for today's trades.
   const [brokerLogin] = useState<{ broker: LoginBroker; token: string } | null>(() => {
     const params = new URLSearchParams(window.location.search);
@@ -156,6 +156,8 @@ export default function Trades() {
     if (zerodhaToken) return { broker: "zerodha", token: zerodhaToken };
     const upstoxCode = params.get("state") === "upstox" ? params.get("code") : null;
     if (upstoxCode) return { broker: "upstox", token: upstoxCode };
+    const dhanTokenId = params.get("tokenId");
+    if (dhanTokenId) return { broker: "dhan", token: dhanTokenId };
     return null;
   });
   useEffect(() => {
@@ -164,7 +166,7 @@ export default function Trades() {
   const clearBrokerLogin = useCallback(() => {
     // Drop the token from the address bar so a reload doesn't reuse it.
     const url = new URL(window.location.href);
-    for (const key of ["request_token", "status", "action", "type", "code", "state"]) url.searchParams.delete(key);
+    for (const key of ["request_token", "status", "action", "type", "code", "state", "tokenId"]) url.searchParams.delete(key);
     window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
   }, []);
   const [exporting, setExporting] = useState(false);

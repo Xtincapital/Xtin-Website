@@ -411,6 +411,16 @@ export const upstox = {
   today: (code: string): Promise<BrokerSyncResult> => request('/upstox/today', { method: 'POST', body: JSON.stringify({ code }) }),
 };
 
+// Dhan live sync (dhan.routes.ts) — the trader enters their Dhan Client ID, the
+// server starts a login for it, Dhan's page sends them back with ?tokenId=….
+export const dhan = {
+  config: (): Promise<BrokerLoginConfig> => request('/dhan/config'),
+  login: (clientId: string): Promise<{ login_url: string }> =>
+    request('/dhan/login', { method: 'POST', body: JSON.stringify({ client_id: clientId }) }),
+  today: (tokenId: string): Promise<BrokerSyncResult> =>
+    request('/dhan/today', { method: 'POST', body: JSON.stringify({ token_id: tokenId }) }),
+};
+
 // Export all implemented APIs
 export const api = {
   trades,
@@ -421,4 +431,5 @@ export const api = {
   angelOne,
   zerodha,
   upstox,
+  dhan,
 };
