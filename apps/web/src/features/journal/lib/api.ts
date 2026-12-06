@@ -421,6 +421,14 @@ export const dhan = {
     request('/dhan/today', { method: 'POST', body: JSON.stringify({ token_id: tokenId }) }),
 };
 
+// Fyers live sync (fyers.routes.ts) — same flow as Upstox: Fyers' login sends
+// the trader back to /journal/trades with ?auth_code=…&state=fyers.
+export const fyers = {
+  config: (): Promise<BrokerLoginConfig> => request('/fyers/config'),
+  today: (authCode: string): Promise<BrokerSyncResult> =>
+    request('/fyers/today', { method: 'POST', body: JSON.stringify({ auth_code: authCode }) }),
+};
+
 // Export all implemented APIs
 export const api = {
   trades,
@@ -432,4 +440,5 @@ export const api = {
   zerodha,
   upstox,
   dhan,
+  fyers,
 };

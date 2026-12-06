@@ -49,7 +49,7 @@ function savedConnection(): { client_code: string; api_key: string } {
 }
 
 /** Brokers whose login happens on their own page and comes back with a one-time token. */
-export type LoginBroker = "zerodha" | "upstox" | "dhan";
+export type LoginBroker = "zerodha" | "upstox" | "dhan" | "fyers";
 
 interface LoginBrokerSetup {
   name: string;
@@ -70,11 +70,12 @@ const LOGIN_BROKERS: Record<LoginBroker, LoginBrokerSetup> = {
     today: (t) => api.dhan.today(t),
     startLogin: (clientId) => api.dhan.login(clientId),
   },
+  fyers: { name: "Fyers", envHint: "FYERS_APP_ID, FYERS_SECRET_KEY and FYERS_REDIRECT_URI", config: () => api.fyers.config(), today: (t) => api.fyers.today(t) },
 };
 
 const DHAN_CLIENT_ID_SAVED = "journal.dhan.clientId";
 
-const BROKER_NAMES: Record<Source, string> = { file: "", angelone: "Angel One", zerodha: "Zerodha", upstox: "Upstox", dhan: "Dhan" };
+const BROKER_NAMES: Record<Source, string> = { file: "", angelone: "Angel One", zerodha: "Zerodha", upstox: "Upstox", dhan: "Dhan", fyers: "Fyers" };
 
 type Source = "file" | "angelone" | LoginBroker;
 
@@ -317,6 +318,9 @@ export default function ImportTradesDialog({ open, onOpenChange, onImported, bro
               </TabsTrigger>
               <TabsTrigger value="dhan" disabled={parsing || saving}>
                 Dhan (today)
+              </TabsTrigger>
+              <TabsTrigger value="fyers" disabled={parsing || saving}>
+                Fyers (today)
               </TabsTrigger>
             </TabsList>
             {(Object.keys(LOGIN_BROKERS) as LoginBroker[]).map((broker) => {
