@@ -147,6 +147,21 @@ const EXPORT_COLUMNS: (keyof Trade)[] = [
 
 export default function Trades() {
   const [importOpen, setImportOpen] = useState(false);
+  // Zerodha's login sends the user back here with ?status=success&request_token=…;
+  // the Import dialog swaps that one-time token for today's trades.
+  const [zerodhaToken] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("status") === "success" ? params.get("request_token") : null;
+  });
+  useEffect(() => {
+    if (zerodhaToken) setImportOpen(true);
+  }, [zerodhaToken]);
+  const clearZerodhaToken = useCallback(() => {
+    // Drop the token from the address bar so a reload doesn't reuse it.
+    const url = new URL(window.location.href);
+    for (const key of ["request_token", "status", "action", "type"]) url.searchParams.delete(key);
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+  }, []);
   const [exporting, setExporting] = useState(false);
   const { user } = useAuth();
 
@@ -417,7 +432,13 @@ export default function Trades() {
             </Button>
           </div>
         </div>
-        <ImportTradesDialog open={importOpen} onOpenChange={setImportOpen} onImported={() => loadTrades(0)} />
+        <ImportTradesDialog
+          open={importOpen}
+          onOpenChange={setImportOpen}
+          onImported={() => loadTrades(0)}
+          zerodhaRequestToken={zerodhaToken}
+          onZerodhaTokenUsed={clearZerodhaToken}
+        />
 
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
           <div className="relative w-full sm:max-w-sm">

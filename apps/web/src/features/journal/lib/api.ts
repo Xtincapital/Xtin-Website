@@ -385,6 +385,20 @@ export const angelOne = {
     request('/angelone/today', { method: 'POST', body: JSON.stringify(creds) }),
 };
 
+// ─────────────────────────────────────────────────────────────────────────
+// Zerodha live sync (zerodha.routes.ts) — the trader logs in on Zerodha's own
+// page, which sends them back to /journal/trades with a one-time
+// `request_token`; the server swaps it for today's trades. Same result shape
+// as the Angel One sync.
+// ─────────────────────────────────────────────────────────────────────────
+export type BrokerSyncResult = AngelOneSyncResult;
+
+export const zerodha = {
+  config: (): Promise<{ configured: boolean; login_url?: string }> => request('/zerodha/config'),
+  today: (requestToken: string): Promise<BrokerSyncResult> =>
+    request('/zerodha/today', { method: 'POST', body: JSON.stringify({ request_token: requestToken }) }),
+};
+
 // Export all implemented APIs
 export const api = {
   trades,
@@ -393,4 +407,5 @@ export const api = {
   strategies,
   bulkImport,
   angelOne,
+  zerodha,
 };
