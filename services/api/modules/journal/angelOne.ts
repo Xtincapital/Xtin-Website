@@ -14,8 +14,14 @@
 // day and closed today) can't be paired and are reported instead of saved.
 import { computeTradePnl } from "./importParsers.js";
 
-const BASE_URL = "https://apiconnect.angelone.in";
+const DEFAULT_BASE_URL = "https://apiconnect.angelone.in";
 const TIMEOUT_MS = 15_000;
+
+/** ANGELONE_BASE_URL points the sync at a local stand-in for testing; it is ignored in production. */
+function baseUrl(): string {
+    const override = process.env.ANGELONE_BASE_URL;
+    return override && process.env.NODE_ENV !== "production" ? override.replace(/\/+$/, "") : DEFAULT_BASE_URL;
+}
 
 export interface AngelOneCredentials {
     api_key: string;
@@ -101,7 +107,7 @@ function headers(apiKey: string, jwt?: string): Record<string, string> {
 async function call(fetchImpl: FetchLike, path: string, init: RequestInit): Promise<{ status?: boolean; message?: string; errorcode?: string; data?: unknown }> {
     let res: Response;
     try {
-        res = await fetchImpl(`${BASE_URL}${path}`, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
+        res = await fetchImpl(`${baseUrl()}${path}`, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
     } catch {
         throw new AngelOneError("Couldn't reach Angel One. Try again in a minute.");
     }
