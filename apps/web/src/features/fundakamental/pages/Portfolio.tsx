@@ -33,6 +33,7 @@
 //    same fields), so no business-logic changes were needed there.
 //  - `useToast` already imported from `@/hooks/use-toast`, which is exactly
 //    where this app's shared hook lives — no change needed.
+import { localDateString } from "@/lib/localDate";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { motion } from "framer-motion";
 import DashboardLayout from "../components/dashboard/DashboardLayout";
@@ -164,7 +165,7 @@ const EMPTY_FORM = {
   company_name: "",
   quantity: "",
   buy_price: "",
-  purchase_date: new Date().toISOString().split("T")[0],
+  purchase_date: localDateString(),
   gold_tracker: "GOLDBEES.NS",
   manual_price: "",
   cash_label: "",

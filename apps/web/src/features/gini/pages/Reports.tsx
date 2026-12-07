@@ -11,6 +11,7 @@
 // `[data-block]` of that document with html2canvas and packing the blocks onto
 // A4 pages (so tables and goals are never cut mid-row), then stamping a header
 // and "Page x of y" footer carrying the report number on every page.
+import { localDateString } from "@/lib/localDate";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { FileBarChart, Download, Loader2, Info, ScanSearch, RotateCcw, Check } from "lucide-react";
@@ -155,7 +156,7 @@ export default function Reports() {
       const plan = useGiniPlanStore.getState();
       if (!plan.fetched) await plan.fetchPlan();
       const data = await fetchGiniData(useGiniPlanStore.getState().isPro());
-      downloadTextFile(`gini-data-${new Date().toISOString().slice(0, 10)}.csv`, buildGiniCsv(data));
+      downloadTextFile(`gini-data-${localDateString()}.csv`, buildGiniCsv(data));
     } catch (err) {
       toast.error((err as Error)?.message || "Could not download the CSV");
     } finally {

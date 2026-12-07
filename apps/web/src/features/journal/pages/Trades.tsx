@@ -20,6 +20,7 @@
 // Route path: mounted at `/journal/trades` per the task brief's default
 // assumption — JournalApp.tsx (meant to document the parallel task's chosen
 // route paths) did not exist yet either, so this could not be confirmed.
+import { localDateString } from "@/lib/localDate";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import TradeFormDialog, { type TradeDialogRequest } from "../components/TradeFormDialog";
 import { DEFAULT_STRATEGIES, formatMoney } from "../lib/tradeForm";
@@ -220,7 +221,7 @@ export default function Trades() {
       const lines = [EXPORT_COLUMNS.join(",")].concat(
         all.map((t) => EXPORT_COLUMNS.map((c) => csvCell(Array.isArray(t[c]) ? (t[c] as string[]).join(";") : t[c])).join(","))
       );
-      downloadTextFile(`journal-trades-${new Date().toISOString().slice(0, 10)}.csv`, lines.join("\n"));
+      downloadTextFile(`journal-trades-${localDateString()}.csv`, lines.join("\n"));
       toast.success(`Exported ${all.length} trade${all.length === 1 ? "" : "s"}`);
     } catch (err: any) {
       toast.error(err?.message || "Export failed");

@@ -35,6 +35,7 @@
 // explicit TanStack Query requirement while keeping every other convention
 // (shadcn Dialog/AlertDialog forms, sonner toasts, lucide icons) identical
 // to that template.
+import { localDateString } from "@/lib/localDate";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bar, BarChart, CartesianGrid, Cell, XAxis, YAxis } from "recharts";
@@ -301,7 +302,7 @@ export default function NetWorth() {
       toast.error(`No ${kind} to export yet`);
       return;
     }
-    downloadTextFile(`gini-${kind}-${currency}-${new Date().toISOString().slice(0, 10)}.csv`, rows.map((r) => r.map(csvCell).join(",")).join("\n"));
+    downloadTextFile(`gini-${kind}-${currency}-${localDateString()}.csv`, rows.map((r) => r.map(csvCell).join(",")).join("\n"));
     toast.success(`Exported ${rows.length - 1} ${rows.length === 2 ? kind.replace(/ies$/, "y").replace(/s$/, "") : kind}`);
   }
   const invalidateAssets = () => queryClient.invalidateQueries({ queryKey: ["gini", "assets"] });

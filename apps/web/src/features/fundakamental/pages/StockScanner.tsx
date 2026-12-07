@@ -209,6 +209,11 @@ const sectorOptions = [
   "Real Estate",
 ];
 
+// Filters as the screener API takes them: without the row id, and leaving out
+// rows the user hasn't filled in.
+const toBackendFilters = (filters: FilterItem[]) =>
+  filters.filter((f) => f.value !== "").map(({ field, operator, value }) => ({ field, operator, value }));
+
 // Results-table column -> screener API field.
 const SORT_FIELDS: Record<string, string> = {
   matchScore: "match_score",
@@ -355,16 +360,17 @@ const StockScanner = () => {
   // Pro users see live data on entry (and when the market changes); free users
   // see the curated sample preview until they upgrade.
   useEffect(() => {
-    if (isPro) loadAllStocks();
+    if (isPro) loadInitialResults();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isPro, market]);
 
-  const loadAllStocks = async () => {
+  // Uses the filters on screen, so the first results match what the filter
+  // panel says (it used to load every stock under a "Technology" filter).
+  const loadInitialResults = async () => {
     setIsScanning(true);
     try {
-      // Load all stocks with no filters
       const response = await api.stocks.screenStocks({
-        filters: [],
+        filters: toBackendFilters(filters),
         sort_by: "market_cap",
         sort_order: "desc",
         limit: 100,
@@ -438,14 +444,7 @@ const StockScanner = () => {
     setHasRun(true);
     setIsScanning(true);
     try {
-      // Transform filters to backend format (remove id field)
-      const backendFilters = filters
-        .filter((f) => f.value !== "") // Only include filters with values
-        .map(({ field, operator, value }) => ({
-          field,
-          operator,
-          value,
-        }));
+      const backendFilters = toBackendFilters(filters);
 
       // Call the real API
       const response = await api.stocks.screenStocks({

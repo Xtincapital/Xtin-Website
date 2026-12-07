@@ -2,6 +2,7 @@
 // (format in ../lib/giniDataCsv.ts, merge rules in ../lib/giniDataImport.ts).
 // Sits beside "Load sample data"; hidden while sample mode is on, because
 // that data isn't the user's.
+import { localDateString } from "@/lib/localDate";
 import { useRef, useState } from "react";
 import { Download, FileSpreadsheet, Loader2, Upload } from "lucide-react";
 import { toast } from "sonner";
@@ -50,7 +51,7 @@ export default function GiniDataControls() {
       const data = await fetchGiniData(await ensurePlan());
       const total = data.family.length + data.assets.length + data.liabilities.length + data.goals.length + data.elderCare.length + data.education.length;
       // A backup: amounts stay in rupees (as saved) so it restores exactly, whatever currency is selected.
-      downloadTextFile(`gini-data-INR-${new Date().toISOString().slice(0, 10)}.csv`, buildGiniCsv(data));
+      downloadTextFile(`gini-data-INR-${localDateString()}.csv`, buildGiniCsv(data));
       toast.success(total ? "Downloaded all your Gini data" : "Downloaded an empty file with the column headers. Fill it in and upload it.");
     } catch (err: any) {
       toast.error(err?.message || "Could not download your data");

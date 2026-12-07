@@ -30,6 +30,7 @@
 //      is used directly as its own bucket key) without needing to port the
 //      original's normalization helpers, which live outside the ported
 //      functions and aren't available here.
+import { localDateString } from "@/lib/localDate";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
@@ -69,7 +70,7 @@ function calculateMetrics(list: Trade[]): Metrics {
 }
 
 function todayStr(): string {
-  return new Date().toISOString().split("T")[0];
+  return localDateString();
 }
 
 const Daily = () => {

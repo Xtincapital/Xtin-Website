@@ -1,3 +1,4 @@
+import { localDateDaysAgo } from "@/lib/localDate";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -15,11 +16,7 @@ import { btnPrimary, card, chip, input, label, muted } from "../lib/styles";
 import { inr } from "../lib/types";
 import MoneyInput from "@/components/MoneyInput";
 
-const isoDaysAgo = (days: number) => {
-  const d = new Date();
-  d.setDate(d.getDate() - days);
-  return d.toISOString().slice(0, 10);
-};
+const isoDaysAgo = (days: number) => localDateDaysAgo(days);
 
 const PERIODS = [
   { label: "1M", days: 30 },

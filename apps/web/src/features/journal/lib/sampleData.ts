@@ -4,6 +4,7 @@
 // `remapTradesToRecentTimeline()`, `calculatePnLSnapshot()`). Same 86-trade
 // template and the same seven variants, mapped onto this app's snake_case
 // `Trade` shape. Preview-only — see ../../../lib/sampleMode.ts.
+import { localDateString, parseLocalDate } from '@/lib/localDate';
 import { createSampleModeStore, sampleCrud, sampleId, SAMPLE_USER_ID } from '../../../lib/sampleMode';
 import type { Goal, Strategy, Trade } from './api';
 
@@ -142,10 +143,10 @@ const contractLabel = (dateString: string) => {
 };
 
 const shiftDateByDays = (dateString: string, daysBack: number) => {
-  const date = new Date(dateString);
+  const date = parseLocalDate(dateString);
   if (Number.isNaN(date.getTime())) return dateString;
   date.setDate(date.getDate() - daysBack);
-  return date.toISOString().slice(0, 10);
+  return localDateString(date);
 };
 
 const pnlOf = (trade: RawTrade) => {

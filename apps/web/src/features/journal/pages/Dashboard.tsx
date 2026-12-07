@@ -34,6 +34,7 @@
 //      would be summed into the same "Jan" bucket. This rewrite instead
 //      shows a rolling last-12-months trend (each bucket is a distinct
 //      year+month), which avoids silently blending years together.
+import { localDateString } from "@/lib/localDate";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
@@ -154,7 +155,7 @@ const Dashboard = () => {
 
   const { metrics, todayMetrics, monthMetrics, monthlyTrend, trendTotal, recentTrades, firstDate } = useMemo(() => {
     const today = new Date();
-    const todayStr = today.toISOString().split("T")[0];
+    const todayStr = localDateString(today);
     const thisMonth = today.getMonth();
     const thisYear = today.getFullYear();
 
