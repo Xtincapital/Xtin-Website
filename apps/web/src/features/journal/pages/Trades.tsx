@@ -155,7 +155,7 @@ export default function Trades() {
   };
   // A broker's login sends the user back here with a one-time token: Zerodha as
   // ?status=success&request_token=…, Upstox as ?code=…&state=upstox, Dhan as
-  // ?tokenId=…, Fyers as ?auth_code=…&state=fyers. The Import
+  // ?tokenId=…, Fyers as ?auth_code=…&state=fyers, ICICI Direct as ?apisession=…. The Import
   // dialog swaps it for today's trades.
   const [brokerLogin] = useState<{ broker: LoginBroker; token: string } | null>(() => {
     const params = new URLSearchParams(window.location.search);
@@ -167,6 +167,9 @@ export default function Trades() {
     if (fyersCode) return { broker: "fyers", token: fyersCode };
     const dhanTokenId = params.get("tokenId");
     if (dhanTokenId) return { broker: "dhan", token: dhanTokenId };
+    // ICICI's docs call it API_Session; its address bar shows apisession. Match either, any case.
+    const iciciSession = [...params].find(([key]) => /^api_?session$/i.test(key))?.[1];
+    if (iciciSession) return { broker: "icici", token: iciciSession };
     return null;
   });
   useEffect(() => {
@@ -176,6 +179,7 @@ export default function Trades() {
     // Drop the token from the address bar so a reload doesn't reuse it.
     const url = new URL(window.location.href);
     for (const key of ["request_token", "status", "action", "type", "code", "state", "tokenId", "auth_code", "s"]) url.searchParams.delete(key);
+    for (const key of [...url.searchParams.keys()]) if (/^api_?session$/i.test(key)) url.searchParams.delete(key);
     window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
   }, []);
   const [exporting, setExporting] = useState(false);

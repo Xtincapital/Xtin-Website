@@ -7,7 +7,7 @@
 // "broker": pick a broker from a list, read its step-by-step setup guide
 // (shown the first time; the ? button brings it back), then connect and fetch
 // today's trades, previewed the same way as a file:
-//   - Zerodha, Upstox, Dhan and Fyers send the user to the broker's own login
+//   - Zerodha, Upstox, Dhan, Fyers and ICICI Direct send the user to the broker's own login
 //     page. The broker sends them back to /journal/trades with a one-time
 //     token; the Trades page reopens this dialog with it (`brokerLogin`) and
 //     the trades are fetched straight away (POST /journal/<broker>/today).
@@ -70,7 +70,7 @@ function markGuideSeen(broker: Broker) {
 }
 
 /** Brokers whose login happens on their own page and comes back with a one-time token. */
-export type LoginBroker = "zerodha" | "upstox" | "dhan" | "fyers";
+export type LoginBroker = "zerodha" | "upstox" | "dhan" | "fyers" | "icici";
 type Broker = "angelone" | "groww" | LoginBroker;
 export type ImportMode = "file" | "broker";
 
@@ -92,6 +92,7 @@ const LOGIN_BROKERS: Record<LoginBroker, LoginBrokerSetup> = {
     startLogin: (clientId) => api.dhan.login(clientId),
   },
   fyers: { envHint: "FYERS_APP_ID, FYERS_SECRET_KEY and FYERS_REDIRECT_URI", config: () => api.fyers.config(), today: (t) => api.fyers.today(t) },
+  icici: { envHint: "ICICI_API_KEY and ICICI_SECRET_KEY", config: () => api.icici.config(), today: (t) => api.icici.today(t) },
 };
 
 const isLoginBroker = (b: Broker): b is LoginBroker => b in LOGIN_BROKERS;
@@ -104,6 +105,7 @@ const BROKERS: Array<{ id: Broker; name: string }> = [
   { id: "groww", name: "Groww" },
   { id: "dhan", name: "Dhan" },
   { id: "fyers", name: "Fyers" },
+  { id: "icici", name: "ICICI Direct" },
 ];
 const brokerName = (b: Broker) => BROKERS.find((x) => x.id === b)?.name ?? b;
 
@@ -113,7 +115,7 @@ const ExternalLink = ({ href, children }: { href: string; children: ReactNode })
   </a>
 );
 
-/** A login-page broker's steps: the same for all four, bar Dhan's Client ID. */
+/** A login-page broker's steps: the same for each, bar Dhan's Client ID. */
 function loginSteps(name: string, clientId?: ReactNode): ReactNode[] {
   return [
     ...(clientId ? [clientId] : []),
@@ -132,6 +134,10 @@ const GUIDES: Record<Broker, { steps: ReactNode[]; note: string }> = {
   zerodha: { steps: loginSteps("Zerodha"), note: "Zerodha ends the login each day, so log in again on each day you trade." },
   upstox: { steps: loginSteps("Upstox"), note: "Upstox ends the login each day, so log in again on each day you trade." },
   fyers: { steps: loginSteps("Fyers"), note: "Fyers ends the login each day, so log in again on each day you trade." },
+  icici: {
+    steps: loginSteps("ICICI Direct"),
+    note: "ICICI Direct ends the login each day, so log in again on each day you trade. It shares NSE stock and F&O trades (not BSE).",
+  },
   dhan: {
     steps: loginSteps(
       "Dhan",

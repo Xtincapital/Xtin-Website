@@ -436,6 +436,14 @@ export const groww = {
     request('/groww/today', { method: 'POST', body: JSON.stringify({ access_token: accessToken }) }),
 };
 
+// ICICI Direct live sync (icici.routes.ts) — same flow as Zerodha: ICICI's
+// login sends the trader back to /journal/trades with ?apisession=….
+export const icici = {
+  config: (): Promise<BrokerLoginConfig> => request('/icici/config'),
+  today: (apiSession: string): Promise<BrokerSyncResult> =>
+    request('/icici/today', { method: 'POST', body: JSON.stringify({ api_session: apiSession }) }),
+};
+
 // Export all implemented APIs
 export const api = {
   trades,
@@ -449,4 +457,5 @@ export const api = {
   dhan,
   fyers,
   groww,
+  icici,
 };
