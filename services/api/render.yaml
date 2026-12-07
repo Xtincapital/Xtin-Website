@@ -31,6 +31,21 @@ services:
       # - EMAIL_PASS (for newsletters)
       # - CRON_SECRET_TOKEN (for cron-job.org authentication)
       #
+      # Journal broker sync ("Import from broker" on /journal/trades). Each
+      # broker below needs XTIN's own app registered on its developer portal,
+      # with the redirect URL https://www.xtincapital.com/journal/trades. A
+      # broker without its keys shows "not set up yet". Angel One and Groww
+      # need nothing here: each trader brings their own key or token.
+      # - ZERODHA_API_KEY, ZERODHA_API_SECRET (developers.kite.trade)
+      # - UPSTOX_API_KEY, UPSTOX_API_SECRET, UPSTOX_REDIRECT_URI (account.upstox.com/developer/apps)
+      # - DHAN_API_KEY, DHAN_API_SECRET (web.dhan.co → Profile → Trading & Data APIs)
+      # - FYERS_APP_ID, FYERS_SECRET_KEY, FYERS_REDIRECT_URI (myapi.fyers.in)
+      # - ICICI_API_KEY, ICICI_SECRET_KEY (api.icicidirect.com/apiuser)
+      # - SAHI_AUTH_URL, SAHI_API_URL (Sahi's base URLs, from customercare@sahi.com;
+      #   traders bring their own Sahi API key)
+      # Never set the *_BASE_URL / *_AUTH_URL test overrides here; they're
+      # ignored in production anyway.
+      #
       # NEW: The backend now runs an in-process scheduler (node-cron) that fires
       # the newsletter at 8:00 AM and 5:00 PM IST on its own
       # (modules/newsletter/scheduler.ts). This works only while the service is

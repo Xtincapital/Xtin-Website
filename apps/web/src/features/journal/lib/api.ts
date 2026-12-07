@@ -444,6 +444,20 @@ export const icici = {
     request('/icici/today', { method: 'POST', body: JSON.stringify({ api_session: apiSession }) }),
 };
 
+// Sahi live sync (sahi.routes.ts) — the trader's own Sahi API key (key id,
+// secret, and the authenticator code for a TOTP key), sent for this one call.
+export interface SahiCredentials {
+  key_id: string;
+  secret: string;
+  totp?: string;
+}
+
+export const sahi = {
+  config: (): Promise<{ configured: boolean }> => request('/sahi/config'),
+  today: (creds: SahiCredentials): Promise<BrokerSyncResult> =>
+    request('/sahi/today', { method: 'POST', body: JSON.stringify(creds) }),
+};
+
 // Export all implemented APIs
 export const api = {
   trades,
@@ -458,4 +472,5 @@ export const api = {
   fyers,
   groww,
   icici,
+  sahi,
 };

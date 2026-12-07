@@ -15,6 +15,9 @@
 //     code. Only the client code and key are remembered (in this browser).
 //   - Groww has no login page for other apps, so it takes an access token the
 //     trader makes in Groww. It is sent once and never kept.
+//   - Sahi takes the trader's own API key (key id, secret, and the
+//     authenticator code for a TOTP key), sent once and never kept.
+//   - Lemonn has no trading API; its entry explains that and points to a file.
 //
 // Either way saving goes through the normal `api.trades.createTrade`, so
 // imported trades behave exactly like manually entered ones (and work in
@@ -71,7 +74,7 @@ function markGuideSeen(broker: Broker) {
 
 /** Brokers whose login happens on their own page and comes back with a one-time token. */
 export type LoginBroker = "zerodha" | "upstox" | "dhan" | "fyers" | "icici";
-type Broker = "angelone" | "groww" | LoginBroker;
+type Broker = "angelone" | "groww" | "sahi" | "lemonn" | LoginBroker;
 export type ImportMode = "file" | "broker";
 
 interface LoginBrokerSetup {
@@ -106,6 +109,8 @@ const BROKERS: Array<{ id: Broker; name: string }> = [
   { id: "dhan", name: "Dhan" },
   { id: "fyers", name: "Fyers" },
   { id: "icici", name: "ICICI Direct" },
+  { id: "sahi", name: "Sahi" },
+  { id: "lemonn", name: "Lemonn" },
 ];
 const brokerName = (b: Broker) => BROKERS.find((x) => x.id === b)?.name ?? b;
 
@@ -167,6 +172,36 @@ const GUIDES: Record<Broker, { steps: ReactNode[]; note: string }> = {
     ],
     note: "Steps 1 to 3 are once only. Your PIN and code are used once and never saved; this browser remembers only the client code and API key.",
   },
+  sahi: {
+    steps: [
+      <>
+        Sign in at <ExternalLink href="https://web.sahi.com">web.sahi.com</ExternalLink> and open the <strong>API keys</strong> section from your profile
+        (bottom left). Sahi asks for two-factor verification first.
+      </>,
+      <>
+        Create a key: any name, type <strong>Regular</strong>, and tick the <strong>orders.read</strong> scope (that is all the journal needs).
+      </>,
+      <>
+        Copy the <strong>key id</strong> (starts with <code className="rounded bg-muted px-1">pk_</code>) and the <strong>secret</strong> (starts
+        with <code className="rounded bg-muted px-1">sahi_sk_</code>). Sahi shows the secret only once, so keep it somewhere safe.
+      </>,
+      <>
+        On each day you trade, click <strong>Approve</strong> on the key in Sahi, then paste the key id and secret on the next screen and click{" "}
+        <strong>Fetch today&apos;s trades</strong>.
+      </>,
+    ],
+    note: "A TOTP key approves itself: enter the 6-digit authenticator code instead of clicking Approve. XTIN uses the key once, read-only, and never saves it.",
+  },
+  lemonn: {
+    steps: [
+      "Lemonn doesn't offer a trading API, so XTIN can't fetch Lemonn trades directly.",
+      <>
+        Close this and use <strong>Import file</strong> on the Trades page instead, with your trades in our CSV template (download it from the Import
+        file box).
+      </>,
+    ],
+    note: "Trades added from a file work exactly like synced ones: same preview, same duplicate check.",
+  },
   groww: {
     steps: [
       <>
@@ -211,6 +246,8 @@ export default function ImportTradesDialog({ open, mode, onOpenChange, onImporte
   const [pin, setPin] = useState("");
   const [totp, setTotp] = useState("");
   const [growwToken, setGrowwToken] = useState("");
+  const [sahiKey, setSahiKey] = useState({ key_id: "", secret: "", totp: "" });
+  const [sahiConfigured, setSahiConfigured] = useState<boolean | null>(null);
   const [openPositions, setOpenPositions] = useState<BrokerSyncResult["open_positions"]>([]);
   const [loginConfigs, setLoginConfigs] = useState<Partial<Record<LoginBroker, BrokerLoginConfig>>>({});
   const usedLoginToken = useRef<string | null>(null);
@@ -227,6 +264,7 @@ export default function ImportTradesDialog({ open, mode, onOpenChange, onImporte
     setPin("");
     setTotp("");
     setGrowwToken("");
+    setSahiKey({ key_id: "", secret: "", totp: "" });
     setOpenPositions([]);
     if (inputRef.current) inputRef.current.value = "";
   }
@@ -297,6 +335,14 @@ export default function ImportTradesDialog({ open, mode, onOpenChange, onImporte
     }
   }, [open, mode, loginConfigs]);
 
+  useEffect(() => {
+    if (!open || mode !== "broker" || sahiConfigured !== null) return;
+    api.sahi
+      .config()
+      .then((c) => setSahiConfigured(Boolean(c?.configured)))
+      .catch(() => setSahiConfigured(false));
+  }, [open, mode, sahiConfigured]);
+
   async function logInToBroker(b: LoginBroker, config: BrokerLoginConfig) {
     const { startLogin } = LOGIN_BROKERS[b];
     if (!startLogin) {
@@ -357,6 +403,30 @@ export default function ImportTradesDialog({ open, mode, onOpenChange, onImporte
       toast.error(err?.message || "Couldn't sync with Groww");
     } finally {
       setGrowwToken("");
+      setParsing(false);
+    }
+  }
+
+  async function syncSahi() {
+    const creds = { key_id: sahiKey.key_id.trim(), secret: sahiKey.secret.trim(), totp: sahiKey.totp.trim() };
+    if (!/^pk_\S+$/.test(creds.key_id) || !/^sahi_sk_\S+$/.test(creds.secret)) {
+      toast.error("Paste your Sahi key id (starts with pk_) and secret (starts with sahi_sk_)");
+      return;
+    }
+    if (creds.totp && !/^\d{6}$/.test(creds.totp)) {
+      toast.error("The authenticator code is 6 digits (leave it empty for a Regular key)");
+      return;
+    }
+    setParsing(true);
+    setRows([]);
+    setOpenPositions([]);
+    try {
+      showSyncResult(await api.sahi.today({ key_id: creds.key_id, secret: creds.secret, ...(creds.totp ? { totp: creds.totp } : {}) }), "Sahi");
+    } catch (err: any) {
+      toast.error(err?.message || "Couldn't sync with Sahi");
+    } finally {
+      // Nothing of the key stays on screen once it's been used.
+      setSahiKey({ key_id: "", secret: "", totp: "" });
       setParsing(false);
     }
   }
@@ -529,6 +599,85 @@ export default function ImportTradesDialog({ open, mode, onOpenChange, onImporte
         </form>
       );
     }
+    if (b === "lemonn") {
+      return (
+        <p className="text-sm text-muted-foreground">
+          Lemonn doesn&apos;t offer a trading API, so its trades can&apos;t be fetched here. Close this and use <strong>Import file</strong> on the Trades
+          page instead.
+        </p>
+      );
+    }
+    if (b === "sahi") {
+      if (sahiConfigured === null) {
+        return (
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Loader2 className="h-4 w-4 animate-spin" /> Checking Sahi setup…
+          </p>
+        );
+      }
+      if (!sahiConfigured) {
+        return (
+          <p className="text-sm text-muted-foreground">Sahi sync isn&apos;t set up on this server yet. Add SAHI_AUTH_URL and SAHI_API_URL to the API&apos;s environment.</p>
+        );
+      }
+      return (
+        <form
+          className="grid gap-3 sm:grid-cols-2"
+          autoComplete="off"
+          onSubmit={(e) => {
+            e.preventDefault();
+            syncSahi();
+          }}
+        >
+          <div className="space-y-1.5">
+            <Label htmlFor="sahi-key">Key id</Label>
+            <Input
+              id="sahi-key"
+              spellCheck={false}
+              value={sahiKey.key_id}
+              onChange={(e) => setSahiKey({ ...sahiKey, key_id: e.target.value })}
+              placeholder="pk_…"
+              disabled={busy}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="sahi-secret">Secret</Label>
+            <Input
+              id="sahi-secret"
+              type="password"
+              autoComplete="off"
+              spellCheck={false}
+              value={sahiKey.secret}
+              onChange={(e) => setSahiKey({ ...sahiKey, secret: e.target.value })}
+              placeholder="sahi_sk_…"
+              disabled={busy}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="sahi-totp">Authenticator code (TOTP keys only)</Label>
+            <Input
+              id="sahi-totp"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={sahiKey.totp}
+              onChange={(e) => setSahiKey({ ...sahiKey, totp: e.target.value.replace(/\D/g, "") })}
+              placeholder="Leave empty for a Regular key"
+              disabled={busy}
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+            <Button type="submit" variant="outline" disabled={busy}>
+              {parsing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+              Fetch today&apos;s trades
+            </Button>
+            <span className="text-xs text-muted-foreground">
+              The key is used once, read-only, to fetch today&apos;s trades and is never saved. Approve it in Sahi first on each day you trade.
+            </span>
+          </div>
+        </form>
+      );
+    }
     return (
       <form
         className="space-y-3"
@@ -591,10 +740,12 @@ export default function ImportTradesDialog({ open, mode, onOpenChange, onImporte
                   <SelectContent>
                     {BROKERS.map((b) => {
                       const config = isLoginBroker(b.id) ? loginConfigs[b.id] : undefined;
+                      const notSetUp = (config && !config.configured) || (b.id === "sahi" && sahiConfigured === false);
                       return (
                         <SelectItem key={b.id} value={b.id}>
                           {b.name}
-                          {config && !config.configured && <span className="ml-2 text-xs text-muted-foreground">(not set up yet)</span>}
+                          {b.id === "lemonn" && <span className="ml-2 text-xs text-muted-foreground">(file import only)</span>}
+                          {notSetUp && <span className="ml-2 text-xs text-muted-foreground">(not set up yet)</span>}
                         </SelectItem>
                       );
                     })}
