@@ -1,8 +1,9 @@
 import { describe, it, expect, vi } from "vitest";
-import { DhanError, dhanApp, fetchTodaysDhanFills, pairDhanFills, startDhanLogin, toBrokerFill, type DhanFill } from "./dhan.js";
+import { DhanError, dhanApp, fetchDhanFills, pairDhanFills, startDhanLogin, toBrokerFill, type DhanFill } from "./dhan.js";
 import { validateDhanLogin, validateDhanSync } from "./dhan.controller.js";
 
 const DAY = "2026-12-07";
+const TODAY = { from: DAY, to: DAY };
 const app = { apiKey: "key1", apiSecret: "secret1" };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
@@ -65,6 +66,20 @@ describe("pairDhanFills", () => {
     });
 });
 
+describe("pairDhanFills across days", () => {
+    it("pairs a delivery buy on a past day with today's sell by security id", () => {
+        const { trades } = pairDhanFills(
+            [
+                fill({ productType: "CNC", tradingSymbol: undefined, customSymbol: "Reliance Industries", securityId: "2885", exchangeTime: "2026-12-02 10:00:00" }),
+                fill({ productType: "CNC", securityId: "2885", transactionType: "SELL", tradedPrice: 1300, exchangeTime: `${DAY} 11:00:00` }),
+            ],
+            DAY,
+        );
+        expect(trades).toHaveLength(1);
+        expect(trades[0]).toMatchObject({ date: "2026-12-02", exit_date: DAY, pnl: 500 });
+    });
+});
+
 describe("dhanApp", () => {
     it("needs the key and secret", () => {
         expect(dhanApp({ DHAN_API_KEY: "k" } as NodeJS.ProcessEnv)).toBeNull();
@@ -91,13 +106,13 @@ describe("startDhanLogin", () => {
     });
 });
 
-describe("fetchTodaysDhanFills", () => {
+describe("fetchDhanFills", () => {
     it("swaps the tokenId for an access token, then reads trades with it", async () => {
         const fetchMock = vi.fn(async (url: string | URL | Request) => {
             if (String(url).includes("consumeApp-consent")) return json({ dhanClientId: "1100003626", accessToken: "at1" });
             return json([fill({})]);
         });
-        expect(await fetchTodaysDhanFills(app, "tok1", fetchMock as unknown as typeof fetch)).toHaveLength(1);
+        expect(await fetchDhanFills(app, "tok1", TODAY, DAY, fetchMock as unknown as typeof fetch)).toHaveLength(1);
         const calls = fetchMock.mock.calls as unknown as Array<[string, RequestInit]>;
         expect(calls[0][0]).toBe("https://auth.dhan.co/app/consumeApp-consent?tokenId=tok1");
         expect(calls[0][1].headers).toMatchObject({ app_id: "key1", app_secret: "secret1" });
@@ -105,9 +120,27 @@ describe("fetchTodaysDhanFills", () => {
         expect(calls[1][1].headers).toMatchObject({ "access-token": "at1", "client-id": "1100003626" });
     });
 
+    it("reads past days page by page from the trade history, then today's book", async () => {
+        const fetchMock = vi.fn(async (url: string | URL | Request) => {
+            const u = String(url);
+            if (u.includes("consumeApp-consent")) return json({ accessToken: "at1" });
+            if (u.endsWith("/v2/trades")) return json([fill({ exchangeTradeId: "today" }), fill({ exchangeTradeId: "dup" })]);
+            const page = Number(u.split("/").at(-1));
+            return json(page < 2 ? [fill({ exchangeTradeId: page === 1 ? "dup" : `h${page}`, exchangeTime: "2026-12-03 10:00:00" })] : []);
+        });
+        const fills = await fetchDhanFills(app, "t", { from: "2026-11-01", to: DAY }, DAY, fetchMock as unknown as typeof fetch);
+        expect(fills.map((f) => f.exchangeTradeId)).toEqual(["h0", "dup", "today"]);
+        const urls = (fetchMock.mock.calls as unknown as Array<[string]>).map(([u]) => u);
+        expect(urls.slice(1, 4)).toEqual([
+            "https://api.dhan.co/v2/trades/2026-11-01/2026-12-06/0",
+            "https://api.dhan.co/v2/trades/2026-11-01/2026-12-06/1",
+            "https://api.dhan.co/v2/trades/2026-11-01/2026-12-06/2",
+        ]);
+    });
+
     it("stops when Dhan refuses the tokenId", async () => {
         const fetchMock = vi.fn(async () => json({ errorCode: "DH-906", errorMessage: "Invalid Token" }, 400));
-        const err = await fetchTodaysDhanFills(app, "used", fetchMock as unknown as typeof fetch).catch((e) => e);
+        const err = await fetchDhanFills(app, "used", TODAY, DAY, fetchMock as unknown as typeof fetch).catch((e) => e);
         expect(err).toMatchObject({ message: "Invalid Token", loginFailed: true });
         expect(fetchMock).toHaveBeenCalledTimes(1);
     });

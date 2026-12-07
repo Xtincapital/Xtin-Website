@@ -1,13 +1,14 @@
 // Fyers sync endpoints, the same shape as Upstox's (upstox.controller.ts).
 //
 //   GET  /journal/fyers/config  → whether XTIN's Fyers app is set up, and its login URL
-//   POST /journal/fyers/today   → { auth_code } from Fyers' login redirect
+//   POST /journal/fyers/today   → { auth_code } from Fyers' login redirect, plus an optional
+//                                 { from, to } date range (YYYY-MM-DD; both default to today)
 import type { Request, Response } from "express";
 import * as z from "zod/v4";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { istDate } from "./brokerFills.js";
-import { sendBrokerError, sendBrokerPreview } from "./brokerSync.js";
-import { fetchTodaysFyersFills, pairFyersFills, fyersApp, fyersLoginUrl } from "./fyers.js";
+import { readRange, sendBrokerError, sendBrokerPreview } from "./brokerSync.js";
+import { fetchFyersFills, pairFyersFills, fyersApp, fyersLoginUrl } from "./fyers.js";
 
 const NOT_SET_UP = "Fyers sync isn't set up on this server yet (FYERS_APP_ID, FYERS_SECRET_KEY and FYERS_REDIRECT_URI).";
 
@@ -35,9 +36,13 @@ export const syncFyersToday = async (req: Request<Record<string, string>>, res: 
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.errors[0], details: validation.errors });
     }
 
+    const today = istDate();
+    const { range, error } = readRange(req.body, today);
+    if (!range) return res.status(HTTP_STATUS.BAD_REQUEST).json({ error });
+
     try {
-        const fills = await fetchTodaysFyersFills(app, validation.data.auth_code);
-        return await sendBrokerPreview(res, req.user.authId, fills.length, pairFyersFills(fills, istDate()));
+        const fills = await fetchFyersFills(app, validation.data.auth_code, range, today);
+        return await sendBrokerPreview(res, req.user.authId, fills.length, pairFyersFills(fills, range));
     } catch (err) {
         return sendBrokerError(res, "Fyers", err);
     }

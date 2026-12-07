@@ -2,13 +2,14 @@
 //
 //   GET  /journal/dhan/config  → whether XTIN's Dhan API key is set up
 //   POST /journal/dhan/login   → { client_id } → { login_url } (Dhan's login page for that account)
-//   POST /journal/dhan/today   → { token_id } from Dhan's login redirect
+//   POST /journal/dhan/today   → { token_id } from Dhan's login redirect, plus an optional
+//                                { from, to } date range (YYYY-MM-DD; both default to today)
 import type { Request, Response } from "express";
 import * as z from "zod/v4";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { istDate } from "./brokerFills.js";
-import { sendBrokerError, sendBrokerPreview } from "./brokerSync.js";
-import { dhanApp, fetchTodaysDhanFills, pairDhanFills, startDhanLogin } from "./dhan.js";
+import { readRange, sendBrokerError, sendBrokerPreview } from "./brokerSync.js";
+import { dhanApp, fetchDhanFills, pairDhanFills, startDhanLogin } from "./dhan.js";
 
 const NOT_SET_UP = "Dhan sync isn't set up on this server yet (DHAN_API_KEY and DHAN_API_SECRET).";
 
@@ -48,9 +49,12 @@ export const syncDhanToday = async (req: Request<Record<string, string>>, res: R
     if (!app) return res.status(HTTP_STATUS.SERVICE_UNAVAILABLE).json({ error: NOT_SET_UP, code: "DHAN_NOT_CONFIGURED" });
     const validation = validateDhanSync(req.body);
     if (validation.errors) return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.errors[0], details: validation.errors });
+    const today = istDate();
+    const { range, error } = readRange(req.body, today);
+    if (!range) return res.status(HTTP_STATUS.BAD_REQUEST).json({ error });
     try {
-        const fills = await fetchTodaysDhanFills(app, validation.data.token_id);
-        return await sendBrokerPreview(res, req.user.authId, fills.length, pairDhanFills(fills, istDate()));
+        const fills = await fetchDhanFills(app, validation.data.token_id, range, today);
+        return await sendBrokerPreview(res, req.user.authId, fills.length, pairDhanFills(fills, range.to));
     } catch (err) {
         return sendBrokerError(res, "Dhan", err);
     }

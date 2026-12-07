@@ -1,13 +1,14 @@
 // Upstox sync endpoints, the same shape as Zerodha's (zerodha.controller.ts).
 //
 //   GET  /journal/upstox/config  → whether XTIN's Upstox app is set up, and its login URL
-//   POST /journal/upstox/today   → { code } from Upstox's login redirect
+//   POST /journal/upstox/today   → { code } from Upstox's login redirect, plus an optional
+//                                  { from, to } date range (YYYY-MM-DD; both default to today)
 import type { Request, Response } from "express";
 import * as z from "zod/v4";
 import { HTTP_STATUS } from "../../constants/constants.js";
 import { istDate } from "./brokerFills.js";
-import { sendBrokerError, sendBrokerPreview } from "./brokerSync.js";
-import { fetchTodaysUpstoxFills, pairUpstoxFills, upstoxApp, upstoxLoginUrl } from "./upstox.js";
+import { readRange, sendBrokerError, sendBrokerPreview } from "./brokerSync.js";
+import { fetchUpstoxFills, pairUpstoxFills, upstoxApp, upstoxLoginUrl } from "./upstox.js";
 
 const NOT_SET_UP = "Upstox sync isn't set up on this server yet (UPSTOX_API_KEY, UPSTOX_API_SECRET and UPSTOX_REDIRECT_URI).";
 
@@ -35,9 +36,13 @@ export const syncUpstoxToday = async (req: Request<Record<string, string>>, res:
         return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: validation.errors[0], details: validation.errors });
     }
 
+    const today = istDate();
+    const { range, error } = readRange(req.body, today);
+    if (!range) return res.status(HTTP_STATUS.BAD_REQUEST).json({ error });
+
     try {
-        const fills = await fetchTodaysUpstoxFills(app, validation.data.code);
-        return await sendBrokerPreview(res, req.user.authId, fills.length, pairUpstoxFills(fills, istDate()));
+        const books = await fetchUpstoxFills(app, validation.data.code, range, today);
+        return await sendBrokerPreview(res, req.user.authId, books.day.length + books.history.length, pairUpstoxFills(books, range));
     } catch (err) {
         return sendBrokerError(res, "Upstox", err);
     }

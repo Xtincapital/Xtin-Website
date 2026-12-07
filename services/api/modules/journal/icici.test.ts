@@ -7,7 +7,7 @@ import {
     breezeChecksum,
     breezeDate,
     breezeTimestamp,
-    fetchTodaysIciciFills,
+    fetchIciciFills,
     iciciApp,
     iciciLoginUrl,
     nodeTransport,
@@ -20,6 +20,7 @@ import {
 import { validateIciciSync } from "./icici.controller.js";
 
 const DAY = "2026-12-07";
+const TODAY = { from: DAY, to: DAY };
 const app = { apiKey: "key+1", secretKey: "secret1" };
 
 function order(over: Partial<IciciOrder>): IciciOrder {
@@ -101,7 +102,21 @@ describe("pairIciciFills", () => {
     });
 });
 
-describe("fetchTodaysIciciFills", () => {
+describe("pairIciciFills across days", () => {
+    it("pairs by each order's trade date", () => {
+        const { trades } = pairIciciFills(
+            [
+                fill({ product_type: "cash", order_id: "a", trade_date: "02-Dec-2026" }, { time: "" }),
+                fill({ product_type: "cash", order_id: "b", action: "Sell", trade_date: "07-Dec-2026" }, { price: 1300, time: "" }),
+            ],
+            DAY,
+        );
+        expect(trades).toHaveLength(1);
+        expect(trades[0]).toMatchObject({ date: "2026-12-02", exit_date: DAY, pnl: 500 });
+    });
+});
+
+describe("fetchIciciFills", () => {
     const NOW = () => new Date("2026-12-07T08:00:00.000Z");
 
     it("logs in, lists both exchanges, then reads each order's fills, signing every call", async () => {
@@ -127,7 +142,7 @@ describe("fetchTodaysIciciFills", () => {
             return { status: 200, body: { Success: null, Status: 500, Error: "No Data Found" } };
         });
 
-        const fills = await fetchTodaysIciciFills(app, "12345", transport, DAY, NOW);
+        const fills = await fetchIciciFills(app, "12345", TODAY, transport, NOW);
         expect(fills.map((f) => [f.order.order_id, f.quantity, f.price, f.time])).toEqual([
             ["N1", 6, 1250.5, "09:20:01"],
             ["N1", 4, 1251, "09:20:03"],
@@ -152,9 +167,41 @@ describe("fetchTodaysIciciFills", () => {
         expect(calls.slice(3).map((c) => JSON.parse(c[3]).order_id)).toEqual(["N1", "N2"]);
     });
 
+    it("reads a long range in 30-day windows and keeps orders of every day in it", async () => {
+        const transport = vi.fn<BreezeTransport>(async (url, _m, _h, body) => {
+            const b = JSON.parse(body);
+            if (url.endsWith("/customerdetails")) return { status: 200, body: { Success: { session_token: "t" } } };
+            if (b.order_id) return { status: 200, body: { Success: null, Error: "No Data Found" } };
+            if (b.exchange_code === "NSE" && b.from_date.startsWith("2026-11-01"))
+                return { status: 200, body: { Success: [order({ order_id: "P1", trade_date: "03-Nov-2026" }), order({ order_id: "OUT", trade_date: "30-Oct-2026" })] } };
+            return { status: 200, body: { Success: null, Error: "No Data Found" } };
+        });
+        const fills = await fetchIciciFills(app, "s", { from: "2026-11-01", to: DAY }, transport, NOW);
+        expect(fills.map((f) => f.order.order_id)).toEqual(["P1"]);
+        const lists = transport.mock.calls.map((c) => JSON.parse(c[3])).filter((b) => b.from_date);
+        expect(lists.map((b) => `${b.exchange_code} ${b.from_date.slice(0, 10)}..${b.to_date.slice(0, 10)}`)).toEqual([
+            "NSE 2026-11-01..2026-11-30",
+            "NFO 2026-11-01..2026-11-30",
+            "NSE 2026-12-01..2026-12-07",
+            "NFO 2026-12-01..2026-12-07",
+        ]);
+    });
+
+    it("uses the list's average prices instead of fill details when there are many orders", async () => {
+        const many = Array.from({ length: 61 }, (_, i) => order({ order_id: `O${i}` }));
+        const transport = vi.fn<BreezeTransport>(async (url, _m, _h, body) => {
+            if (url.endsWith("/customerdetails")) return { status: 200, body: { Success: { session_token: "t" } } };
+            return JSON.parse(body).exchange_code === "NSE" ? { status: 200, body: { Success: many } } : { status: 200, body: { Success: null, Error: "No Data Found" } };
+        });
+        const fills = await fetchIciciFills(app, "s", TODAY, transport, NOW);
+        expect(fills).toHaveLength(61);
+        expect(fills[0]).toMatchObject({ quantity: 10, price: 1250, time: "" });
+        expect(transport).toHaveBeenCalledTimes(3);
+    });
+
     it("passes on ICICI's reason when the login is refused", async () => {
         const transport = vi.fn<BreezeTransport>(async () => ({ status: 200, body: { Success: null, Status: 500, Error: "Invalid session." } }));
-        const err = await fetchTodaysIciciFills(app, "used", transport, DAY, NOW).catch((e) => e);
+        const err = await fetchIciciFills(app, "used", TODAY, transport, NOW).catch((e) => e);
         expect(err).toBeInstanceOf(IciciError);
         expect(err).toMatchObject({ message: "Invalid session.", loginFailed: true });
         expect(transport).toHaveBeenCalledTimes(1);
@@ -166,14 +213,14 @@ describe("fetchTodaysIciciFills", () => {
                 ? { status: 200, body: { Success: { session_token: "t" } } }
                 : { status: 401, body: { Success: null, Status: 401, Error: "Resource not available." } },
         );
-        await expect(fetchTodaysIciciFills(app, "s", transport, DAY, NOW)).rejects.toMatchObject({ loginFailed: true });
+        await expect(fetchIciciFills(app, "s", TODAY, transport, NOW)).rejects.toMatchObject({ loginFailed: true });
     });
 
     it("can't reach ICICI", async () => {
         const transport = vi.fn<BreezeTransport>(async () => {
             throw new Error("ECONNREFUSED");
         });
-        await expect(fetchTodaysIciciFills(app, "s", transport, DAY, NOW)).rejects.toMatchObject({ loginFailed: false, message: /Couldn't reach ICICI/ });
+        await expect(fetchIciciFills(app, "s", TODAY, transport, NOW)).rejects.toMatchObject({ loginFailed: false, message: /Couldn't reach ICICI/ });
     });
 });
 

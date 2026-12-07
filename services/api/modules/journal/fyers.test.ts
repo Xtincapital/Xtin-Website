@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
 import { describe, it, expect, vi } from "vitest";
-import { FyersError, fetchTodaysFyersFills, fyersApp, fyersFillTime, fyersLoginUrl, pairFyersFills, toBrokerFill, type FyersFill } from "./fyers.js";
+import { FyersError, fetchFyersFills, fyersApp, fyersFillDate, fyersFillTime, fyersLoginUrl, pairFyersFills, toBrokerFill, type FyersFill } from "./fyers.js";
 import { validateFyersSync } from "./fyers.controller.js";
 
 const DAY = "2026-12-07";
+const TODAY = { from: DAY, to: DAY };
 const app = { appId: "ABCD1234-100", secretKey: "sec1", redirectUri: "http://localhost:5173/journal/trades" };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
@@ -65,11 +66,35 @@ describe("pairFyersFills", () => {
                 fill({ tradeNumber: "2", side: 1, tradePrice: 1250, orderDateTime: "07-Dec-2026 11:00:00" }),
                 fill({ tradeNumber: "3", symbol: "NSE:TCS-EQ", productType: "CNC", tradedQty: 2 }),
             ],
-            DAY,
+            TODAY,
         );
         expect(trades).toHaveLength(1);
         expect(trades[0]).toMatchObject({ asset: "RELIANCE", buy_sell: "sell", entry_price: 1260, exit_price: 1250, pnl: 100, tags: ["fyers"] });
         expect(open).toEqual([{ asset: "TCS", side: "long", quantity: 2 }]);
+    });
+});
+
+describe("pairFyersFills over several days", () => {
+    it("pairs a past buy with today's sell even when the product names differ", () => {
+        const { trades, open } = pairFyersFills(
+            [
+                fill({ tradeNumber: "1", productType: "Overnight", orderDateTime: "02-Dec-2026 10:00:00" }),
+                fill({ tradeNumber: "2", productType: "CNC", side: -1, tradePrice: 1300, orderDateTime: "07-Dec-2026 11:00:00" }),
+            ],
+            { from: "2026-12-01", to: DAY },
+        );
+        expect(trades).toHaveLength(1);
+        expect(trades[0]).toMatchObject({ date: "2026-12-02", exit_date: DAY, entry_time: "10:00:00", pnl: 500 });
+        expect(open).toEqual([]);
+    });
+});
+
+describe("fyersFillDate", () => {
+    it("reads the date from text or epoch seconds, in India time", () => {
+        expect(fyersFillDate("13-Jun-2025 20:05:38")).toBe("2025-06-13");
+        expect(fyersFillDate("3-Dec-2026 09:15:00")).toBe("2026-12-03");
+        expect(fyersFillDate(Date.parse("2026-12-06T20:00:00Z") / 1000)).toBe("2026-12-07");
+        expect(fyersFillDate(undefined)).toBeNull();
     });
 });
 
@@ -95,7 +120,7 @@ describe("fyersApp", () => {
     });
 });
 
-describe("fetchTodaysFyersFills", () => {
+describe("fetchFyersFills", () => {
     it("validates the auth code with the hashed secret, reads trades, then logs out", async () => {
         const fetchMock = vi.fn(async (url: string | URL | Request) => {
             const u = String(url);
@@ -103,7 +128,7 @@ describe("fetchTodaysFyersFills", () => {
             if (u.endsWith("/tradebook")) return json({ s: "ok", code: 200, tradeBook: [fill({})] });
             return json({ s: "ok", code: 200, message: "you are successfully logged out" });
         });
-        expect(await fetchTodaysFyersFills(app, "ac1", fetchMock as unknown as typeof fetch)).toHaveLength(1);
+        expect(await fetchFyersFills(app, "ac1", TODAY, DAY, fetchMock as unknown as typeof fetch)).toHaveLength(1);
 
         const calls = fetchMock.mock.calls as unknown as Array<[string, RequestInit]>;
         expect(JSON.parse(String(calls[0][1].body))).toEqual({
@@ -116,9 +141,32 @@ describe("fetchTodaysFyersFills", () => {
         expect(calls[2][1].method).toBe("POST");
     });
 
+    it("reads past days from the trade history page by page, then today's book", async () => {
+        const fetchMock = vi.fn(async (url: string | URL | Request) => {
+            const u = String(url);
+            if (u.endsWith("/validate-authcode")) return json({ s: "ok", access_token: "at1" });
+            if (u.endsWith("/tradebook")) return json({ s: "ok", tradeBook: [fill({ tradeNumber: "today" })] });
+            if (u.includes("/trade-history")) {
+                const page = Number(new URL(u).searchParams.get("page_no"));
+                const rows = page === 1 ? Array.from({ length: 100 }, (_, i) => fill({ tradeNumber: `a${i}` })) : [fill({ tradeNumber: "b0" })];
+                return json({ s: "ok", data: rows });
+            }
+            return json({ s: "ok" });
+        });
+        const fills = await fetchFyersFills(app, "ac", { from: "2026-11-01", to: DAY }, DAY, fetchMock as unknown as typeof fetch);
+        expect(fills).toHaveLength(102);
+        const urls = (fetchMock.mock.calls as unknown as Array<[string]>).map(([u]) => u);
+        const history = urls.filter((u) => u.includes("/trade-history")).map((u) => Object.fromEntries(new URL(u).searchParams));
+        expect(history).toEqual([
+            { from_date: "2026-11-01", to_date: "2026-12-06", page_no: "1", page_size: "100" },
+            { from_date: "2026-11-01", to_date: "2026-12-06", page_no: "2", page_size: "100" },
+        ]);
+        expect(urls.at(-1)).toMatch(/\/logout$/);
+    });
+
     it("passes on Fyers' reason when the code is refused", async () => {
         const fetchMock = vi.fn(async () => json({ s: "error", code: -413, message: "Invalid auth code" }, 400));
-        const err = await fetchTodaysFyersFills(app, "used", fetchMock as unknown as typeof fetch).catch((e) => e);
+        const err = await fetchFyersFills(app, "used", TODAY, DAY, fetchMock as unknown as typeof fetch).catch((e) => e);
         expect(err).toBeInstanceOf(FyersError);
         expect(err).toMatchObject({ message: "Invalid auth code", code: -413, loginFailed: true });
         expect(fetchMock).toHaveBeenCalledTimes(1);

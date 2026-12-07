@@ -4,8 +4,11 @@
 // which sends them back to the journal with a one-time `apisession` key.
 //
 //   1. customerdetails: swap the apisession for a session token.
-//   2. trades (list): today's orders that traded, on NSE and NFO.
-//   3. trades (detail): each order's fills, with their exchange times.
+//   2. trades (list): the range's orders that traded, on NSE and NFO, read in
+//      windows of WINDOW_DAYS.
+//   3. trades (detail): each order's fills, with their exchange times. Skipped
+//      when there are more than MAX_DETAIL_ORDERS orders (a long range), to stay
+//      inside Breeze's 100 calls a minute; the list's average prices are used.
 //
 // Breeze has no logout call; the session is used for this one request and
 // never stored. Fills are paired by brokerFills.ts.
@@ -15,7 +18,8 @@
 import { createHash } from "node:crypto";
 import http from "node:http";
 import https from "node:https";
-import { istDate, marketFor, pairFills, type BrokerFill, type BrokerTrade, type OpenPosition } from "./brokerFills.js";
+import { marketFor, pairFills, type BrokerFill, type BrokerTrade, type OpenPosition } from "./brokerFills.js";
+import { addDays, type TradeRange } from "./brokerSync.js";
 
 const DEFAULT_BASE_URL = "https://api.icicidirect.com";
 const TIMEOUT_MS = 15_000;
@@ -23,8 +27,10 @@ const TIMEOUT_MS = 15_000;
 const EXCHANGES = ["NSE", "NFO"] as const;
 /** Detail calls in flight at once (Breeze allows 100 calls a minute). */
 const PARALLEL = 4;
-/** Safety stop on detail calls in one sync, well inside Breeze's 100-a-minute limit. */
-const MAX_ORDERS = 80;
+/** Most orders read fill by fill in one sync, well inside Breeze's 100-a-minute limit. */
+const MAX_DETAIL_ORDERS = 60;
+/** Days per trades-list call. */
+const WINDOW_DAYS = 30;
 
 /** ICICI_BASE_URL points the sync (and its login page) at a local stand-in for testing; ignored in production. */
 function baseUrl(): string {
@@ -164,12 +170,12 @@ export function breezeDate(value: string | null | undefined): string | null {
     return month < 0 ? null : `${m[3]}-${String(month + 1).padStart(2, "0")}-${m[1].padStart(2, "0")}`;
 }
 
-/** Logs in with the apisession, then reads today's fills on NSE and NFO. */
-export async function fetchTodaysIciciFills(
+/** Logs in with the apisession, then reads the range's fills on NSE and NFO. */
+export async function fetchIciciFills(
     app: IciciApp,
     apiSession: string,
+    range: TradeRange,
     transport: BreezeTransport = nodeTransport,
-    today: string = istDate(),
     now: () => Date = () => new Date(),
 ): Promise<IciciFill[]> {
     const api = `${baseUrl()}/breezeapi/api/v1`;
@@ -200,27 +206,32 @@ export async function fetchTodaysIciciFills(
     };
 
     // Breeze reads the date part of these; mid-morning UTC is the same day in India.
-    const day = `${today}T06:00:00.000Z`;
+    const at = (date: string) => `${date}T06:00:00.000Z`;
     const orders: IciciOrder[] = [];
-    for (const exchange of EXCHANGES) {
-        const reply = await signed({ from_date: day, to_date: day, exchange_code: exchange, product_type: "", action: "", stock_code: "" });
-        // An empty day comes back as an error ("No Data Found") rather than an empty list.
-        if (!Array.isArray(reply.Success)) {
-            if (reply.Error && !/no data/i.test(reply.Error)) throw new IciciError(reply.Error);
-            continue;
-        }
-        for (const row of reply.Success as IciciOrder[]) {
-            if (!row?.order_id || !row.stock_code) continue;
-            const date = breezeDate(row.trade_date);
-            if (date && date !== today) continue;
-            orders.push({ ...row, exchange_code: row.exchange_code || exchange });
+    for (let start = range.from; start <= range.to; start = addDays(start, WINDOW_DAYS)) {
+        const end = addDays(start, WINDOW_DAYS - 1) < range.to ? addDays(start, WINDOW_DAYS - 1) : range.to;
+        for (const exchange of EXCHANGES) {
+            const reply = await signed({ from_date: at(start), to_date: at(end), exchange_code: exchange, product_type: "", action: "", stock_code: "" });
+            // An empty window comes back as an error ("No Data Found") rather than an empty list.
+            if (!Array.isArray(reply.Success)) {
+                if (reply.Error && !/no data/i.test(reply.Error)) throw new IciciError(reply.Error);
+                continue;
+            }
+            for (const row of reply.Success as IciciOrder[]) {
+                if (!row?.order_id || !row.stock_code) continue;
+                const date = breezeDate(row.trade_date);
+                if (date && (date < range.from || date > range.to)) continue;
+                orders.push({ ...row, exchange_code: row.exchange_code || exchange });
+            }
         }
     }
 
     // The list has one row per order with an average price; the detail call gives each fill and its time.
     const byOrder = new Map<string, IciciOrder>();
     for (const o of orders) if (!byOrder.has(`${o.exchange_code}|${o.order_id}`)) byOrder.set(`${o.exchange_code}|${o.order_id}`, o);
-    const unique = [...byOrder.values()].slice(0, MAX_ORDERS);
+    const unique = [...byOrder.values()];
+    const listRow = (order: IciciOrder): IciciFill => ({ order, quantity: Number(order.quantity) || 0, price: Number(order.average_cost) || 0, time: "", seq: order.order_id });
+    if (unique.length > MAX_DETAIL_ORDERS) return unique.map(listRow);
 
     const fills: IciciFill[] = [];
     for (let i = 0; i < unique.length; i += PARALLEL) {
@@ -238,9 +249,7 @@ export async function fetchTodaysIciciFills(
                     }))
                     .filter((f) => f.quantity > 0 && f.price > 0);
                 // No detail: fall back to the list row's total and average price.
-                return parsed.length
-                    ? parsed
-                    : [{ order, quantity: Number(order.quantity) || 0, price: Number(order.average_cost) || 0, time: "", seq: order.order_id }];
+                return parsed.length ? parsed : [listRow(order)];
             }),
         );
         fills.push(...batch.flat());
@@ -276,13 +285,14 @@ export function toBrokerFill(fill: IciciFill): BrokerFill {
         price: fill.price,
         quantity: fill.quantity,
         time: fill.time,
+        ...(breezeDate(order.trade_date) ? { date: breezeDate(order.trade_date)! } : {}),
         seq: fill.seq,
         strike_price: kind === "option" && strike > 0 ? strike : null,
         option_type: kind !== "option" ? null : right === "put" ? "put" : "call",
     };
 }
 
-/** Pairs ICICI Direct's fills into round-trip journal trades. */
+/** Pairs ICICI Direct's fills into round-trip journal trades. `date` is the day of fills without a trade date. */
 export function pairIciciFills(fills: IciciFill[], date: string): { trades: BrokerTrade[]; open: OpenPosition[] } {
     return pairFills(fills.filter((f) => f.order?.stock_code).map(toBrokerFill), date, "icici");
 }

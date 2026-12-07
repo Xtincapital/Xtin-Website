@@ -5,10 +5,12 @@
 // token, uses to read today's trade book, and logs out straight away. No Fyers
 // password, PIN or token is ever stored by XTIN.
 //
-// The trade book only covers the current day. Fills are paired into round-trip
-// trades by brokerFills.ts.
+// Today's trades come from the trade book; past days from the Trade History
+// report (/api/v3/trade-history, paged, dates in the query string). Fills are
+// paired into round-trip trades by brokerFills.ts.
 import { createHash } from "node:crypto";
 import { marketFor, pairFills, type BrokerFill, type BrokerTrade, type OpenPosition } from "./brokerFills.js";
+import { addDays, type TradeRange } from "./brokerSync.js";
 
 const DEFAULT_API_URL = "https://api-t1.fyers.in";
 const TIMEOUT_MS = 15_000;
@@ -46,7 +48,7 @@ export function fyersLoginUrl(app: FyersApp): string {
 /** SHA-256 of "app_id:secret", which Fyers takes in place of the secret itself. */
 export const fyersAppIdHash = (app: Pick<FyersApp, "appId" | "secretKey">) => createHash("sha256").update(`${app.appId}:${app.secretKey}`).digest("hex");
 
-/** One row of GET /api/v3/tradebook. Fyers' docs show both camelCase and snake_case names. */
+/** One row of GET /api/v3/tradebook or /api/v3/trade-history. Fyers' docs show both camelCase and snake_case names. */
 export interface FyersFill {
     /** e.g. "NSE:SBIN-EQ", "NSE:NIFTY26DEC24500CE", "MCX:GOLDM26DECFUT". */
     symbol: string;
@@ -97,8 +99,11 @@ async function call(fetchImpl: FetchLike, path: string, init: RequestInit): Prom
     return body;
 }
 
-/** Exchanges the login's auth_code for an access token, reads today's trades, then logs out. */
-export async function fetchTodaysFyersFills(app: FyersApp, authCode: string, fetchImpl: FetchLike = fetch): Promise<FyersFill[]> {
+const HISTORY_PAGE_SIZE = 100;
+const MAX_HISTORY_PAGES = 100;
+
+/** Exchanges the login's auth_code for an access token, reads the range's trades, then logs out. */
+export async function fetchFyersFills(app: FyersApp, authCode: string, range: TradeRange, today: string, fetchImpl: FetchLike = fetch): Promise<FyersFill[]> {
     const token = await call(fetchImpl, "/api/v3/validate-authcode", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -109,11 +114,28 @@ export async function fetchTodaysFyersFills(app: FyersApp, authCode: string, fet
     }
 
     const auth = { Authorization: `${app.appId}:${token.access_token}` };
-    try {
-        const book = await call(fetchImpl, "/api/v3/tradebook", { method: "GET", headers: auth });
+    const read = async (path: string) => {
+        const book = await call(fetchImpl, path, { method: "GET", headers: auth });
         if (book.s !== "ok") throw new FyersError(book.message || "Fyers couldn't return your trades.", { code: book.code });
         const rows = book.tradeBook ?? book.data;
         return Array.isArray(rows) ? (rows as FyersFill[]) : [];
+    };
+    try {
+        const fills: FyersFill[] = [];
+        const pastEnd = range.to >= today ? addDays(today, -1) : range.to;
+        if (range.from <= pastEnd) {
+            for (let page = 1; page <= MAX_HISTORY_PAGES; page++) {
+                const qs = new URLSearchParams({ from_date: range.from, to_date: pastEnd, page_no: String(page), page_size: String(HISTORY_PAGE_SIZE) });
+                const rows = await read(`/api/v3/trade-history?${qs.toString()}`);
+                fills.push(...rows);
+                if (rows.length < HISTORY_PAGE_SIZE) break;
+            }
+        }
+        if (range.to >= today) {
+            const seen = new Set(fills.map((f) => f.tradeNumber).filter(Boolean));
+            fills.push(...(await read("/api/v3/tradebook")).filter((f) => !f.tradeNumber || !seen.has(f.tradeNumber)));
+        }
+        return fills;
     } finally {
         await call(fetchImpl, "/api/v3/logout", { method: "POST", headers: auth }).catch(() => undefined);
     }
@@ -131,6 +153,19 @@ export function fyersFillTime(value: FyersFill["orderDateTime"]): string {
         return new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).format(date);
     }
     return String(value ?? "").match(/\d{2}:\d{2}:\d{2}/)?.[0] ?? "";
+}
+
+const MONTHS: Record<string, string> = { JAN: "01", FEB: "02", MAR: "03", APR: "04", MAY: "05", JUN: "06", JUL: "07", AUG: "08", SEP: "09", OCT: "10", NOV: "11", DEC: "12" };
+
+/** Fill date, YYYY-MM-DD India time, from "07-Dec-2026 10:15:30" or epoch seconds; null when there's none. */
+export function fyersFillDate(value: FyersFill["orderDateTime"]): string | null {
+    if (typeof value === "number" || /^\d{9,13}$/.test(String(value ?? ""))) {
+        const n = Number(value);
+        return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(n > 1e11 ? n : n * 1000));
+    }
+    const m = String(value ?? "").match(/(\d{1,2})-([A-Za-z]{3})-(\d{4})/);
+    const month = m && MONTHS[m[2].toUpperCase()];
+    return m && month ? `${m[3]}-${month}-${m[1].padStart(2, "0")}` : null;
 }
 
 /** One Fyers trade as a broker-neutral fill. */
@@ -155,13 +190,23 @@ export function toBrokerFill(fill: FyersFill): BrokerFill {
         price: Number(fill.tradePrice ?? fill.trade_price) || 0,
         quantity: Number(fill.tradedQty ?? fill.traded_qty) || 0,
         time: fyersFillTime(fill.orderDateTime),
+        ...(fyersFillDate(fill.orderDateTime) ? { date: fyersFillDate(fill.orderDateTime)! } : {}),
         seq: String(fill.tradeNumber ?? fill.orderNumber ?? ""),
         strike_price: option ? Number(option[4]) : null,
         option_type: option?.[5] === "CE" ? "call" : option?.[5] === "PE" ? "put" : null,
     };
 }
 
-/** Pairs Fyers' trades into round-trip journal trades. */
-export function pairFyersFills(fills: FyersFill[], date: string): { trades: BrokerTrade[]; open: OpenPosition[] } {
-    return pairFills(fills.filter((f) => f?.symbol).map(toBrokerFill), date, "fyers");
+/**
+ * Pairs Fyers' trades into round-trip journal trades. The history report names
+ * products differently from the trade book ("Overnight" vs "CNC"), so over
+ * several days fills are grouped by contract alone.
+ */
+export function pairFyersFills(fills: FyersFill[], range: TradeRange): { trades: BrokerTrade[]; open: OpenPosition[] } {
+    const multiDay = range.from !== range.to;
+    const mapped = fills
+        .filter((f) => f?.symbol)
+        .map(toBrokerFill)
+        .map((f) => (multiDay ? { ...f, positionKey: f.positionKey.split("|").slice(0, 2).join("|") } : f));
+    return pairFills(mapped, range.to, "fyers");
 }

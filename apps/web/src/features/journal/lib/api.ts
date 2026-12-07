@@ -398,6 +398,13 @@ export interface BrokerLoginConfig {
   login_url?: string;
 }
 
+/** Days of past trades to fetch (YYYY-MM-DD, India dates, inclusive). Upstox, Dhan, Fyers
+ *  and ICICI Direct accept one; leaving it out means today. */
+export interface TradeRange {
+  from: string;
+  to: string;
+}
+
 export const zerodha = {
   config: (): Promise<BrokerLoginConfig> => request('/zerodha/config'),
   today: (requestToken: string): Promise<BrokerSyncResult> =>
@@ -408,7 +415,8 @@ export const zerodha = {
 // sends the trader back to /journal/trades with ?code=…&state=upstox.
 export const upstox = {
   config: (): Promise<BrokerLoginConfig> => request('/upstox/config'),
-  today: (code: string): Promise<BrokerSyncResult> => request('/upstox/today', { method: 'POST', body: JSON.stringify({ code }) }),
+  today: (code: string, range?: TradeRange): Promise<BrokerSyncResult> =>
+    request('/upstox/today', { method: 'POST', body: JSON.stringify({ code, ...range }) }),
 };
 
 // Dhan live sync (dhan.routes.ts) — the trader enters their Dhan Client ID, the
@@ -417,16 +425,16 @@ export const dhan = {
   config: (): Promise<BrokerLoginConfig> => request('/dhan/config'),
   login: (clientId: string): Promise<{ login_url: string }> =>
     request('/dhan/login', { method: 'POST', body: JSON.stringify({ client_id: clientId }) }),
-  today: (tokenId: string): Promise<BrokerSyncResult> =>
-    request('/dhan/today', { method: 'POST', body: JSON.stringify({ token_id: tokenId }) }),
+  today: (tokenId: string, range?: TradeRange): Promise<BrokerSyncResult> =>
+    request('/dhan/today', { method: 'POST', body: JSON.stringify({ token_id: tokenId, ...range }) }),
 };
 
 // Fyers live sync (fyers.routes.ts) — same flow as Upstox: Fyers' login sends
 // the trader back to /journal/trades with ?auth_code=…&state=fyers.
 export const fyers = {
   config: (): Promise<BrokerLoginConfig> => request('/fyers/config'),
-  today: (authCode: string): Promise<BrokerSyncResult> =>
-    request('/fyers/today', { method: 'POST', body: JSON.stringify({ auth_code: authCode }) }),
+  today: (authCode: string, range?: TradeRange): Promise<BrokerSyncResult> =>
+    request('/fyers/today', { method: 'POST', body: JSON.stringify({ auth_code: authCode, ...range }) }),
 };
 
 // Groww live sync (groww.routes.ts) — Groww has no login page for other apps:
@@ -440,8 +448,8 @@ export const groww = {
 // login sends the trader back to /journal/trades with ?apisession=….
 export const icici = {
   config: (): Promise<BrokerLoginConfig> => request('/icici/config'),
-  today: (apiSession: string): Promise<BrokerSyncResult> =>
-    request('/icici/today', { method: 'POST', body: JSON.stringify({ api_session: apiSession }) }),
+  today: (apiSession: string, range?: TradeRange): Promise<BrokerSyncResult> =>
+    request('/icici/today', { method: 'POST', body: JSON.stringify({ api_session: apiSession, ...range }) }),
 };
 
 // Sahi live sync (sahi.routes.ts) — the trader's own Sahi API key (key id,
