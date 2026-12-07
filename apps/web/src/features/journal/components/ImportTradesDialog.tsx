@@ -1,30 +1,34 @@
-// Upload a broker statement / spreadsheet (CSV, Excel, PDF), preview the
-// trades the server parsed out of it, then save them to the journal.
-// Parsing is stateless server-side (POST /journal/import-trades, Pro-only);
-// saving goes through the normal `api.trades.createTrade`, so imported trades
-// behave exactly like manually entered ones (and work in sample mode too).
+// The Trades page's two import buttons both open this dialog, in one of two modes.
 //
-// The server marks rows already in the journal or repeated in the file; they
-// are shown and skipped unless the user ticks "Import them anyway".
+// "file": upload a broker statement / spreadsheet (CSV, Excel, PDF), preview
+// the trades the server parsed out of it (POST /journal/import-trades,
+// Pro-only), then save them.
 //
-// The Angel One tab gets the rows from today's Angel One trade book instead of
-// a file (POST /journal/angelone/today) and previews them the same way. Only
-// the client code and SmartAPI key are remembered (in this browser); the PIN
-// and authenticator code are typed each time and never kept.
+// "broker": pick a broker from a list, read its step-by-step setup guide
+// (shown the first time; the ? button brings it back), then connect and fetch
+// today's trades, previewed the same way as a file:
+//   - Zerodha, Upstox, Dhan and Fyers send the user to the broker's own login
+//     page. The broker sends them back to /journal/trades with a one-time
+//     token; the Trades page reopens this dialog with it (`brokerLogin`) and
+//     the trades are fetched straight away (POST /journal/<broker>/today).
+//   - Angel One takes the client code, SmartAPI key, PIN and authenticator
+//     code. Only the client code and key are remembered (in this browser).
+//   - Groww has no login page for other apps, so it takes an access token the
+//     trader makes in Groww. It is sent once and never kept.
 //
-// The Zerodha and Upstox tabs send the user to the broker's own login page.
-// The broker sends them back to /journal/trades with a one-time token; the
-// Trades page reopens this dialog with it (`brokerLogin`), and the trades are
-// fetched and previewed straight away (POST /journal/<broker>/today).
-import { useEffect, useRef, useState } from "react";
-import { Upload, FileSpreadsheet, Download, Loader2, CopyCheck, RefreshCw, LogIn } from "lucide-react";
+// Either way saving goes through the normal `api.trades.createTrade`, so
+// imported trades behave exactly like manually entered ones (and work in
+// sample mode too). The server marks rows already in the journal or repeated;
+// they are shown and skipped unless the user ticks "Import them anyway".
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Upload, FileSpreadsheet, Download, Loader2, CopyCheck, RefreshCw, LogIn, HelpCircle, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { downloadTextFile, importFileType } from "@/lib/uploadFile";
 import { api } from "../lib/api";
@@ -38,6 +42,9 @@ const TEMPLATE_CSV = [
 ].join("\n");
 
 const ANGEL_ONE_SAVED = "journal.angelOne.connection";
+const DHAN_CLIENT_ID_SAVED = "journal.dhan.clientId";
+/** Brokers whose setup guide this browser has already been through. */
+const GUIDES_SEEN = "journal.brokerGuidesSeen";
 
 function savedConnection(): { client_code: string; api_key: string } {
   try {
@@ -48,11 +55,26 @@ function savedConnection(): { client_code: string; api_key: string } {
   }
 }
 
+function guidesSeen(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(GUIDES_SEEN) || "[]");
+    return Array.isArray(v) ? v.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
+function markGuideSeen(broker: Broker) {
+  const seen = guidesSeen();
+  if (!seen.includes(broker)) localStorage.setItem(GUIDES_SEEN, JSON.stringify([...seen, broker]));
+}
+
 /** Brokers whose login happens on their own page and comes back with a one-time token. */
 export type LoginBroker = "zerodha" | "upstox" | "dhan" | "fyers";
+type Broker = "angelone" | "groww" | LoginBroker;
+export type ImportMode = "file" | "broker";
 
 interface LoginBrokerSetup {
-  name: string;
   envHint: string;
   config: () => Promise<BrokerLoginConfig>;
   today: (token: string) => Promise<BrokerSyncResult>;
@@ -61,37 +83,114 @@ interface LoginBrokerSetup {
 }
 
 const LOGIN_BROKERS: Record<LoginBroker, LoginBrokerSetup> = {
-  zerodha: { name: "Zerodha", envHint: "ZERODHA_API_KEY and ZERODHA_API_SECRET", config: () => api.zerodha.config(), today: (t) => api.zerodha.today(t) },
-  upstox: { name: "Upstox", envHint: "UPSTOX_API_KEY, UPSTOX_API_SECRET and UPSTOX_REDIRECT_URI", config: () => api.upstox.config(), today: (t) => api.upstox.today(t) },
+  zerodha: { envHint: "ZERODHA_API_KEY and ZERODHA_API_SECRET", config: () => api.zerodha.config(), today: (t) => api.zerodha.today(t) },
+  upstox: { envHint: "UPSTOX_API_KEY, UPSTOX_API_SECRET and UPSTOX_REDIRECT_URI", config: () => api.upstox.config(), today: (t) => api.upstox.today(t) },
   dhan: {
-    name: "Dhan",
     envHint: "DHAN_API_KEY and DHAN_API_SECRET",
     config: () => api.dhan.config(),
     today: (t) => api.dhan.today(t),
     startLogin: (clientId) => api.dhan.login(clientId),
   },
-  fyers: { name: "Fyers", envHint: "FYERS_APP_ID, FYERS_SECRET_KEY and FYERS_REDIRECT_URI", config: () => api.fyers.config(), today: (t) => api.fyers.today(t) },
+  fyers: { envHint: "FYERS_APP_ID, FYERS_SECRET_KEY and FYERS_REDIRECT_URI", config: () => api.fyers.config(), today: (t) => api.fyers.today(t) },
 };
 
-const DHAN_CLIENT_ID_SAVED = "journal.dhan.clientId";
+const isLoginBroker = (b: Broker): b is LoginBroker => b in LOGIN_BROKERS;
 
-const BROKER_NAMES: Record<Source, string> = { file: "", angelone: "Angel One", zerodha: "Zerodha", upstox: "Upstox", dhan: "Dhan", fyers: "Fyers" };
+/** In the order the dropdown lists them. */
+const BROKERS: Array<{ id: Broker; name: string }> = [
+  { id: "zerodha", name: "Zerodha" },
+  { id: "upstox", name: "Upstox" },
+  { id: "angelone", name: "Angel One" },
+  { id: "groww", name: "Groww" },
+  { id: "dhan", name: "Dhan" },
+  { id: "fyers", name: "Fyers" },
+];
+const brokerName = (b: Broker) => BROKERS.find((x) => x.id === b)?.name ?? b;
 
-type Source = "file" | "angelone" | LoginBroker;
+const ExternalLink = ({ href, children }: { href: string; children: ReactNode }) => (
+  <a href={href} target="_blank" rel="noreferrer" className="font-medium underline underline-offset-2">
+    {children}
+  </a>
+);
 
-const isLoginBroker = (s: Source): s is LoginBroker => s in LOGIN_BROKERS;
+/** A login-page broker's steps: the same for all four, bar Dhan's Client ID. */
+function loginSteps(name: string, clientId?: ReactNode): ReactNode[] {
+  return [
+    ...(clientId ? [clientId] : []),
+    <>
+      Click <strong>Log in to {name}</strong> on the next screen.
+    </>,
+    `Sign in on ${name}'s own page as you normally do. XTIN never sees your password.`,
+    `${name} sends you back here and today's trades load by themselves.`,
+    <>
+      Check the preview and click <strong>Import trades</strong>.
+    </>,
+  ];
+}
+
+const GUIDES: Record<Broker, { steps: ReactNode[]; note: string }> = {
+  zerodha: { steps: loginSteps("Zerodha"), note: "Zerodha ends the login each day, so log in again on each day you trade." },
+  upstox: { steps: loginSteps("Upstox"), note: "Upstox ends the login each day, so log in again on each day you trade." },
+  fyers: { steps: loginSteps("Fyers"), note: "Fyers ends the login each day, so log in again on each day you trade." },
+  dhan: {
+    steps: loginSteps(
+      "Dhan",
+      <>
+        Find your Dhan <strong>Client ID</strong>: in the Dhan app or on{" "}
+        <ExternalLink href="https://web.dhan.co">web.dhan.co</ExternalLink>, open your profile. It&apos;s the number under your name. You type it on the
+        next screen (this browser remembers it).
+      </>,
+    ),
+    note: "Dhan's login lasts a day, so log in again on each day you trade.",
+  },
+  angelone: {
+    steps: [
+      "Install Google Authenticator or Microsoft Authenticator on your phone.",
+      <>
+        Turn on TOTP at <ExternalLink href="https://smartapi.angelone.in/enable-totp">smartapi.angelone.in/enable-totp</ExternalLink>: sign in with your
+        client code and PIN, enter the OTP Angel One sends, then scan the QR code with the authenticator app.
+      </>,
+      <>
+        Create an app at <ExternalLink href="https://smartapi.angelone.in">smartapi.angelone.in</ExternalLink> (any name, Redirect URL{" "}
+        <code className="rounded bg-muted px-1">https://www.xtincapital.com</code>) and copy its <strong>API key</strong>.
+      </>,
+      <>
+        On the next screen enter your client code, the API key, your PIN and the 6-digit code from the authenticator, then click{" "}
+        <strong>Fetch today&apos;s trades</strong>.
+      </>,
+    ],
+    note: "Steps 1 to 3 are once only. Your PIN and code are used once and never saved; this browser remembers only the client code and API key.",
+  },
+  groww: {
+    steps: [
+      <>
+        In Groww, open <ExternalLink href="https://groww.in/user/profile/trading-apis">Profile → Settings → Trading APIs</ExternalLink>. Groww charges for
+        API access; subscribe there if it asks.
+      </>,
+      <>
+        Click <strong>Generate API keys</strong>, choose <strong>Access Token</strong> and copy the token.
+      </>,
+      <>
+        Paste it on the next screen and click <strong>Fetch today&apos;s trades</strong>.
+      </>,
+    ],
+    note: "Groww stops the token at 6 AM the next day, so make a new one on each day you trade. XTIN uses it once and never saves it.",
+  },
+};
 
 interface Props {
   open: boolean;
+  /** Which button opened the dialog: a file upload, or a broker sync. */
+  mode: ImportMode;
   onOpenChange: (open: boolean) => void;
   onImported: () => void;
-  /** One-time token from a broker's login redirect: opens that broker's tab and fetches today's trades. */
+  /** One-time token from a broker's login redirect: opens that broker and fetches today's trades. */
   brokerLogin?: { broker: LoginBroker; token: string } | null;
   /** Called once the token has been sent, so it isn't used twice (brokers accept it only once). */
   onBrokerLoginUsed?: () => void;
 }
 
-export default function ImportTradesDialog({ open, onOpenChange, onImported, brokerLogin, onBrokerLoginUsed }: Props) {
+export default function ImportTradesDialog({ open, mode, onOpenChange, onImported, brokerLogin, onBrokerLoginUsed }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState("");
   const [rows, setRows] = useState<ImportedTrade[]>([]);
@@ -100,15 +199,18 @@ export default function ImportTradesDialog({ open, onOpenChange, onImported, bro
   const [parsing, setParsing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [source, setSource] = useState<Source>("file");
+  const [broker, setBroker] = useState<Broker | null>(null);
+  const [showGuide, setShowGuide] = useState(false);
   const [conn, setConn] = useState(savedConnection);
   const [pin, setPin] = useState("");
   const [totp, setTotp] = useState("");
+  const [growwToken, setGrowwToken] = useState("");
   const [openPositions, setOpenPositions] = useState<BrokerSyncResult["open_positions"]>([]);
   const [loginConfigs, setLoginConfigs] = useState<Partial<Record<LoginBroker, BrokerLoginConfig>>>({});
   const usedLoginToken = useRef<string | null>(null);
-  const [clientIds, setClientIds] = useState<Partial<Record<LoginBroker, string>>>(() => ({ dhan: localStorage.getItem(DHAN_CLIENT_ID_SAVED) || "" }));
+  const [dhanClientId, setDhanClientId] = useState(() => localStorage.getItem(DHAN_CLIENT_ID_SAVED) || "");
   const [startingLogin, setStartingLogin] = useState(false);
+  const busy = parsing || saving || startingLogin;
 
   function reset() {
     setFileName("");
@@ -118,6 +220,7 @@ export default function ImportTradesDialog({ open, onOpenChange, onImported, bro
     setIncludeDuplicates(false);
     setPin("");
     setTotp("");
+    setGrowwToken("");
     setOpenPositions([]);
     if (inputRef.current) inputRef.current.value = "";
   }
@@ -129,30 +232,36 @@ export default function ImportTradesDialog({ open, onOpenChange, onImported, bro
     setIncludeDuplicates(false);
   }
 
-  function switchSource(next: Source) {
-    if (parsing || saving) return;
+  function pickBroker(next: Broker) {
+    if (busy) return;
     reset();
-    setSource(next);
+    setBroker(next);
+    // The guide shows the first time; after that, straight to connecting (the ? button brings it back).
+    setShowGuide(!guidesSeen().includes(next));
   }
 
-  function showSyncResult(res: BrokerSyncResult, broker: string) {
+  function finishGuide() {
+    if (broker) markGuideSeen(broker);
+    setShowGuide(false);
+  }
+
+  function showSyncResult(res: BrokerSyncResult, name: string) {
     showRows(res.trades || []);
     setOpenPositions(res.open_positions || []);
     setSkipped(0);
     if (!res.trades?.length) {
-      toast.info(res.fills ? "No completed round trips in today's trades yet." : `${broker} shows no trades for today.`);
+      toast.info(res.fills ? "No completed round trips in today's trades yet." : `${name} shows no trades for today.`);
     }
   }
 
-  async function syncLoginBroker(broker: LoginBroker, token: string) {
-    const { name, today } = LOGIN_BROKERS[broker];
+  async function syncLoginBroker(b: LoginBroker, token: string) {
     setParsing(true);
     setRows([]);
     setOpenPositions([]);
     try {
-      showSyncResult(await today(token), name);
+      showSyncResult(await LOGIN_BROKERS[b].today(token), brokerName(b));
     } catch (err: any) {
-      toast.error(err?.message || `Couldn't sync with ${name}`);
+      toast.error(err?.message || `Couldn't sync with ${brokerName(b)}`);
     } finally {
       setParsing(false);
     }
@@ -162,39 +271,44 @@ export default function ImportTradesDialog({ open, onOpenChange, onImported, bro
   useEffect(() => {
     if (!open || !brokerLogin || usedLoginToken.current === brokerLogin.token) return;
     usedLoginToken.current = brokerLogin.token;
-    setSource(brokerLogin.broker);
+    setBroker(brokerLogin.broker);
+    setShowGuide(false);
+    markGuideSeen(brokerLogin.broker);
     onBrokerLoginUsed?.();
     syncLoginBroker(brokerLogin.broker, brokerLogin.token);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, brokerLogin]);
 
+  // Which login brokers this server is set up for, so the list can say so.
   useEffect(() => {
-    if (!isLoginBroker(source) || loginConfigs[source]) return;
-    const broker = source;
-    LOGIN_BROKERS[broker]
-      .config()
-      .catch(() => ({ configured: false }))
-      .then((config) => setLoginConfigs((prev) => ({ ...prev, [broker]: config })));
-  }, [source, loginConfigs]);
+    if (!open || mode !== "broker") return;
+    for (const b of Object.keys(LOGIN_BROKERS) as LoginBroker[]) {
+      if (loginConfigs[b]) continue;
+      LOGIN_BROKERS[b]
+        .config()
+        .catch(() => ({ configured: false }))
+        .then((config) => setLoginConfigs((prev) => ({ ...prev, [b]: config })));
+    }
+  }, [open, mode, loginConfigs]);
 
-  async function logInToBroker(broker: LoginBroker, config: BrokerLoginConfig) {
-    const { name, startLogin } = LOGIN_BROKERS[broker];
+  async function logInToBroker(b: LoginBroker, config: BrokerLoginConfig) {
+    const { startLogin } = LOGIN_BROKERS[b];
     if (!startLogin) {
       if (config.login_url) window.location.href = config.login_url;
       return;
     }
-    const clientId = (clientIds[broker] || "").trim();
+    const clientId = dhanClientId.trim();
     if (!/^\d{4,20}$/.test(clientId)) {
-      toast.error(`Enter your ${name} Client ID (digits only)`);
+      toast.error(`Enter your ${brokerName(b)} Client ID (digits only)`);
       return;
     }
     setStartingLogin(true);
     try {
       const { login_url } = await startLogin(clientId);
-      if (broker === "dhan") localStorage.setItem(DHAN_CLIENT_ID_SAVED, clientId);
+      localStorage.setItem(DHAN_CLIENT_ID_SAVED, clientId);
       window.location.href = login_url;
     } catch (err: any) {
-      toast.error(err?.message || `Couldn't start the ${name} login`);
+      toast.error(err?.message || `Couldn't start the ${brokerName(b)} login`);
       setStartingLogin(false);
     }
   }
@@ -218,6 +332,25 @@ export default function ImportTradesDialog({ open, onOpenChange, onImported, bro
       // The code is single-use and the PIN shouldn't linger on screen.
       setPin("");
       setTotp("");
+      setParsing(false);
+    }
+  }
+
+  async function syncGroww() {
+    const token = growwToken.trim();
+    if (!token) {
+      toast.error("Paste your Groww access token");
+      return;
+    }
+    setParsing(true);
+    setRows([]);
+    setOpenPositions([]);
+    try {
+      showSyncResult(await api.groww.today(token), "Groww");
+    } catch (err: any) {
+      toast.error(err?.message || "Couldn't sync with Groww");
+    } finally {
+      setGrowwToken("");
       setParsing(false);
     }
   }
@@ -273,8 +406,7 @@ export default function ImportTradesDialog({ open, onOpenChange, onImported, bro
     if (ok) {
       toast.success(`Imported ${ok} trade${ok === 1 ? "" : "s"}${notes ? ` (${notes})` : ""}`);
       onImported();
-      reset();
-      onOpenChange(false);
+      close();
     } else if (alreadyThere && !failed) {
       toast.info("These trades are already in your journal. Nothing new to import.");
     } else {
@@ -282,168 +414,259 @@ export default function ImportTradesDialog({ open, onOpenChange, onImported, bro
     }
   }
 
+  function close() {
+    reset();
+    setBroker(null);
+    setShowGuide(false);
+    onOpenChange(false);
+  }
+
+  const name = broker ? brokerName(broker) : "";
+  const loginConfig = broker && isLoginBroker(broker) ? loginConfigs[broker] : undefined;
+  const description =
+    mode === "file"
+      ? "Upload a CSV, Excel or PDF statement. We read the trades out of it and show a preview before anything is saved."
+      : !broker
+        ? "Pick your broker. We fetch today's trades, pair each buy with its sell and show a preview before anything is saved."
+        : showGuide
+          ? `How to connect ${name}, step by step.`
+          : `Fetch today's trades from your ${name} account. We pair each buy with its sell and show a preview before anything is saved.`;
+
+  function connectForm(b: Broker): ReactNode {
+    if (isLoginBroker(b)) {
+      const config = loginConfigs[b];
+      if (!config) {
+        return (
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Loader2 className="h-4 w-4 animate-spin" /> Checking {name} setup…
+          </p>
+        );
+      }
+      if (!config.configured) {
+        return (
+          <p className="text-sm text-muted-foreground">
+            {name} sync isn&apos;t set up on this server yet. Add {LOGIN_BROKERS[b].envHint} to the API&apos;s environment.
+          </p>
+        );
+      }
+      return (
+        <div className="flex flex-wrap items-end gap-3">
+          {LOGIN_BROKERS[b].startLogin && (
+            <div className="space-y-1">
+              <Label htmlFor={`${b}-client-id`}>{name} Client ID</Label>
+              <Input
+                id={`${b}-client-id`}
+                inputMode="numeric"
+                autoComplete="off"
+                className="w-44"
+                placeholder="e.g. 1100012345"
+                value={dhanClientId}
+                onChange={(e) => setDhanClientId(e.target.value)}
+                disabled={busy}
+              />
+            </div>
+          )}
+          <Button type="button" variant="outline" disabled={busy} onClick={() => logInToBroker(b, config)}>
+            {parsing || startingLogin ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <LogIn className="mr-2 h-4 w-4" />}
+            {parsing ? "Fetching today's trades…" : `Log in to ${name} and fetch today's trades`}
+          </Button>
+          <span className="text-xs text-muted-foreground">
+            You sign in on {name}&apos;s own page and come back here. XTIN never sees your {name} password and keeps no access. {name} only shares
+            the current day&apos;s trades here.
+          </span>
+        </div>
+      );
+    }
+    if (b === "angelone") {
+      return (
+        <form
+          className="grid gap-3 sm:grid-cols-2"
+          autoComplete="off"
+          onSubmit={(e) => {
+            e.preventDefault();
+            syncAngelOne();
+          }}
+        >
+          <div className="space-y-1.5">
+            <Label htmlFor="ao-client">Client code</Label>
+            <Input id="ao-client" value={conn.client_code} onChange={(e) => setConn({ ...conn, client_code: e.target.value })} placeholder="e.g. A1234567" />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="ao-key">SmartAPI key</Label>
+            <Input id="ao-key" value={conn.api_key} onChange={(e) => setConn({ ...conn, api_key: e.target.value })} placeholder="From smartapi.angelone.in" />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="ao-pin">PIN</Label>
+            <Input id="ao-pin" type="password" inputMode="numeric" autoComplete="off" value={pin} onChange={(e) => setPin(e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="ao-totp">Authenticator code</Label>
+            <Input
+              id="ao-totp"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={totp}
+              onChange={(e) => setTotp(e.target.value.replace(/\D/g, ""))}
+              placeholder="6 digits"
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+            <Button type="submit" variant="outline" disabled={busy}>
+              {parsing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+              Fetch today&apos;s trades
+            </Button>
+            <span className="text-xs text-muted-foreground">
+              Your PIN and code are used once to read your trade book and are never saved. Angel One only shares the current day&apos;s trades.
+            </span>
+          </div>
+        </form>
+      );
+    }
+    return (
+      <form
+        className="space-y-3"
+        autoComplete="off"
+        onSubmit={(e) => {
+          e.preventDefault();
+          syncGroww();
+        }}
+      >
+        <div className="space-y-1.5">
+          <Label htmlFor="groww-token">Groww access token</Label>
+          <Input
+            id="groww-token"
+            type="password"
+            autoComplete="off"
+            spellCheck={false}
+            value={growwToken}
+            onChange={(e) => setGrowwToken(e.target.value)}
+            placeholder="Paste the token from Groww"
+            disabled={busy}
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit" variant="outline" disabled={busy}>
+            {parsing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+            Fetch today&apos;s trades
+          </Button>
+          <span className="text-xs text-muted-foreground">
+            The token is used once to read today&apos;s trades and is never saved. Groww only shares the current day&apos;s trades here.
+          </span>
+        </div>
+      </form>
+    );
+  }
+
   return (
     <Dialog
       open={open}
       onOpenChange={(o) => {
         if (saving) return;
-        if (!o) reset();
-        onOpenChange(o);
+        if (!o) close();
+        else onOpenChange(o);
       }}
     >
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Import trades</DialogTitle>
-          <DialogDescription>
-            {source === "file"
-              ? "Upload a CSV, Excel or PDF statement. We read the trades out of it and show a preview before anything is saved."
-              : `Fetch today's trades from your ${BROKER_NAMES[source]} account. We pair each buy with its sell and show a preview before anything is saved.`}
-          </DialogDescription>
+          <DialogTitle>{mode === "file" ? "Import trades from a file" : "Import trades from your broker"}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
-          <Tabs value={source} onValueChange={(v) => switchSource(v as Source)}>
-            <TabsList className="h-auto flex-wrap justify-start">
-              <TabsTrigger value="file" disabled={parsing || saving}>
-                From a file
-              </TabsTrigger>
-              <TabsTrigger value="angelone" disabled={parsing || saving}>
-                Angel One (today)
-              </TabsTrigger>
-              <TabsTrigger value="zerodha" disabled={parsing || saving}>
-                Zerodha (today)
-              </TabsTrigger>
-              <TabsTrigger value="upstox" disabled={parsing || saving}>
-                Upstox (today)
-              </TabsTrigger>
-              <TabsTrigger value="dhan" disabled={parsing || saving}>
-                Dhan (today)
-              </TabsTrigger>
-              <TabsTrigger value="fyers" disabled={parsing || saving}>
-                Fyers (today)
-              </TabsTrigger>
-            </TabsList>
-            {(Object.keys(LOGIN_BROKERS) as LoginBroker[]).map((broker) => {
-              const { name, envHint, startLogin } = LOGIN_BROKERS[broker];
-              const config = loginConfigs[broker];
-              return (
-                <TabsContent key={broker} value={broker} className="space-y-3">
-                  {!config ? (
-                    <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Loader2 className="h-4 w-4 animate-spin" /> Checking {name} setup…
-                    </p>
-                  ) : !config.configured ? (
-                    <p className="text-sm text-muted-foreground">
-                      {name} sync isn&apos;t set up on this server yet. Add {envHint} to the API&apos;s environment.
-                    </p>
-                  ) : (
-                    <div className="flex flex-wrap items-end gap-3">
-                      {startLogin && (
-                        <div className="space-y-1">
-                          <Label htmlFor={`${broker}-client-id`}>{name} Client ID</Label>
-                          <Input
-                            id={`${broker}-client-id`}
-                            inputMode="numeric"
-                            autoComplete="off"
-                            className="w-44"
-                            placeholder="e.g. 1100012345"
-                            value={clientIds[broker] || ""}
-                            onChange={(e) => setClientIds((prev) => ({ ...prev, [broker]: e.target.value }))}
-                            disabled={parsing || saving || startingLogin}
-                          />
-                        </div>
-                      )}
-                      <Button
-                        type="button"
-                        variant="outline"
-                        disabled={parsing || saving || startingLogin}
-                        onClick={() => logInToBroker(broker, config)}
-                      >
-                        {parsing || startingLogin ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <LogIn className="mr-2 h-4 w-4" />}
-                        {parsing ? "Fetching today's trades…" : `Log in to ${name} and fetch today's trades`}
-                      </Button>
-                      <span className="text-xs text-muted-foreground">
-                        You sign in on {name}&apos;s own page and come back here. XTIN never sees your {name} password and keeps no access. {name} only
-                        shares the current day&apos;s trades here.
-                      </span>
-                    </div>
-                  )}
-                </TabsContent>
-              );
-            })}
-            <TabsContent value="angelone" className="space-y-3">
-              <form
-                className="grid gap-3 sm:grid-cols-2"
-                autoComplete="off"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  syncAngelOne();
-                }}
-              >
-                <div className="space-y-1.5">
-                  <Label htmlFor="ao-client">Client code</Label>
-                  <Input id="ao-client" value={conn.client_code} onChange={(e) => setConn({ ...conn, client_code: e.target.value })} placeholder="e.g. A1234567" />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="ao-key">SmartAPI key</Label>
-                  <Input id="ao-key" value={conn.api_key} onChange={(e) => setConn({ ...conn, api_key: e.target.value })} placeholder="From smartapi.angelone.in" />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="ao-pin">PIN</Label>
-                  <Input id="ao-pin" type="password" inputMode="numeric" autoComplete="off" value={pin} onChange={(e) => setPin(e.target.value)} />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="ao-totp">Authenticator code</Label>
-                  <Input
-                    id="ao-totp"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    maxLength={6}
-                    value={totp}
-                    onChange={(e) => setTotp(e.target.value.replace(/\D/g, ""))}
-                    placeholder="6 digits"
-                  />
-                </div>
-                <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-                  <Button type="submit" variant="outline" disabled={parsing || saving}>
-                    {parsing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
-                    Fetch today&apos;s trades
-                  </Button>
-                  <span className="text-xs text-muted-foreground">
-                    Your PIN and code are used once to read your trade book and are never saved. Angel One only shares the current day&apos;s trades.
-                  </span>
-                </div>
-              </form>
-            </TabsContent>
-          </Tabs>
-          {source !== "file" && openPositions.length > 0 && (
+          {mode === "broker" && (
+            <div className="flex items-end gap-2">
+              <div className="flex-1 space-y-1.5 sm:max-w-xs">
+                <Label htmlFor="import-broker">Broker</Label>
+                <Select value={broker ?? ""} onValueChange={(v) => pickBroker(v as Broker)} disabled={busy}>
+                  <SelectTrigger id="import-broker">
+                    <SelectValue placeholder="Choose your broker" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {BROKERS.map((b) => {
+                      const config = isLoginBroker(b.id) ? loginConfigs[b.id] : undefined;
+                      return (
+                        <SelectItem key={b.id} value={b.id}>
+                          {b.name}
+                          {config && !config.configured && <span className="ml-2 text-xs text-muted-foreground">(not set up yet)</span>}
+                        </SelectItem>
+                      );
+                    })}
+                  </SelectContent>
+                </Select>
+              </div>
+              {broker && (
+                <Button
+                  type="button"
+                  variant={showGuide ? "secondary" : "outline"}
+                  size="icon"
+                  aria-label={showGuide ? `Hide the ${name} setup steps` : `How to connect ${name}`}
+                  title={`How to connect ${name}`}
+                  aria-pressed={showGuide}
+                  disabled={busy}
+                  onClick={() => (showGuide ? finishGuide() : setShowGuide(true))}
+                >
+                  <HelpCircle className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
+          )}
+
+          {mode === "broker" && broker && showGuide && (
+            <div className="space-y-3 rounded-md border bg-muted/30 p-4">
+              <p className="text-sm font-medium">How to connect {name}</p>
+              <ol className="space-y-2.5">
+                {GUIDES[broker].steps.map((step, i) => (
+                  <li key={i} className="flex gap-3 text-sm">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">
+                      {i + 1}
+                    </span>
+                    <span className="pt-px">{step}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="text-xs text-muted-foreground">{GUIDES[broker].note}</p>
+              {loginConfig && !loginConfig.configured && (
+                <p className="text-xs text-amber-700 dark:text-amber-400">{name} sync isn&apos;t set up on this server yet, so the next screen can&apos;t connect.</p>
+              )}
+              <Button type="button" onClick={finishGuide}>
+                Continue
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </div>
+          )}
+
+          {mode === "broker" && broker && !showGuide && connectForm(broker)}
+
+          {mode === "broker" && openPositions.length > 0 && (
             <p className="text-sm text-muted-foreground">
               Left out (not opened and closed today): {openPositions.map((p) => `${p.asset} ${p.side} ${p.quantity}`).join(", ")}.
             </p>
           )}
-          {source === "file" && (
+
+          {mode === "file" && (
             <div className="flex flex-wrap items-center gap-3">
-            <input
-              ref={inputRef}
-              type="file"
-              accept=".csv,.xlsx,.xls,.pdf"
-              className="hidden"
-              onChange={(e) => handleFile(e.target.files?.[0])}
-            />
-            <Button type="button" variant="outline" disabled={parsing || saving} onClick={() => inputRef.current?.click()}>
-              {parsing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
-              {fileName ? "Choose another file" : "Choose file"}
-            </Button>
-            <Button type="button" variant="ghost" onClick={() => downloadTextFile("journal-import-template.csv", TEMPLATE_CSV)}>
-              <Download className="mr-2 h-4 w-4" />
-              Download CSV template
-            </Button>
-            {fileName && (
-              <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                <FileSpreadsheet className="h-4 w-4" />
-                {fileName}
-              </span>
-            )}
+              <input
+                ref={inputRef}
+                type="file"
+                accept=".csv,.xlsx,.xls,.pdf"
+                className="hidden"
+                onChange={(e) => handleFile(e.target.files?.[0])}
+              />
+              <Button type="button" variant="outline" disabled={parsing || saving} onClick={() => inputRef.current?.click()}>
+                {parsing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
+                {fileName ? "Choose another file" : "Choose file"}
+              </Button>
+              <Button type="button" variant="ghost" onClick={() => downloadTextFile("journal-import-template.csv", TEMPLATE_CSV)}>
+                <Download className="mr-2 h-4 w-4" />
+                Download CSV template
+              </Button>
+              {fileName && (
+                <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <FileSpreadsheet className="h-4 w-4" />
+                  {fileName}
+                </span>
+              )}
             </div>
           )}
 
@@ -520,16 +743,18 @@ export default function ImportTradesDialog({ open, onOpenChange, onImported, bro
         </div>
 
         <DialogFooter>
-          <Button variant="outline" disabled={saving} onClick={() => onOpenChange(false)}>
+          <Button variant="outline" disabled={saving} onClick={close}>
             Cancel
           </Button>
-          <Button disabled={!toSave.length || saving} onClick={handleSave}>
-            {saving
-              ? `Saving ${progress}/${toSave.length}…`
-              : rows.length && !toSave.length
-                ? "Nothing new to import"
-                : `Import ${toSave.length || ""} trade${toSave.length === 1 ? "" : "s"}`}
-          </Button>
+          {(mode === "file" || rows.length > 0) && (
+            <Button disabled={!toSave.length || saving} onClick={handleSave}>
+              {saving
+                ? `Saving ${progress}/${toSave.length}…`
+                : rows.length && !toSave.length
+                  ? "Nothing new to import"
+                  : `Import ${toSave.length || ""} trade${toSave.length === 1 ? "" : "s"}`}
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -48,9 +48,9 @@ import {
 } from "@/components/ui/pagination";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { Plus, Pencil, Trash2, Search, Upload, Download, FileText, X, Copy, ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
+import { Plus, Pencil, Trash2, Search, Upload, Download, FileText, X, Copy, ArrowDown, ArrowUp, ChevronsUpDown, Landmark } from "lucide-react";
 import { csvCell, downloadTextFile } from "@/lib/uploadFile";
-import ImportTradesDialog, { type LoginBroker } from "../components/ImportTradesDialog";
+import ImportTradesDialog, { type ImportMode, type LoginBroker } from "../components/ImportTradesDialog";
 import TradeDetailsDialog from "../components/TradeDetailsDialog";
 import InfoTip from "@/components/ui/info-tip";
 import { api } from "../lib/api";
@@ -148,6 +148,11 @@ const EXPORT_COLUMNS: (keyof Trade)[] = [
 
 export default function Trades() {
   const [importOpen, setImportOpen] = useState(false);
+  const [importMode, setImportMode] = useState<ImportMode>("file");
+  const openImport = (mode: ImportMode) => {
+    setImportMode(mode);
+    setImportOpen(true);
+  };
   // A broker's login sends the user back here with a one-time token: Zerodha as
   // ?status=success&request_token=…, Upstox as ?code=…&state=upstox, Dhan as
   // ?tokenId=…, Fyers as ?auth_code=…&state=fyers. The Import
@@ -165,7 +170,7 @@ export default function Trades() {
     return null;
   });
   useEffect(() => {
-    if (brokerLogin) setImportOpen(true);
+    if (brokerLogin) openImport("broker");
   }, [brokerLogin]);
   const clearBrokerLogin = useCallback(() => {
     // Drop the token from the address bar so a reload doesn't reuse it.
@@ -413,9 +418,13 @@ export default function Trades() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={() => setImportOpen(true)}>
+            <Button variant="outline" onClick={() => openImport("file")}>
               <Upload className="mr-2 h-4 w-4" />
-              Import
+              Import file
+            </Button>
+            <Button variant="outline" onClick={() => openImport("broker")}>
+              <Landmark className="mr-2 h-4 w-4" />
+              Import from broker
             </Button>
             <Button variant="outline" disabled={exporting} onClick={exportCsv}>
               <Download className="mr-2 h-4 w-4" />
@@ -445,6 +454,7 @@ export default function Trades() {
         </div>
         <ImportTradesDialog
           open={importOpen}
+          mode={importMode}
           onOpenChange={setImportOpen}
           onImported={() => loadTrades(0)}
           brokerLogin={brokerLogin}
