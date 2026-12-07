@@ -303,7 +303,7 @@ export default function ImportTradesDialog({ open, onOpenChange, onImported, bro
 
         <div className="space-y-4">
           <Tabs value={source} onValueChange={(v) => switchSource(v as Source)}>
-            <TabsList>
+            <TabsList className="h-auto flex-wrap justify-start">
               <TabsTrigger value="file" disabled={parsing || saving}>
                 From a file
               </TabsTrigger>
