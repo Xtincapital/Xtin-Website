@@ -429,6 +429,13 @@ export const fyers = {
     request('/fyers/today', { method: 'POST', body: JSON.stringify({ auth_code: authCode }) }),
 };
 
+// Groww live sync (groww.routes.ts) — Groww has no login page for other apps:
+// the trader pastes an access token they made in Groww, sent for this one call.
+export const groww = {
+  today: (accessToken: string): Promise<BrokerSyncResult> =>
+    request('/groww/today', { method: 'POST', body: JSON.stringify({ access_token: accessToken }) }),
+};
+
 // Export all implemented APIs
 export const api = {
   trades,
@@ -441,4 +448,5 @@ export const api = {
   upstox,
   dhan,
   fyers,
+  groww,
 };
