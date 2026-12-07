@@ -4,9 +4,11 @@ import './index.css'
 import App from './App'
 import { installStaleChunkReload } from './lib/staleChunk'
 import { installEnterToNext } from './lib/enterToNext'
+import { installInstallPromptCapture } from './lib/installPrompt'
 
 installStaleChunkReload()
 installEnterToNext()
+installInstallPromptCapture()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

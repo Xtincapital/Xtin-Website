@@ -4,6 +4,7 @@ import newsletterService from '../services/newsletterService';
 import { BACKEND_URL } from '../config/env';
 import { COMPANY, companyAddress } from '../constants/company';
 import { Mail, Send, ArrowUp } from 'lucide-react';
+import InstallAppButton from './InstallAppButton';
 
 const Footer = () => {
   const [showHelpCenter, setShowHelpCenter] = useState(false);
@@ -251,6 +252,7 @@ const Footer = () => {
               <li><button onClick={() => setShowHelpCenter(true)} className="group/link inline-flex items-center gap-1 text-gray-600 transition duration-200 hover:text-brand dark:text-slate-400 dark:hover:text-brand">Help Center</button></li>
               <li><a href={`mailto:${COMPANY.supportEmail}`} className="group/link inline-flex items-center gap-1 text-gray-600 transition duration-200 hover:text-brand dark:text-slate-400 dark:hover:text-brand">{COMPANY.supportEmail}</a></li>
               <li><a href={COMPANY.phoneHref} className="group/link inline-flex items-center gap-1 text-gray-600 transition duration-200 hover:text-brand dark:text-slate-400 dark:hover:text-brand">{COMPANY.phone}</a></li>
+              <li><InstallAppButton className="inline-flex items-center gap-1.5 font-medium text-brand transition duration-200 hover:text-brand-hover" /></li>
             </ul>
           </div>
         </div>
