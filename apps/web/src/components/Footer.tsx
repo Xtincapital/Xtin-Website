@@ -1,29 +1,59 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 import newsletterService from '../services/newsletterService';
 import { BACKEND_URL } from '../config/env';
 import { COMPANY, companyAddress } from '../constants/company';
-import { Mail, Send, ArrowUp } from 'lucide-react';
+import { Send, Sun, Moon } from 'lucide-react';
 import InstallAppButton from './InstallAppButton';
+import FooterWordmark from './FooterWordmark';
+
+const SOCIALS = [
+  { name: 'Telegram', href: 'https://t.me/MarketXtin', label: 'Xtin Capital on Telegram (opens in a new tab)', path: 'M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z' },
+  { name: 'Instagram', href: 'https://www.instagram.com/xtin_capital/', label: 'Xtin Capital on Instagram (opens in a new tab)', path: 'M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z' },
+  { name: 'LinkedIn', href: 'https://www.linkedin.com/in/xtin-capital-62b987326/', label: 'Xtin Capital on LinkedIn (opens in a new tab)', path: 'M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z' },
+  { name: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61565142854720', label: 'Xtin Capital on Facebook (opens in a new tab)', path: 'M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z' },
+  { name: 'YouTube', href: 'https://www.youtube.com/@XtinCapital', label: 'Xtin Capital on YouTube (opens in a new tab)', path: 'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z' },
+  { name: 'X', href: 'https://x.com/XtinCapital', label: 'Xtin Capital on X (Twitter) (opens in a new tab)', path: 'M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z' },
+];
+
+const FOOTER_COLUMNS: { title: string; links: { label: string; to: string }[] }[] = [
+  {
+    title: 'Products',
+    links: [
+      { label: 'Algorithms', to: '/algos' },
+      { label: 'Backtest', to: '/backtest' },
+      { label: 'Tools', to: '/tools' },
+      { label: 'Learn', to: '/learn' },
+      { label: 'Journal', to: '/journal' },
+      { label: 'Fundakamental', to: '/fundakamental' },
+      { label: 'Gini AI', to: '/gini' },
+      { label: 'Newsletter', to: '/newsletter' },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { label: 'About', to: '/about' },
+      { label: 'Terms of Service', to: '/terms' },
+      { label: 'Privacy Policy', to: '/privacy' },
+      { label: 'Refund & Cancellation', to: '/refund-policy' },
+      { label: 'Shipping & Delivery', to: '/shipping-policy' },
+      { label: 'Algorithm Terms', to: '/algo-terms' },
+    ],
+  },
+];
+
+const linkClass = 'text-[#b1b3b8] transition duration-200 hover:text-brand';
+const headingClass = 'mb-4 text-xs font-bold uppercase tracking-[0.16em] text-white';
+const pillBase = 'inline-flex min-h-[44px] items-center rounded-full px-5 text-sm font-semibold transition duration-200';
 
 const Footer = () => {
   const [showHelpCenter, setShowHelpCenter] = useState(false);
   
-  // Featured platforms logos
-  const featuredPlatforms = [
-    {
-      name: 'Startup Time',
-      logo: '/logos/Logo1.png',
-    },
-    {
-      name: 'Mumbai Growth & Success Award',
-      logo: '/logos/logo2.jpg',
-    },
-    {
-      name: 'Ideathon',
-      logo: '/logos/logo3.jpeg',
-    },
-  ];
+  const { user } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -136,201 +166,145 @@ const Footer = () => {
   };
 
   return (
-    <footer className="relative isolate overflow-hidden bg-gray-100 dark:bg-slate-950 text-gray-700 dark:text-slate-300 py-12 px-6 md:px-12 lg:px-24 border-t border-transparent dark:border-slate-800">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-fill/60 to-transparent" />
-      <div aria-hidden="true" className="pointer-events-none absolute -top-24 left-1/2 -z-10 h-56 w-[640px] -translate-x-1/2 rounded-full bg-brand-soft opacity-70 blur-[90px]" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 text-brand opacity-[0.10] [background-image:radial-gradient(currentColor_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_at_50%_0%,#000,transparent_65%)]" />
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start gap-6">
-        
-        {/* Logo / Brand */}
-        <div className="flex flex-col">
-          <a
-            href="https://www.xtincapital.com"
-            className="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-1 hover:opacity-80 transition"
-            aria-label="Xtin Capital - Home"
-          >
-            Xtin <span className="text-brand">Capital</span>
-          </a>
-          <p className="text-xs text-gray-500 dark:text-slate-400 mb-2">A product of XTIN SERVICES LLP</p>
-          <p className="mb-4 max-w-xs rounded-xl border border-gray-200 bg-white/60 px-3.5 py-2.5 text-sm leading-relaxed text-gray-600 dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-400">
-            AI trading tools, market research &amp; financial education. Not SEBI-registered; nothing on this site is investment advice.
-          </p>
-          
-          {/* Social Media Icons */}
-          <div className="flex gap-3">
-            <a 
-              href="https://t.me/MarketXtin" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              aria-label="Xtin Capital on Telegram (opens in a new tab)"
-              className="w-10 h-10 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-full flex items-center justify-center shadow-sm hover:bg-brand-hover hover:border-brand-hover hover:text-white hover:-translate-y-0.5 hover:shadow-lg hover:shadow-brand/25 transition duration-200 group"
-            >
-              <svg aria-hidden="true" className="w-5 h-5 text-gray-700 dark:text-slate-300 group-hover:text-white" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
-              </svg>
-            </a>
-            
-            <a 
-              href="https://www.instagram.com/xtin_capital/" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              aria-label="Xtin Capital on Instagram (opens in a new tab)"
-              className="w-10 h-10 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-full flex items-center justify-center shadow-sm hover:bg-brand-hover hover:border-brand-hover hover:text-white hover:-translate-y-0.5 hover:shadow-lg hover:shadow-brand/25 transition duration-200 group"
-            >
-              <svg aria-hidden="true" className="w-5 h-5 text-gray-700 dark:text-slate-300 group-hover:text-white" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-              </svg>
-            </a>
-            
-            <a 
-              href="https://www.linkedin.com/in/xtin-capital-62b987326/" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              aria-label="Xtin Capital on LinkedIn (opens in a new tab)"
-              className="w-10 h-10 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-full flex items-center justify-center shadow-sm hover:bg-brand-hover hover:border-brand-hover hover:text-white hover:-translate-y-0.5 hover:shadow-lg hover:shadow-brand/25 transition duration-200 group"
-            >
-              <svg aria-hidden="true" className="w-5 h-5 text-gray-700 dark:text-slate-300 group-hover:text-white" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
-              </svg>
-            </a>
-            
-            <a 
-              href="https://www.facebook.com/profile.php?id=61565142854720" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              aria-label="Xtin Capital on Facebook (opens in a new tab)"
-              className="w-10 h-10 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-full flex items-center justify-center shadow-sm hover:bg-brand-hover hover:border-brand-hover hover:text-white hover:-translate-y-0.5 hover:shadow-lg hover:shadow-brand/25 transition duration-200 group"
-            >
-              <svg aria-hidden="true" className="w-5 h-5 text-gray-700 dark:text-slate-300 group-hover:text-white" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-              </svg>
-            </a>
-            
-            <a 
-              href="https://www.youtube.com/@XtinCapital" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              aria-label="Xtin Capital on YouTube (opens in a new tab)"
-              className="w-10 h-10 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-full flex items-center justify-center shadow-sm hover:bg-brand-hover hover:border-brand-hover hover:text-white hover:-translate-y-0.5 hover:shadow-lg hover:shadow-brand/25 transition duration-200 group"
-            >
-              <svg aria-hidden="true" className="w-5 h-5 text-gray-700 dark:text-slate-300 group-hover:text-white" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-              </svg>
-            </a>
-            
-            <a 
-              href="https://x.com/XtinCapital" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              aria-label="Xtin Capital on X (Twitter) (opens in a new tab)"
-              className="w-10 h-10 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-full flex items-center justify-center shadow-sm hover:bg-brand-hover hover:border-brand-hover hover:text-white hover:-translate-y-0.5 hover:shadow-lg hover:shadow-brand/25 transition duration-200 group"
-            >
-              <svg aria-hidden="true" className="w-5 h-5 text-gray-700 dark:text-slate-300 group-hover:text-white" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-              </svg>
-            </a>
+    <footer
+      aria-labelledby="site-footer-heading"
+      className="relative overflow-hidden rounded-t-[28px] bg-[#131417] text-[#b1b3b8] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.09)] sm:rounded-t-[40px]"
+    >
+      <h2 id="site-footer-heading" className="sr-only">Site footer</h2>
+      <div className="mx-auto max-w-7xl px-5 pt-12 sm:px-8 sm:pt-16 lg:px-12">
+        {/* Top: brand + three link columns. Phones: 2 across and tablets: 3 across, brand full width above them. */}
+        <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3 md:gap-10 lg:grid-cols-5">
+          <div className="col-span-2 flex flex-col gap-5 md:col-span-3 lg:col-span-2">
+            <Link to="/" aria-label="Xtin Capital home" className="flex w-fit items-center gap-3">
+              <img src="/icons/icon-192.png" alt="" width={48} height={48} className="h-12 w-12 rounded-xl" />
+              <span className="text-2xl font-extrabold tracking-tight text-white">
+                Xtin <span className="text-brand">Capital</span>
+              </span>
+            </Link>
+            <p className="text-base font-medium text-white">One World One Currency</p>
+            <div className="flex flex-wrap gap-2.5">
+              {user ? (
+                <Link to="/dashboard" className={`${pillBase} bg-brand-fill text-white hover:bg-brand-hover`}>
+                  Go to dashboard
+                </Link>
+              ) : (
+                <>
+                  <Link to="/login" className={`${pillBase} border border-white/20 text-white hover:border-white/40 hover:bg-white/5`}>
+                    Sign in
+                  </Link>
+                  <Link to="/signup" className={`${pillBase} bg-brand-fill text-white hover:bg-brand-hover`}>
+                    Create your account
+                  </Link>
+                </>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {SOCIALS.map((s) => (
+                <a
+                  key={s.name}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={s.label}
+                  className="grid h-10 w-10 place-items-center rounded-full bg-white/[0.06] text-[#b1b3b8] transition duration-200 hover:-translate-y-0.5 hover:bg-brand-fill hover:text-white"
+                >
+                  <svg aria-hidden="true" className="h-[18px] w-[18px]" fill="currentColor" viewBox="0 0 24 24">
+                    <path d={s.path} />
+                  </svg>
+                </a>
+              ))}
+            </div>
           </div>
-        </div>
 
-        {/* Navigation Links */}
-        <div className="grid grid-cols-2 gap-8">
+          {FOOTER_COLUMNS.map((col) => (
+            <div key={col.title}>
+              <h3 className={headingClass}>{col.title}</h3>
+              <ul className="space-y-2.5 text-sm">
+                {col.links.map((l) => (
+                  <li key={l.to}>
+                    <Link to={l.to} className={linkClass}>{l.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+
           <div>
-            <h4 className="mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-gray-900 dark:text-slate-100">Company</h4>
-            <ul className="space-y-2 text-sm">
-              <li><Link to="/about" className="group/link inline-flex items-center gap-1 text-gray-600 transition duration-200 hover:text-brand dark:text-slate-400 dark:hover:text-brand">About<span aria-hidden="true" className="-translate-x-1 opacity-0 transition duration-200 group-hover/link:translate-x-0 group-hover/link:opacity-100">→</span></Link></li>
-              <li><Link to="/terms" className="group/link inline-flex items-center gap-1 text-gray-600 transition duration-200 hover:text-brand dark:text-slate-400 dark:hover:text-brand">Terms of Service<span aria-hidden="true" className="-translate-x-1 opacity-0 transition duration-200 group-hover/link:translate-x-0 group-hover/link:opacity-100">→</span></Link></li>
-              <li><Link to="/privacy" className="group/link inline-flex items-center gap-1 text-gray-600 transition duration-200 hover:text-brand dark:text-slate-400 dark:hover:text-brand">Privacy Policy<span aria-hidden="true" className="-translate-x-1 opacity-0 transition duration-200 group-hover/link:translate-x-0 group-hover/link:opacity-100">→</span></Link></li>
-              <li><Link to="/refund-policy" className="group/link inline-flex items-center gap-1 text-gray-600 transition duration-200 hover:text-brand dark:text-slate-400 dark:hover:text-brand">Refund &amp; Cancellation<span aria-hidden="true" className="-translate-x-1 opacity-0 transition duration-200 group-hover/link:translate-x-0 group-hover/link:opacity-100">→</span></Link></li>
-              <li><Link to="/shipping-policy" className="group/link inline-flex items-center gap-1 text-gray-600 transition duration-200 hover:text-brand dark:text-slate-400 dark:hover:text-brand">Shipping &amp; Delivery<span aria-hidden="true" className="-translate-x-1 opacity-0 transition duration-200 group-hover/link:translate-x-0 group-hover/link:opacity-100">→</span></Link></li>
-              <li><Link to="/algo-terms" className="group/link inline-flex items-center gap-1 text-gray-600 transition duration-200 hover:text-brand dark:text-slate-400 dark:hover:text-brand">Algorithm Terms<span aria-hidden="true" className="-translate-x-1 opacity-0 transition duration-200 group-hover/link:translate-x-0 group-hover/link:opacity-100">→</span></Link></li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-gray-900 dark:text-slate-100">Support</h4>
-            <ul className="space-y-2 text-sm">
-              <li><Link to="/contact" className="group/link inline-flex items-center gap-1 text-gray-600 transition duration-200 hover:text-brand dark:text-slate-400 dark:hover:text-brand">Contact Us<span aria-hidden="true" className="-translate-x-1 opacity-0 transition duration-200 group-hover/link:translate-x-0 group-hover/link:opacity-100">→</span></Link></li>
-              <li><button onClick={() => setShowHelpCenter(true)} className="group/link inline-flex items-center gap-1 text-gray-600 transition duration-200 hover:text-brand dark:text-slate-400 dark:hover:text-brand">Help Center</button></li>
-              <li><a href={`mailto:${COMPANY.supportEmail}`} className="group/link inline-flex items-center gap-1 text-gray-600 transition duration-200 hover:text-brand dark:text-slate-400 dark:hover:text-brand">{COMPANY.supportEmail}</a></li>
-              <li><a href={COMPANY.phoneHref} className="group/link inline-flex items-center gap-1 text-gray-600 transition duration-200 hover:text-brand dark:text-slate-400 dark:hover:text-brand">{COMPANY.phone}</a></li>
-              <li><InstallAppButton className="inline-flex items-center gap-1.5 font-medium text-brand transition duration-200 hover:text-brand-hover" /></li>
+            <h3 className={headingClass}>Support</h3>
+            <ul className="space-y-2.5 text-sm">
+              <li><Link to="/contact" className={linkClass}>Contact Us</Link></li>
+              <li><button type="button" onClick={() => setShowHelpCenter(true)} className={linkClass}>Help Center</button></li>
+              <li>
+                {/* On narrow columns, wrap after the @ rather than mid-word. */}
+                <a href={`mailto:${COMPANY.supportEmail}`} className={linkClass}>
+                  {COMPANY.supportEmail.split('@')[0]}@<wbr />{COMPANY.supportEmail.split('@')[1]}
+                </a>
+              </li>
+              <li><a href={COMPANY.phoneHref} className={linkClass}>{COMPANY.phone}</a></li>
+              <li><InstallAppButton className="inline-flex items-center gap-1.5 font-semibold text-brand transition duration-200 hover:text-white" /></li>
             </ul>
           </div>
         </div>
-      </div>
 
-      {/* Featured Platforms & Newsletter Section */}
-      <div className="max-w-7xl mx-auto mt-4 px-6 grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* Featured Platforms - Left */}
-        <div>
-          <h3 className="mb-3 text-center text-base font-semibold text-gray-900 dark:text-slate-100 lg:text-left">Our Startup Was Featured On These Platforms</h3>
-          <div className="flex flex-wrap justify-center lg:justify-start items-center gap-4">
-            {featuredPlatforms.map((platform, index) => (
-              <div key={index} className="flex h-16 flex-shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-white px-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-brand-line hover:shadow-md dark:border-slate-700">
-                <img
-                  src={platform.logo}
-                  alt={platform.name}
-                  className="h-10 w-auto object-contain opacity-90 transition-all duration-300 hover:opacity-100"
-                  title={platform.name}
-                />
-              </div>
-            ))}
+        {/* Newsletter */}
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white/[0.04] px-5 py-5 sm:px-6">
+          <div>
+            <p className="text-[15px] font-semibold text-white">Join our newsletter</p>
+            <p className="mt-1 text-[13px] text-[#8b8e95]">The latest financial news and insights, by email.</p>
           </div>
-        </div>
-
-        {/* Newsletter - Right */}
-        <div className="relative overflow-hidden rounded-2xl border border-brand-line bg-gradient-to-br from-brand-soft via-brand-soft/60 to-transparent p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-brand-fill/20 blur-2xl" />
-          <div className="relative mx-auto mb-3 grid h-10 w-10 place-items-center rounded-xl bg-brand-fill text-white shadow-md shadow-brand/25"><Mail className="h-5 w-5" /></div>
-          <h3 className="relative mb-1 text-center text-base font-semibold text-gray-900 dark:text-slate-100">Join Our Newsletter</h3>
-          <p className="relative mb-4 text-center text-xs text-gray-600 dark:text-slate-400">Stay updated with the latest financial news and insights.</p>
-          <div className="relative flex flex-col gap-2.5">
+          <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:min-w-[380px] sm:flex-1 sm:justify-end md:max-w-[460px]">
             <label htmlFor="footer-newsletter-email" className="sr-only">Email address for newsletter</label>
             <input
               id="footer-newsletter-email"
               type="email"
-              placeholder="Enter your email address"
-              className="rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-xs text-gray-900 placeholder:text-gray-400 transition focus:border-brand-fill focus:outline-none focus:ring-4 focus:ring-brand/15 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+              placeholder="Your email address"
+              className="min-h-[44px] min-w-0 flex-1 basis-[200px] rounded-full border border-white/15 bg-black/20 px-4 text-sm text-white placeholder:text-[#8b8e95] transition focus:border-brand-fill focus:outline-none focus:ring-4 focus:ring-brand/20"
               value={newsletterEmail}
               onChange={(e) => setNewsletterEmail(e.target.value)}
               aria-label="Email address for newsletter subscription"
             />
             <button
-              className={`inline-flex items-center justify-center gap-2 rounded-xl bg-brand-fill px-4 py-2.5 text-xs font-semibold tracking-wide text-white shadow-lg shadow-brand/20 transition hover:-translate-y-0.5 hover:bg-brand-hover ${
-                newsletterLoading ? 'opacity-50 cursor-not-allowed' : ''
-              }`}
+              type="button"
               onClick={handleNewsletterSubscribe}
               disabled={newsletterLoading}
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-brand-fill px-5 text-sm font-semibold text-white transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {newsletterLoading ? 'SUBSCRIBING...' : (<><Send className="h-3.5 w-3.5" /> SUBSCRIBE</>)}
+              <Send className="h-4 w-4" aria-hidden="true" />
+              {newsletterLoading ? 'Subscribing...' : 'Subscribe'}
             </button>
           </div>
           {newsletterMessage && (
-            <p className={`mt-2 text-center text-xs ${newsletterIsError ? 'text-red-500' : 'text-brand'}`}>
+            <p role="status" className={`w-full text-xs ${newsletterIsError ? 'text-red-400' : 'text-brand'}`}>
               {newsletterMessage}
             </p>
           )}
         </div>
-      </div>
 
-      {/* Copyright Bar */}
-      <div className="mt-10 border-t border-gray-200 pt-6 dark:border-slate-800">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-sm text-gray-500 dark:text-slate-400">
-            © {new Date().getFullYear()} {COMPANY.legalName}. All rights reserved.
-          </p>
-          <p className="text-xs text-gray-600 dark:text-slate-400 text-center md:text-right">
-            LLP ID: {COMPANY.llpId} <span className="mx-1.5 text-brand">•</span> GSTIN: {COMPANY.gstin} <span className="mx-1.5 text-brand">•</span> {companyAddress}
-          </p>
+        {/* Middle: faint line, copyright + risk warning, theme button */}
+        <div className="mt-10 h-px bg-white/10" />
+        <div className="flex items-start justify-between gap-6 pt-6">
+          <div className="max-w-4xl space-y-2 text-xs leading-relaxed text-[#8b8e95]">
+            <p>
+              © {new Date().getFullYear()} {COMPANY.legalName}. All rights reserved. LLP ID: {COMPANY.llpId} · GSTIN: {COMPANY.gstin} · {companyAddress}
+            </p>
+            <p>
+              Risk warning: trading and investing in securities and derivatives carry market risk, and you can lose some or all of your money. Past performance does not guarantee future returns. Xtin Capital is not registered with SEBI, and nothing on this site is investment advice.
+            </p>
+          </div>
           <button
             type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            aria-label="Back to top"
-            className="group grid h-10 w-10 flex-shrink-0 place-items-center rounded-full border border-gray-200 bg-white text-gray-600 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-brand-fill hover:bg-brand-fill hover:text-white hover:shadow-lg hover:shadow-brand/25 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="grid h-11 w-11 flex-none place-items-center rounded-full border border-white/15 bg-white/[0.05] text-white transition duration-200 hover:border-brand-fill hover:text-brand"
           >
-            <ArrowUp className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5" />
+            {isDark ? <Sun className="h-5 w-5" aria-hidden="true" /> : <Moon className="h-5 w-5" aria-hidden="true" />}
           </button>
         </div>
       </div>
+
+      {/* Bottom: the huge watermark name, drawn once when it scrolls into view */}
+      <FooterWordmark />
 
       {/* Help Center Modal */}
       {showHelpCenter && (

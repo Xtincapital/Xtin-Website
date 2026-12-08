@@ -901,3 +901,51 @@ html.dark .recharts-wrapper:not([data-chart] *) .recharts-legend-item-text {
 .pro-gold-border {
   border-color: rgba(205, 170, 95, 0.55);
 }
+
+/* Footer wordmark: the huge "Xtin Capital" at the bottom of the site footer
+   (components/FooterWordmark.tsx). A watermark only a little lighter than the
+   footer's #131417, with a hint of the brand green. The box is shorter than
+   the letters so the page edge cuts off their bottom slightly. */
+.footer-wordmark-wrap {
+  margin-top: 1.5rem;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+}
+.footer-wordmark {
+  display: block;
+  width: 100%;
+  height: 0.8em;
+  overflow: hidden;
+  font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(72px, 18.5vw, 280px);
+  letter-spacing: -0.065em;
+}
+.footer-wordmark text {
+  fill: #1f2b24;
+}
+.footer-wordmark.is-waiting text {
+  fill-opacity: 0;
+}
+.footer-wordmark.is-drawing text {
+  stroke: rgb(var(--brand));
+  stroke-width: 1.5px;
+  stroke-dasharray: 1400;
+  stroke-dashoffset: 1400;
+  fill-opacity: 0;
+  animation: footer-wordmark-draw 3.2s cubic-bezier(0.45, 0, 0.2, 1) forwards;
+}
+@keyframes footer-wordmark-draw {
+  0% { stroke-dashoffset: 1400; stroke-opacity: 1; fill-opacity: 0; }
+  70% { stroke-dashoffset: 0; stroke-opacity: 1; fill-opacity: 0; }
+  100% { stroke-dashoffset: 0; stroke-opacity: 0; fill-opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-wordmark text {
+    animation: none !important;
+    stroke: none !important;
+    fill-opacity: 1 !important;
+  }
+}
